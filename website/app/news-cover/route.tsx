@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
+export const dynamic = "force-static";
 export const contentType = "image/png";
 
 // Branded news cover image. Params: title, cat. e.g. /news-cover?title=RBI%20rules&cat=News

@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 
+export const dynamic = "force-static";
+
 // AI answer-engine crawlers we explicitly welcome (GEO): OpenAI, Perplexity,
 // Anthropic, Google Gemini/AI Overviews, Apple, Amazon, Cohere. They're already
 // covered by the "*" rule, but naming them is clearer + future-proof.

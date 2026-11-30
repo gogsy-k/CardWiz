@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 
+export const dynamic = "force-static";
+
 // PWA / install manifest. Colors match the site's indigo design system
 // (accent #6366F1 on the dark #0C1018 background). Icons live in /public.
 export default function manifest(): MetadataRoute.Manifest {

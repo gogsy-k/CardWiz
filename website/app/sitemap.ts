@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+
+export const dynamic = "force-static";
 import { getCards } from "@/lib/cards";
 import { getPosts } from "@/lib/posts";
 import { BEST_CARD_CATEGORIES } from "@/lib/best-cards";
