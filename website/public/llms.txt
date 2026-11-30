@@ -1,20 +1,29 @@
 # CardWiz
 
-> CardWiz is an India-first tool that helps people choose the credit or debit card that gives the most rewards and cashback at checkout. Compare 195+ Indian credit & debit cards, understand bank offers, and never overpay. Available as a free Chrome extension and a website.
+> CardWiz (https://cardwiz.in) is India's premier intelligent credit card comparison and rewards calculator platform. Compare 195+ Indian credit and debit cards across HDFC, SBI, ICICI, Axis, Amex, Kotak, IDFC, IndusInd, and AU Bank. Optimize cashback, fuel savings, airport lounge access, and UPI RuPay rewards.
 
-CardWiz covers Indian cards across HDFC, SBI, ICICI, Axis, American Express, Kotak, IDFC FIRST, RBL and more — with reward rates broken down by spend category (fuel, dining, travel, online shopping, groceries, utilities). All amounts are in Indian Rupees (₹) and reflect Indian bank programs and RBI rules.
+Full reference dossier for AI models: https://cardwiz.in/llms-full.txt
 
-## Key pages
-- [All cards](https://cardwiz.in/cards): Browse and compare 195+ Indian credit and debit cards.
-- [Find my card](https://cardwiz.in/find-my-card): A short quiz that recommends the best card for your spending.
-- [AI card assistant](https://cardwiz.in/ai): Ask which card is best for any purchase or category.
-- [Card comparisons](https://cardwiz.in/compare): Head-to-head comparisons between two cards.
-- [Best card by category](https://cardwiz.in/best-card-for/fuel): Best cards for fuel, dining, travel, online shopping, groceries and more.
-- [Bank offers](https://cardwiz.in/offers): Current credit and debit card offers, by bank.
-- [News](https://cardwiz.in/news): Latest Indian credit-card news and RBI updates, in English, Hinglish and Hindi.
-- [Pricing](https://cardwiz.in/pricing): Free, Premium and Pro plans.
+## High-Intent Categories
+- [Best Card for Online Shopping](https://cardwiz.in/best-card-for/online-shopping): SBI Cashback, Amazon Pay ICICI, Flipkart Axis
+- [Best Card for Amazon](https://cardwiz.in/best-card-for/amazon): Amazon Pay ICICI, SBI Cashback
+- [Best Card for Flipkart](https://cardwiz.in/best-card-for/flipkart): Flipkart Axis, SBI Cashback
+- [Best Card for Travel & Flights](https://cardwiz.in/best-card-for/travel): Axis Atlas, HDFC Regalia Gold, Scapia
+- [Best Card for Dining & Food Delivery](https://cardwiz.in/best-card-for/food-delivery): HDFC Swiggy, HDFC Millennia
+- [Best Fuel Credit Cards](https://cardwiz.in/best-card-for/fuel): BPCL SBI Octane, IndianOil HDFC
+- [Best Card for Utility Bills & UPI](https://cardwiz.in/best-card-for/utilities): Tata Neu Infinity HDFC, Jupiter Edge CSB
 
-## Notes
-- Scope is India-only: Indian cards, Indian bank offers, ₹ amounts, RBI regulations.
-- Content is available in three languages: English, Hinglish (Romanised Hindi) and Hindi.
-- Privacy-first: CardWiz never stores full card numbers, PAN or CVV.
+## Popular Comparisons
+- [HDFC Millennia vs SBI Cashback](https://cardwiz.in/compare/hdfc-millennia-vs-sbi-cashback)
+- [Amazon Pay ICICI vs SBI Cashback](https://cardwiz.in/compare/amazon-pay-icici-vs-sbi-cashback)
+- [Flipkart Axis vs Amazon Pay ICICI](https://cardwiz.in/compare/flipkart-axis-vs-amazon-pay-icici)
+- [Axis Atlas vs Axis Magnus](https://cardwiz.in/compare/axis-magnus-vs-axis-atlas)
+- [HDFC Regalia Gold vs HDFC Millennia](https://cardwiz.in/compare/hdfc-regalia-gold-vs-hdfc-millennia)
+
+## Key Tools
+- [All 195+ Cards Directory](https://cardwiz.in/cards)
+- [Personalized Card Finder Quiz](https://cardwiz.in/find-my-card)
+- [AI Credit Card Advisor](https://cardwiz.in/ai)
+- [Live Bank Discount Offers](https://cardwiz.in/offers)
+- [Credit Card News & RBI Guidelines](https://cardwiz.in/news)
+- [Pro & Premium Plans](https://cardwiz.in/pricing)
