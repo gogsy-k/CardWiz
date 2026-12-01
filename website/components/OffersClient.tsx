@@ -24,8 +24,8 @@ function OfferCard({ offer }: { offer: Offer }) {
     <div className={`rounded-xl border bg-surface2 p-4 space-y-1.5 ${expired ? "opacity-50" : "border-border"}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="text-sm font-bold leading-snug">{offer.title}</div>
-          <div className="text-xs text-accent font-semibold mt-0.5">{offer.discountText}</div>
+          <div className="text-sm font-bold leading-snug text-fg">{offer.title}</div>
+          <div className="mt-0.5 text-xs font-bold text-green">{offer.discountText}</div>
         </div>
         {expired && (
           <span className="shrink-0 text-[10px] font-bold rounded-full bg-pink/10 text-pink px-2 py-0.5">{t("off_expired")}</span>

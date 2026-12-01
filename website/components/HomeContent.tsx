@@ -70,9 +70,9 @@ export default function HomeContent({
       {/* 1. ARCHITECTURAL SPLIT HERO */}
       <section className="relative overflow-hidden border-b border-border cw-grid-bg">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_70%_55%_at_50%_0%,rgba(30,64,175,0.06),transparent_70%)]" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-6 py-14 lg:grid-cols-12 lg:gap-12 lg:py-20">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-12 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:py-20">
           {/* Left Column — Editorial Value Prop */}
-          <div className="lg:col-span-6 text-left">
+          <div className="min-w-0 lg:col-span-6 text-left">
             <div className="cw-rise inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-subtle shadow-2xs">
               <span className="h-2 w-2 rounded-full bg-green" />
               <span>India&apos;s Privacy-First Card Engine · {total}+ Verified Cards</span>
@@ -131,7 +131,7 @@ export default function HomeContent({
           </div>
 
           {/* Right Column — Interactive Fintech Savings Calculator */}
-          <div className="cw-rise lg:col-span-6" style={{ animationDelay: "0.18s" }}>
+          <div className="cw-rise min-w-0 lg:col-span-6" style={{ animationDelay: "0.18s" }}>
             {calcCards.length > 0 && <SavingsCalculator cards={calcCards} />}
           </div>
         </div>
@@ -196,7 +196,7 @@ export default function HomeContent({
               </div>
 
               {/* Layered Miniature Metallic Cards Visual */}
-              <div className="relative mt-7 grid grid-cols-2 gap-3">
+              <div className="relative mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <VisualCreditCard
                   name="Swiggy HDFC Bank"
                   bank="HDFC Bank"
@@ -351,11 +351,11 @@ export default function HomeContent({
 
             <div className="grid gap-4 sm:grid-cols-3 lg:col-span-7">
               {steps.map((s, i) => (
-                <Reveal key={s.n} delay={i * 0.06}>
-                  <div className="h-full rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+                <Reveal key={s.n} delay={i * 0.04}>
+                  <div className="h-full rounded-2xl border border-slate-700/80 bg-slate-900/90 p-5 shadow-sm">
                     <span className="font-mono text-xs font-bold text-emerald-400">{s.n}</span>
                     <h3 className="mt-3 text-base font-bold text-white">{s.title}</h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{s.desc}</p>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-200">{s.desc}</p>
                   </div>
                 </Reveal>
               ))}

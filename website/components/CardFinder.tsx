@@ -70,7 +70,7 @@ export default function CardFinder({ cards }: { cards: Card[] }) {
   }, [cards, query, variant, type, bank, category, sort]);
 
   const selectCls =
-    "rounded-xl border border-border bg-surface px-3.5 py-2 text-xs sm:text-sm font-medium text-fg outline-none shadow-2xs focus:border-fg";
+    "w-full sm:w-auto max-w-full min-w-0 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs sm:text-sm font-medium text-fg outline-none shadow-2xs focus:border-fg";
 
   return (
     <div>
@@ -112,7 +112,7 @@ export default function CardFinder({ cards }: { cards: Card[] }) {
             ))}
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
         <select value={type} onChange={(e) => setType(e.target.value as typeof type)} className={selectCls}>
           <option value="all">{t("cf_all_types")}</option>
           <option value="cashback">{t("cf_type_cashback")}</option>
@@ -169,7 +169,7 @@ export default function CardFinder({ cards }: { cards: Card[] }) {
           )}
         </div>
       ) : (
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((c) => (
             <CardItem key={c.id} card={c} />
           ))}

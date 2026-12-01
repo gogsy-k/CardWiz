@@ -39,8 +39,8 @@ export default function CardOffers({ cardId, bank }: { cardId: string; bank?: st
           return (
             <div key={o.id}
               className={`rounded-xl border bg-surface2 px-4 py-3 ${expired ? "opacity-50 border-border" : "border-border"}`}>
-              <div className="text-sm font-semibold">{o.title}</div>
-              <div className="text-xs text-accent font-semibold mt-0.5">{o.discountText}</div>
+              <div className="text-sm font-semibold text-fg">{o.title}</div>
+              <div className="mt-0.5 text-xs font-bold text-green">{o.discountText}</div>
               <div className="flex gap-3 mt-1 text-xs text-muted">
                 <span>🏪 {o.merchant}</span>
                 {o.validUntil && (

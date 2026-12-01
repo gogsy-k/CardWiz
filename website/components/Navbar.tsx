@@ -153,8 +153,10 @@ export default function Navbar() {
               {t("nav_admin")}
             </Link>
           )}
-          <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
-            <LanguageSwitcher />
+          <div className="mt-3 flex flex-col gap-3 border-t border-border pt-3">
+            <div className="flex items-center justify-between">
+              <LanguageSwitcher />
+            </div>
             <Link
               href={NAV_CTA_HREF}
               target={EXTENSION_PUBLISHED ? "_blank" : undefined}
@@ -162,7 +164,7 @@ export default function Navbar() {
                 track("install_click", { location: "navbar_mobile", path: pathname });
                 setOpen(false);
               }}
-              className="cw-btn-primary px-4 py-2 text-xs"
+              className="cw-btn-primary w-full px-4 py-3 text-sm"
             >
               {t(INSTALL_CTA_KEY)}
             </Link>

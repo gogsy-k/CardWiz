@@ -93,8 +93,9 @@ export default function VisualCreditCard({
       <div className={`relative flex items-end justify-between gap-2 ${compact ? "mt-3" : ""}`}>
         <div className="min-w-0">
           {!compact && <div className="text-sm sm:text-base font-extrabold leading-tight text-white truncate">{name}</div>}
-          <div className="mt-1 font-mono text-[11px] tracking-widest text-white/60">
-            •••• •••• •••• 4820{feeText ? ` · ${feeText}` : ""}
+          <div className="mt-1 font-mono text-[10px] sm:text-[11px] tracking-wider text-white/65 truncate">
+            {compact ? "•••• 4820" : "•••• •••• •••• 4820"}
+            {feeText ? ` · ${feeText}` : ""}
           </div>
         </div>
         <span className="shrink-0 font-mono text-xs font-black tracking-wider text-white/90">{net}</span>

@@ -64,7 +64,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-border bg-bg/70 px-6 pt-4 pb-20 text-center text-xs text-muted sm:pb-4">
+      <div className="border-t border-border bg-bg/70 px-14 pt-5 pb-24 text-center text-xs text-muted sm:px-6 sm:pb-5">
         © {new Date().getFullYear()} CardWiz · {t("footer_no_cvv")}
         <span className="mt-1 block">{t("aff_disclosure")}</span>
       </div>

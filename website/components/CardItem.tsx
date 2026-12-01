@@ -33,7 +33,7 @@ export default function CardItem({ card }: { card: Card }) {
   return (
     <Link
       href={`/cards/${card.id}`}
-      className="cw-card group flex flex-col justify-between rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-fg/35 hover:shadow-lg"
+      className="cw-card group flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-fg/35 hover:shadow-lg"
     >
       <div>
         <div className="flex items-start justify-between gap-3">
