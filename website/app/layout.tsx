@@ -140,7 +140,7 @@ export default function RootLayout({
               <AnalyticsTracker />
             </Suspense>
             <Navbar />
-            <main className="flex-1 pb-14 sm:pb-0">{children}</main>
+            <main className="flex-1">{children}</main>
             <Footer />
             <ConditionalAIButton />
           </AuthProvider>

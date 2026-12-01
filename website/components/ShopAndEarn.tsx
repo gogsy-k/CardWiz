@@ -21,11 +21,11 @@ export default function ShopAndEarn() {
               target="_blank"
               rel="sponsored noopener noreferrer"
               onClick={() => track("shop_earn_click", { merchant: s.name })}
-              className="flex items-center gap-2.5 rounded-xl border border-border bg-bg px-4 py-3 text-sm font-bold transition-colors hover:border-accent hover:text-accent"
+              className="flex items-center gap-1.5 rounded-xl border border-border bg-bg px-3 py-3 text-xs font-bold transition-colors hover:border-accent hover:text-accent sm:gap-2.5 sm:px-4 sm:text-sm"
             >
-              <span className="text-lg">{s.emoji}</span>
+              <span className="shrink-0 text-base sm:text-lg">{s.emoji}</span>
               <span className="truncate">{s.name}</span>
-              <span className="ml-auto text-muted">↗</span>
+              <span className="ml-auto shrink-0 text-muted">↗</span>
             </a>
           ))}
         </div>

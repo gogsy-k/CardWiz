@@ -55,7 +55,7 @@ export default function CardDetailHeader({
             {s.countTo != null ? (
               <CountUp to={s.countTo} suffix={s.suffix ?? ""} className="text-base sm:text-lg font-extrabold text-green" />
             ) : (
-              <div className="break-words text-base sm:text-lg font-extrabold leading-snug text-green">{s.value}</div>
+              <div className="break-words text-base sm:text-lg font-extrabold leading-snug text-green">{s.value.replace(/\//g, "/\u200B")}</div>
             )}
             <div className="mt-0.5 text-[11px] text-muted">{s.label}</div>
           </motion.div>
