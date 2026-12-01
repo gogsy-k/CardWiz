@@ -85,8 +85,9 @@ export default function UpgradeButton({
       if (win) win.close();
       const msg = (e as Error).message || "Payment unavailable";
       track("payment_error", { period, tier, error: msg.slice(0, 100) });
-      // Graceful fallback when Razorpay keys aren't live yet (503) so high-intent buyers aren't lost
-      if (/setup|razorpay|unavailable|503|failed/i.test(msg)) {
+      // Show manual UPI fallback ONLY if backend explicitly says keys are missing (503);
+      // transient errors stay retryable on the Razorpay button.
+      if (/503|setup nahi|keys missing/i.test(msg)) {
         setState("setup_pending");
       } else {
         setErr(msg);
@@ -168,6 +169,13 @@ export default function UpgradeButton({
         >
           Request 1-Min UPI Activation (₹{amount}) ↗
         </a>
+        <button
+          type="button"
+          onClick={() => setState("idle")}
+          className="block w-full text-center text-[11px] font-semibold text-subtle underline hover:text-fg"
+        >
+          Retry Razorpay Checkout
+        </button>
       </div>
     );
   }
