@@ -22,7 +22,7 @@ export default function LanguageSwitcher({ compact = false }: { compact?: boolea
             title={l.label}
             className={`rounded-full px-2.5 py-1 text-xs font-bold transition-colors ${
               lang === l.code
-                ? "bg-accent text-onaccent"
+                ? "bg-obsidian text-white shadow-2xs"
                 : "text-subtle hover:text-fg"
             }`}
           >

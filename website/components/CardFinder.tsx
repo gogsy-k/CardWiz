@@ -70,48 +70,49 @@ export default function CardFinder({ cards }: { cards: Card[] }) {
   }, [cards, query, variant, type, bank, category, sort]);
 
   const selectCls =
-    "rounded-lg border border-border bg-surface px-3 py-2 text-sm text-fg outline-none focus:border-accent";
+    "rounded-xl border border-border bg-surface px-3.5 py-2 text-xs sm:text-sm font-medium text-fg outline-none shadow-2xs focus:border-fg";
 
   return (
     <div>
-      {/* Search */}
-      <div className="relative">
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t("cf_search_ph")}
-          className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-fg outline-none placeholder:text-muted focus:border-accent"
-        />
-      </div>
+      {/* Search & Filter Bar */}
+      <div className="cw-card rounded-2xl p-4 sm:p-5">
+        <div className="relative">
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t("cf_search_ph")}
+            className="w-full rounded-xl border border-border bg-bg px-4 py-3 text-sm text-fg outline-none placeholder:text-muted focus:border-fg focus:bg-surface"
+          />
+        </div>
 
-      {/* Variant tabs */}
-      <div className="mt-4 flex gap-2">
-        {(["all", "credit", "debit"] as const).map((v) => (
-          <button
-            key={v}
-            onClick={() => setVariant(v)}
-            className={`relative rounded-lg border px-4 py-1.5 text-sm font-semibold transition-colors ${
-              variant === v
-                ? "border-transparent text-onaccent"
-                : "border-border bg-surface text-subtle hover:text-fg"
-            }`}
-          >
-            {variant === v && (
-              <motion.span
-                layoutId="variant-pill"
-                className="absolute inset-0 rounded-lg bg-accent"
-                transition={{ type: "spring", stiffness: 380, damping: 32 }}
-              />
-            )}
-            <span className="relative z-10">
-              {t(v === "all" ? "cf_all_cards" : v === "credit" ? "cf_credit" : "cf_debit")}
-            </span>
-          </button>
-        ))}
-      </div>
+        {/* Variant pills */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex gap-1.5 rounded-full border border-border bg-bg p-1">
+            {(["all", "credit", "debit"] as const).map((v) => (
+              <button
+                key={v}
+                onClick={() => setVariant(v)}
+                className={`relative rounded-full px-4 py-1.5 text-xs font-bold transition-colors ${
+                  variant === v
+                    ? "text-white"
+                    : "text-subtle hover:text-fg"
+                }`}
+              >
+                {variant === v && (
+                  <motion.span
+                    layoutId="variant-pill"
+                    className="absolute inset-0 rounded-full bg-obsidian"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  />
+                )}
+                <span className="relative z-10">
+                  {t(v === "all" ? "cf_all_cards" : v === "credit" ? "cf_credit" : "cf_debit")}
+                </span>
+              </button>
+            ))}
+          </div>
 
-      {/* Filters */}
-      <div className="mt-3 flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap gap-2">
         <select value={type} onChange={(e) => setType(e.target.value as typeof type)} className={selectCls}>
           <option value="all">{t("cf_all_types")}</option>
           <option value="cashback">{t("cf_type_cashback")}</option>
@@ -142,6 +143,8 @@ export default function CardFinder({ cards }: { cards: Card[] }) {
           <option value="feeLow">{t("cf_sort_fee")}</option>
           <option value="name">{t("cf_sort_name")}</option>
         </select>
+          </div>
+        </div>
       </div>
 
       {/* Count */}

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Suspense } from "react";
-import { Geist, Space_Grotesk } from "next/font/google";
+import { Plus_Jakarta_Sans, Fraunces, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -11,7 +11,6 @@ import { LangProvider } from "@/contexts/LangContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import JsonLd from "@/components/JsonLd";
 
-// Sitewide structured data — Organization + WebSite (knowledge graph + GEO/AI engines).
 const SITE_LD = {
   "@context": "https://schema.org",
   "@graph": [
@@ -22,17 +21,16 @@ const SITE_LD = {
       url: "https://cardwiz.in",
       logo: "https://cardwiz.in/opengraph-image",
       description:
-        "CardWiz helps Indians pick the credit or debit card that gives the most rewards at checkout — compare 195+ Indian cards, understand bank offers, and never overpay.",
+        "CardWiz helps Indians pick the credit or debit card that gives the most rewards at checkout — compare 195+ Indian cards, understand bank offers, check lounge rules, and audit missed savings.",
       areaServed: "IN",
       knowsAbout: [
         "credit cards",
         "debit cards",
         "cashback",
         "reward points",
-        "credit card offers",
+        "airport lounge access",
+        "RuPay UPI credit cards",
         "Indian banks",
-        "UPI",
-        "RuPay",
         "card comparison",
       ],
     },
@@ -47,38 +45,45 @@ const SITE_LD = {
   ],
 };
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
-// Display font for headings (h1/h2). Body stays Geist.
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-display",
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["600", "700"],
+  style: ["normal", "italic"],
+});
+
+const jetbrains = JetBrains_Mono({
+  variable: "--font-jetbrains",
+  subsets: ["latin"],
+  weight: ["500", "700"],
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://cardwiz.in"),
   title: {
-    default: "CardWiz — India's Smart Credit & Debit Card Reward Finder",
+    default: "CardWiz — India's Smart Credit & Debit Card Reward Engine",
     template: "%s · CardWiz",
   },
   description:
-    "Find the highest-cashback credit or debit card at checkout. Compare 195+ Indian cards, track bank offers, check lounge rules, and audit missed savings — privacy-first & free.",
+    "Maximize every swipe across 195+ Indian credit and debit cards. Audit missed cashback, check 2026 airport lounge criteria, calculate true points-to-₹ value, and get live checkout alerts.",
   keywords: [
     "best credit card india",
-    "credit card rewards",
+    "credit card rewards calculator",
     "cashback cards india",
-    "card comparison",
-    "amazon best card",
+    "airport lounge spend checker",
+    "rupay upi credit card",
     "CardWiz",
   ],
   openGraph: {
-    title: "CardWiz — India's Smart Card Reward Finder",
+    title: "CardWiz — India's Smart Credit & Debit Card Reward Engine",
     description:
-      "Compare 195+ Indian credit and debit cards and pick the highest-reward card at checkout. Free & privacy-first.",
+      "Compare 195+ Indian credit and debit cards, audit missed cashback, and pick the highest-reward card at checkout.",
     url: "https://cardwiz.in",
     siteName: "CardWiz",
     locale: "en_IN",
@@ -86,17 +91,16 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "CardWiz — India's Smart Card Reward Finder",
+    title: "CardWiz — India's Smart Card Reward Engine",
     description:
-      "Compare 195+ Indian credit and debit cards and pick the highest-reward card at checkout. Free & privacy-first.",
+      "Compare 195+ Indian credit and debit cards and pick the highest-reward card at checkout. Privacy-first & free.",
   },
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
 };
 
-// Address-bar / PWA chrome color — matches the dark site background.
 export const viewport: Viewport = {
-  themeColor: "#0C1018",
+  themeColor: "#F8F7F4",
 };
 
 export default function RootLayout({
@@ -108,9 +112,8 @@ export default function RootLayout({
   const clarityId = process.env.NEXT_PUBLIC_CLARITY_ID;
 
   return (
-    <html lang="en" className={`${geistSans.variable} ${spaceGrotesk.variable} h-full antialiased`}>
+    <html lang="en" className={`${jakarta.variable} ${fraunces.variable} ${jetbrains.variable} h-full antialiased`}>
       <head>
-        {/* Google AdSense */}
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1554196751103834"
@@ -130,9 +133,7 @@ export default function RootLayout({
           </Script>
         )}
       </head>
-      <body className="flex min-h-full flex-col">
-        {/* Sitewide structured data — in <body> so AdSense's head-script injection
-            can't shift it and break hydration. JSON-LD is valid anywhere in the doc. */}
+      <body className="flex min-h-full flex-col bg-bg text-fg">
         <JsonLd data={SITE_LD} />
         <LangProvider>
           <AuthProvider>

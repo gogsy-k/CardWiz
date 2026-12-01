@@ -10,9 +10,23 @@ import { pickPostsForLang, type Post } from "@/lib/posts";
 import type { Card } from "@/lib/cards";
 import NotifyCTA from "@/components/NotifyCTA";
 import SavingsCalculator from "@/components/SavingsCalculator";
-import { ShoppingCart, CreditCard, Landmark, Bell, Lock, Star, Bot, Tag, Target, BarChart3, Newspaper } from "lucide-react";
+import VisualCreditCard from "@/components/VisualCreditCard";
+import {
+  ShoppingCart,
+  CreditCard,
+  Landmark,
+  Bell,
+  Lock,
+  Star,
+  ArrowRight,
+  PlaneTakeoff,
+  Coins,
+  Scale,
+  Tag,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 
-// Feature-grid icons — single-colour Lucide (green accent) instead of multicolour emoji.
 const FEAT_ICONS = [ShoppingCart, CreditCard, Landmark, Bell, Lock, Star];
 
 export default function HomeContent({
@@ -29,7 +43,6 @@ export default function HomeContent({
   calcCards?: Card[];
 }) {
   const { t, lang } = useLang();
-  // One card per article in the selected language (dedupes translations).
   const newsPosts = pickPostsForLang(posts, lang).slice(0, 3);
 
   const features = FEAT_ICONS.map((Icon, i) => ({
@@ -38,20 +51,10 @@ export default function HomeContent({
     desc: t(`feat_${i}_desc`),
   }));
 
-  // Live entry points — har card ek real page pe le jaata hai (no dead text).
-  const explore = [
-    { Icon: Bot,        href: "/ai",           tk: "ai" },
-    { Icon: Tag,        href: "/offers",       tk: "offers" },
-    { Icon: Target,     href: "/find-my-card", tk: "find" },
-    { Icon: CreditCard, href: "/cards",        tk: "cards" },
-    { Icon: BarChart3,  href: "/account",      tk: "acct" },
-    { Icon: Newspaper,  href: "/news",         tk: "news" },
-  ];
-
   const steps = [
-    { n: 1, title: t("step_1_title"), desc: t("step_1_desc") },
-    { n: 2, title: t("step_2_title"), desc: t("step_2_desc") },
-    { n: 3, title: t("step_3_title"), desc: t("step_3_desc") },
+    { n: "01", title: t("step_1_title"), desc: t("step_1_desc") },
+    { n: "02", title: t("step_2_title"), desc: t("step_2_desc") },
+    { n: "03", title: t("step_3_title"), desc: t("step_3_desc") },
   ];
 
   const privBadges = [
@@ -64,150 +67,361 @@ export default function HomeContent({
 
   return (
     <>
-      {/* HERO */}
-      <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_60%_60%_at_50%_0%,rgba(99,102,241,0.12),transparent_70%)]" />
-        <div className="mx-auto max-w-4xl px-5 pb-16 pt-20 text-center sm:pt-28">
-          <span className="cw-rise inline-block rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-semibold text-green" style={{ animationDelay: "0.03s" }}>
-            {t("home_badge")}
-          </span>
-          <h1 className="cw-rise mt-6 text-4xl font-black leading-tight sm:text-5xl" style={{ animationDelay: "0.08s" }}>
-            {t("home_h1")}
-          </h1>
-          <p className="cw-rise mx-auto mt-5 max-w-xl text-base leading-relaxed text-subtle sm:text-lg" style={{ animationDelay: "0.13s" }}>
-            {t("home_sub")}
-          </p>
-          {/* Primary = live value (Browse); notify is secondary. #notify wrapper kept for the anchor. */}
-          <div id="notify" className="cw-rise mt-9 flex flex-wrap items-start justify-center gap-3" style={{ animationDelay: "0.18s" }}>
-            <Link
-              href="/audit"
-              className="rounded-xl bg-accent px-6 py-3.5 text-sm font-bold text-onaccent transition-all duration-200 hover:bg-blue hover:scale-[1.03] active:scale-[0.97] hover:shadow-lg hover:shadow-accent/20 motion-reduce:transform-none"
+      {/* 1. ARCHITECTURAL SPLIT HERO */}
+      <section className="relative overflow-hidden border-b border-border cw-grid-bg">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_70%_55%_at_50%_0%,rgba(30,64,175,0.06),transparent_70%)]" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-6 py-14 lg:grid-cols-12 lg:gap-12 lg:py-20">
+          {/* Left Column — Editorial Value Prop */}
+          <div className="lg:col-span-6 text-left">
+            <div className="cw-rise inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-subtle shadow-2xs">
+              <span className="h-2 w-2 rounded-full bg-green" />
+              <span>India&apos;s Privacy-First Card Engine · {total}+ Verified Cards</span>
+            </div>
+
+            <h1
+              className="cw-rise mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-fg sm:text-5xl lg:text-[3.4rem]"
+              style={{ animationDelay: "0.06s" }}
             >
-              Free 30s Portfolio Audit →
-            </Link>
-            <Link
-              href="/cards"
-              className="rounded-xl border border-border bg-surface2 px-6 py-3.5 text-sm font-bold text-fg transition-colors hover:border-accent"
+              Every swipe,{" "}
+              <span className="font-editorial italic font-semibold text-accent">maximum</span>{" "}
+              rewards.
+            </h1>
+
+            <p
+              className="cw-rise mt-5 max-w-xl text-base leading-relaxed text-subtle sm:text-lg"
+              style={{ animationDelay: "0.11s" }}
             >
-              {t("home_browse", { n: total })}
-            </Link>
-            <NotifyCTA variant="secondary" />
+              {t("home_sub")}
+            </p>
+
+            {/* Primary Dual CTAs */}
+            <div
+              id="notify"
+              className="cw-rise mt-8 flex flex-wrap items-center gap-3"
+              style={{ animationDelay: "0.16s" }}
+            >
+              <Link href="/audit" className="cw-btn-primary px-6 py-3.5 text-sm">
+                <span>Audit Your Cards Free</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <NotifyCTA variant="secondary" />
+              <Link
+                href="/cards"
+                className="inline-flex items-center gap-1 px-2 py-2 text-sm font-semibold text-subtle underline-offset-4 hover:text-fg hover:underline"
+              >
+                {t("home_browse", { n: total })}
+              </Link>
+            </div>
+
+            {/* Trust Micro-Badges */}
+            <div
+              className="cw-rise mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border/80 pt-5 text-xs font-medium text-muted"
+              style={{ animationDelay: "0.21s" }}
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="h-4 w-4 text-green" /> Zero Card Numbers Stored
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Lock className="h-4 w-4 text-accent" /> RBI-Safe Read-Only
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="h-4 w-4 text-yellow" /> 44+ Indian Banks
+              </span>
+            </div>
           </div>
 
-          {/* Interactive Savings Calculator — live proof, not a static mockup */}
-          {calcCards.length > 0 && (
-            <div className="cw-rise mt-14" style={{ animationDelay: "0.23s" }}>
-              <SavingsCalculator cards={calcCards} />
-            </div>
-          )}
+          {/* Right Column — Interactive Fintech Savings Calculator */}
+          <div className="cw-rise lg:col-span-6" style={{ animationDelay: "0.18s" }}>
+            {calcCards.length > 0 && <SavingsCalculator cards={calcCards} />}
+          </div>
         </div>
       </section>
 
-      {/* STATS */}
-      <section className="border-y border-border bg-surface2">
-        <div className="mx-auto grid max-w-4xl grid-cols-3 gap-4 px-5 py-8 text-center">
+      {/* 2. METRIC AUTHORITY STRIP */}
+      <section className="border-b border-border bg-surface">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-border sm:grid-cols-4">
           {[
-            { to: total, suffix: "+", label: t("stat_cards") },
-            { to: banks, suffix: "+", label: t("stat_banks") },
-            { to: 16, suffix: "", label: t("stat_sites") },
+            { to: total, suffix: "+", label: "Verified Indian Cards" },
+            { to: banks, suffix: "+", label: "Issuing Banks & Networks" },
+            { to: 16, suffix: "+", label: "Supported Checkout Sites" },
+            { to: 0, prefix: "₹", suffix: "", label: "Hidden Fees or CVV Storage" },
           ].map((s) => (
-            <div key={s.label}>
-              <CountUp to={s.to} suffix={s.suffix} className="text-3xl font-black text-accent" />
-              <div className="mt-1 text-xs text-muted">{s.label}</div>
+            <div key={s.label} className="px-6 py-7 text-center">
+              <CountUp
+                to={s.to}
+                prefix={s.prefix ?? ""}
+                suffix={s.suffix}
+                className="font-mono text-3xl font-extrabold text-fg"
+              />
+              <div className="mt-1 text-xs font-semibold uppercase tracking-wider text-muted">
+                {s.label}
+              </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* EXPLORE — live entry points (har card clickable) */}
-      <section className="mx-auto max-w-5xl px-5 py-20">
-        <h2 className="text-center text-2xl sm:text-3xl font-extrabold">{t("explore_h")}</h2>
-        <p className="mt-2 text-center text-subtle">{t("explore_sub")}</p>
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {explore.map((x, i) => {
-            const Icon = x.Icon;
-            return (
-            <Reveal key={x.href + x.tk} delay={i * 0.05} className="h-full">
+      {/* 3. ASYMMETRIC FINTECH BENTO WORKSPACE */}
+      <section className="mx-auto max-w-7xl px-6 py-20">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-accent">Financial Toolkit</span>
+            <h2 className="mt-1.5 text-3xl font-extrabold text-fg sm:text-4xl">
+              Built for every decision a cardholder makes
+            </h2>
+          </div>
+          <Link href="/cards" className="inline-flex items-center gap-1.5 text-sm font-bold text-accent hover:underline">
+            Explore full directory <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="mt-10 grid gap-5 lg:grid-cols-12">
+          {/* Featured Obsidian Bento Anchor Card: Portfolio Audit */}
+          <Reveal className="lg:col-span-6">
+            <Link
+              href="/audit"
+              className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl bg-obsidian p-7 text-white shadow-xl transition-transform duration-200 hover:-translate-y-0.5 sm:p-8"
+            >
+              <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-emerald-500/15 blur-3xl" />
+              <div className="relative">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                  Most Popular · Free 30s
+                </span>
+                <h3 className="mt-4 text-2xl font-extrabold leading-tight sm:text-3xl">
+                  Credit Card Portfolio &amp; Missed Savings Audit
+                </h3>
+                <p className="mt-2.5 max-w-md text-sm leading-relaxed text-slate-300">
+                  Enter your monthly Amazon, Swiggy, Grocery &amp; Fuel spends to see exact ₹ rewards left behind — cap-adjusted across {total}+ cards.
+                </p>
+              </div>
+
+              {/* Layered Miniature Metallic Cards Visual */}
+              <div className="relative mt-7 grid grid-cols-2 gap-3">
+                <VisualCreditCard
+                  name="Swiggy HDFC Bank"
+                  bank="HDFC Bank"
+                  network="Mastercard"
+                  rateText="10% Swiggy"
+                  finish="crimson"
+                  compact
+                />
+                <VisualCreditCard
+                  name="SBI Cashback"
+                  bank="SBI Card"
+                  network="VISA"
+                  rateText="5% Online"
+                  finish="emerald"
+                  compact
+                />
+              </div>
+
+              <div className="relative mt-6 inline-flex items-center gap-2 text-sm font-bold text-emerald-300 group-hover:translate-x-0.5 transition-transform">
+                <span>Run free portfolio audit</span>
+                <ArrowRight className="h-4 w-4" />
+              </div>
+            </Link>
+          </Reveal>
+
+          {/* Right 2x2 Bento Grid */}
+          <div className="grid gap-5 sm:grid-cols-2 lg:col-span-6">
+            <Reveal delay={0.05}>
               <Link
-                href={x.href}
-                className="group flex h-full flex-col rounded-2xl border border-accent/40 bg-surface2 p-6 transition hover:-translate-y-0.5 hover:border-accent"
+                href="/lounge-checker"
+                className="cw-card group flex h-full flex-col justify-between rounded-3xl p-6 transition-all hover:border-fg/30 hover:-translate-y-0.5"
               >
-                <Icon className="h-8 w-8 text-accent" strokeWidth={2} />
-                <h3 className="mt-3 font-bold">{t(`xp_${x.tk}_t`)}</h3>
-                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-subtle">{t(`xp_${x.tk}_d`)}</p>
-                <span className="mt-4 text-sm font-bold text-accent transition-transform group-hover:translate-x-0.5">
-                  {t("xp_open")}
+                <div>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface2 text-accent">
+                    <PlaneTakeoff className="h-5 w-5" />
+                  </div>
+                  <h3 className="mt-4 text-lg font-extrabold text-fg">2026 Airport Lounge Checker</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-subtle">
+                    Verify HDFC, ICICI ₹75k &amp; Axis ₹50k quarterly spend rules before getting declined at the gate.
+                  </p>
+                </div>
+                <span className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-accent group-hover:translate-x-0.5 transition-transform">
+                  Check lounge eligibility <ArrowRight className="h-3.5 w-3.5" />
                 </span>
               </Link>
             </Reveal>
-            );
-          })}
+
+            <Reveal delay={0.09}>
+              <Link
+                href="/points-calculator"
+                className="cw-card group flex h-full flex-col justify-between rounded-3xl p-6 transition-all hover:border-fg/30 hover:-translate-y-0.5"
+              >
+                <div>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface2 text-yellow">
+                    <Coins className="h-5 w-5" />
+                  </div>
+                  <h3 className="mt-4 text-lg font-extrabold text-fg">Points to True ₹ Calculator</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-subtle">
+                    Compare Statement Cash vs SmartBuy Flights vs Airline/Accor 1:2 transfers across HDFC, Axis &amp; Amex.
+                  </p>
+                </div>
+                <span className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-accent group-hover:translate-x-0.5 transition-transform">
+                  Calculate point value <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </Link>
+            </Reveal>
+
+            <Reveal delay={0.13}>
+              <Link
+                href="/compare"
+                className="cw-card group flex h-full flex-col justify-between rounded-3xl p-6 transition-all hover:border-fg/30 hover:-translate-y-0.5"
+              >
+                <div>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface2 text-green">
+                    <Scale className="h-5 w-5" />
+                  </div>
+                  <h3 className="mt-4 text-lg font-extrabold text-fg">Side-by-Side Comparison</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-subtle">
+                    Compare any 2–3 Indian cards head-to-head on effective rates, waivers, exclusions &amp; caps.
+                  </p>
+                </div>
+                <span className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-accent group-hover:translate-x-0.5 transition-transform">
+                  Compare cards <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </Link>
+            </Reveal>
+
+            <Reveal delay={0.17}>
+              <Link
+                href="/offers"
+                className="cw-card group flex h-full flex-col justify-between rounded-3xl p-6 transition-all hover:border-fg/30 hover:-translate-y-0.5"
+              >
+                <div>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface2 text-pink">
+                    <Tag className="h-5 w-5" />
+                  </div>
+                  <h3 className="mt-4 text-lg font-extrabold text-fg">Live Instant Bank Offers</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-subtle">
+                    Stack real-time merchant promo discounts on Amazon, Flipkart &amp; MakeMyTrip with your best card.
+                  </p>
+                </div>
+                <span className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-accent group-hover:translate-x-0.5 transition-transform">
+                  Browse bank offers <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </Link>
+            </Reveal>
+          </div>
         </div>
 
-        {/* 2026 Smart Calculators & High-Intent Hubs */}
-        <div className="mt-10 rounded-2xl border border-border bg-surface2 p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-green">Free 2026 Tools</span>
-              <h3 className="mt-0.5 text-lg font-extrabold">Calculators &amp; Category Hubs</h3>
-            </div>
-            <Link href="/compare" className="text-xs font-bold text-accent hover:underline">
-              Compare any 2 cards →
-            </Link>
-          </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        {/* High-Intent Category Strip */}
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-5 py-4">
+          <span className="text-xs font-bold uppercase tracking-wider text-muted">Curated 2026 Hubs</span>
+          <div className="flex flex-wrap gap-2">
             {[
-              { href: "/audit", title: "Portfolio Audit", sub: "Missed ₹/yr finder" },
-              { href: "/lounge-checker", title: "Lounge Checker", sub: "2026 spend rules" },
-              { href: "/points-calculator", title: "Points → ₹ Value", sub: "Infinia / Axis / Amex" },
-              { href: "/best-card-for/upi", title: "Best RuPay UPI", sub: "Up to 2% QR rewards" },
-              { href: "/best-card-for/lifetime-free", title: "Lifetime Free", sub: "₹0 annual fee cards" },
-            ].map((item) => (
+              { href: "/best-card-for/upi", label: "RuPay UPI Cards" },
+              { href: "/best-card-for/lifetime-free", label: "Lifetime-Free (₹0)" },
+              { href: "/best-card-for/online-shopping", label: "Online Shopping" },
+              { href: "/best-card-for/travel", label: "Travel & Flights" },
+              { href: "/best-card-for/fuel", label: "Fuel Cashback" },
+              { href: "/ai", label: "Ask CardWiz AI" },
+            ].map((hub) => (
               <Link
-                key={item.href}
-                href={item.href}
-                className="rounded-xl border border-border bg-surface p-3.5 transition-colors hover:border-accent"
+                key={hub.href}
+                href={hub.href}
+                className="rounded-full border border-border bg-bg px-3.5 py-1.5 text-xs font-semibold text-fg transition-colors hover:border-obsidian hover:bg-obsidian hover:text-white"
               >
-                <div className="text-sm font-bold text-fg">{item.title}</div>
-                <div className="mt-0.5 text-xs text-muted">{item.sub}</div>
+                {hub.label}
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* WHY CardWiz — value prop (descriptive) */}
-      <section className="mx-auto max-w-5xl px-5 pb-4">
-        <h2 className="text-center text-2xl sm:text-3xl font-extrabold">{t("home_feat_h")}</h2>
-        <p className="mt-2 text-center text-subtle">{t("home_feat_sub")}</p>
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {/* 4. SIGNATURE OBSIDIAN HOW-IT-WORKS BAND */}
+      <section id="how" className="bg-obsidian py-20 text-white">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-5">
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                Browser Extension + Web Engine
+              </span>
+              <h2 className="mt-2 text-3xl font-extrabold leading-tight sm:text-4xl">
+                {t("home_how_h")}
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                {t("home_how_sub")}
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <NotifyCTA variant="primary" className="!bg-white !text-[#0B0F17] hover:!bg-slate-100" />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-3 lg:col-span-7">
+              {steps.map((s, i) => (
+                <Reveal key={s.n} delay={i * 0.06}>
+                  <div className="h-full rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+                    <span className="font-mono text-xs font-bold text-emerald-400">{s.n}</span>
+                    <h3 className="mt-3 text-base font-bold text-white">{s.title}</h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{s.desc}</p>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+
+          {/* Privacy Guarantee Strip */}
+          <div className="mt-14 rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-5">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h3 className="text-sm font-bold text-emerald-300">{t("home_priv_h")}</h3>
+                <p className="mt-0.5 text-xs text-slate-400">{t("home_priv_p")}</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {privBadges.map((p) => (
+                  <span
+                    key={p}
+                    className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-medium text-slate-200"
+                  >
+                    {p}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. CORE CAPABILITIES GRID */}
+      <section className="mx-auto max-w-7xl px-6 py-20">
+        <div className="max-w-2xl">
+          <span className="text-xs font-bold uppercase tracking-wider text-accent">Why CardWiz</span>
+          <h2 className="mt-1.5 text-3xl font-extrabold text-fg sm:text-4xl">{t("home_feat_h")}</h2>
+          <p className="mt-2 text-subtle">{t("home_feat_sub")}</p>
+        </div>
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((f, i) => {
             const Icon = f.Icon;
             return (
-            <Reveal key={f.title} delay={i * 0.05} scale={0.96} className="h-full">
-              <div className="h-full rounded-2xl border border-border bg-surface2 p-6 transition-colors hover:border-border/80">
-                <Icon className="h-8 w-8 text-accent" strokeWidth={2} />
-                <h3 className="mt-3 font-bold">{f.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-subtle">{f.desc}</p>
-              </div>
-            </Reveal>
+              <Reveal key={f.title} delay={i * 0.04} className="h-full">
+                <div className="cw-card h-full rounded-2xl p-6">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface2 text-accent">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="mt-4 text-base font-bold text-fg">{f.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-subtle">{f.desc}</p>
+                </div>
+              </Reveal>
             );
           })}
         </div>
       </section>
 
-      {/* QUIZ TEASER */}
+      {/* 6. QUIZ BANNER */}
       <QuizTeaser />
 
-      {/* LATEST NEWS */}
+      {/* 7. LATEST EDITORIAL INTELLIGENCE */}
       {newsPosts.length > 0 && (
-        <section className="mx-auto max-w-5xl px-5 py-16">
+        <section className="mx-auto max-w-7xl px-6 py-20">
           <div className="flex items-end justify-between">
             <div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold">{t("home_news_h")}</h2>
-              <p className="mt-2 text-subtle">{t("home_news_sub")}</p>
+              <span className="text-xs font-bold uppercase tracking-wider text-accent">Editorial &amp; Guides</span>
+              <h2 className="mt-1 text-2xl font-extrabold text-fg sm:text-3xl">{t("home_news_h")}</h2>
+              <p className="mt-1.5 text-sm text-subtle">{t("home_news_sub")}</p>
             </div>
-            <Link href="/news" className="shrink-0 text-sm font-semibold text-accent hover:underline">
+            <Link href="/news" className="shrink-0 text-sm font-bold text-accent hover:underline">
               {t("home_news_all")} →
             </Link>
           </div>
@@ -221,55 +435,21 @@ export default function HomeContent({
         </section>
       )}
 
-      {/* HOW */}
-      <section id="how" className="mx-auto max-w-5xl px-5 pb-20">
-        <h2 className="text-center text-2xl sm:text-3xl font-extrabold">{t("home_how_h")}</h2>
-        <p className="mt-2 text-center text-subtle">{t("home_how_sub")}</p>
-        <div className="mt-12 grid gap-6 sm:grid-cols-3">
-          {steps.map((s, i) => (
-            <Reveal key={s.n} delay={i * 0.06}>
-              <div className="text-center">
-                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border-2 border-accent bg-surface text-lg font-extrabold text-accent">
-                  {s.n}
-                </div>
-                <h3 className="mt-4 font-bold">{s.title}</h3>
-                <p className="mt-1.5 text-sm text-subtle">{s.desc}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* PRIVACY */}
-      <section className="mx-auto max-w-3xl px-5 pb-20">
-        <div className="rounded-2xl border border-border bg-surface2 p-9 text-center">
-          <h3 className="text-2xl font-extrabold text-green">{t("home_priv_h")}</h3>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-subtle">
-            {t("home_priv_p")}
+      {/* 8. BOTTOM CALL TO ACTION */}
+      <section className="mx-auto max-w-4xl px-6 pb-20 text-center">
+        <div className="cw-card rounded-3xl p-8 sm:p-12">
+          <h2 className="text-2xl font-extrabold text-fg sm:text-3xl">
+            {t("home_cta_h")}
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-sm text-subtle">
+            {t("home_cta_sub", { credit, total })}
           </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
-            {privBadges.map((p) => (
-              <span
-                key={p}
-                className="rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs text-fg"
-              >
-                {p}
-              </span>
-            ))}
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Link href="/audit" className="cw-btn-primary px-6 py-3.5 text-sm">
+              Audit Your Wallet Free →
+            </Link>
+            <NotifyCTA variant="secondary" />
           </div>
-        </div>
-      </section>
-
-      {/* FINAL CTA */}
-      <section className="mx-auto max-w-3xl px-5 pb-24 text-center">
-        <h2 className="text-2xl sm:text-3xl font-extrabold">
-          {t("home_cta_h")}
-        </h2>
-        <p className="mt-3 text-subtle">
-          {t("home_cta_sub", { credit, total })}
-        </p>
-        <div className="mt-7 flex justify-center">
-          <NotifyCTA variant="primary" />
         </div>
       </section>
     </>

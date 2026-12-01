@@ -150,7 +150,7 @@ function AddForm({
         </div>
       </div>
 
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p className="text-xs text-pink">{error}</p>}
 
       <div className="flex gap-3">
         <button
@@ -208,7 +208,7 @@ function TxnRow({
       <button
         onClick={handleDelete}
         disabled={deleting}
-        className="shrink-0 text-xs text-muted hover:text-red-400 disabled:opacity-40 transition-colors"
+        className="shrink-0 text-xs text-muted hover:text-pink disabled:opacity-40 transition-colors"
         title={t("txn_delete")}
       >
         ✕

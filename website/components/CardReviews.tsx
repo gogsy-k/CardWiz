@@ -81,7 +81,7 @@ function ReviewCard({ review, onDelete }: { review: Review; onDelete?: () => voi
       {onDelete && (
         <button
           onClick={onDelete}
-          className="text-xs text-red-400 hover:underline pt-1"
+          className="text-xs text-pink hover:underline pt-1"
         >
           {t("rev_delete")}
         </button>
@@ -146,7 +146,7 @@ function WriteReviewForm({
         onChange={(e) => setBody(e.target.value)}
       />
 
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p className="text-xs text-pink">{error}</p>}
 
       <button
         type="submit"

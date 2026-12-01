@@ -42,10 +42,10 @@ function Bubble({ msg }: { msg: Msg }) {
         <div
           className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
             isUser
-              ? "bg-accent text-onaccent rounded-br-sm"
+              ? "bg-obsidian text-white rounded-br-sm"
               : msg.error
-              ? "bg-red-400/10 text-red-400 border border-red-400/20 rounded-bl-sm"
-              : "bg-surface2 border border-border rounded-bl-sm"
+              ? "bg-pink/10 text-pink border border-pink/25 rounded-bl-sm"
+              : "bg-surface border border-border rounded-bl-sm shadow-2xs"
           }`}
         >
           {msg.text}

@@ -186,7 +186,7 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
   return (
     <div className="space-y-8">
       {/* Step 1: Select current cards */}
-      <section className="rounded-2xl border border-border bg-surface2 p-6">
+      <section className="cw-card rounded-3xl p-6 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-accent">Step 1 · No Login Required</span>
@@ -278,7 +278,7 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
       </section>
 
       {/* Step 2: Monthly spend sliders */}
-      <section className="rounded-2xl border border-border bg-surface2 p-6">
+      <section className="cw-card rounded-3xl p-6 sm:p-7">
         <span className="text-xs font-bold uppercase tracking-wider text-accent">Step 2 · Monthly Spend</span>
         <div className="mt-1 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-xl font-extrabold">Estimate your monthly spend by category</h2>
@@ -310,14 +310,14 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
         <button
           type="button"
           onClick={onRunAudit}
-          className="mt-6 w-full rounded-xl bg-accent px-6 py-3.5 text-sm font-extrabold text-onaccent transition-colors hover:bg-blue sm:w-auto"
+          className="cw-btn-primary mt-6 w-full px-7 py-3.5 text-sm sm:w-auto"
         >
           Audit My Credit Card Portfolio →
         </button>
       </section>
 
       {/* Step 3: Live Results */}
-      <section className="rounded-2xl border border-accent/50 bg-surface2 p-6">
+      <section className="cw-card rounded-3xl p-6 sm:p-7">
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="rounded-xl border border-border bg-surface p-4">
             <div className="text-xs text-muted">Estimated current earnings</div>

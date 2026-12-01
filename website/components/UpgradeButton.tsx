@@ -39,7 +39,7 @@ export default function UpgradeButton({
   };
   useEffect(() => stop, []);
 
-  const base = "block w-full rounded-xl px-5 py-3 text-center text-sm font-bold transition-colors";
+  const base = "block w-full rounded-full px-5 py-3 text-center text-sm font-bold transition-all";
 
   async function poll(once = false) {
     try {

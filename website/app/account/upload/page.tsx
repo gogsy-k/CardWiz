@@ -107,7 +107,7 @@ function ReviewTable({
               value={row.category ?? ""}
               onChange={(e) => onChange(row.idx, { category: e.target.value || null })}
               className={`shrink-0 w-[140px] rounded-lg border bg-bg px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-accent ${
-                !row.category ? "border-yellow-500 text-yellow-400" : "border-border"
+                !row.category ? "border-yellow text-yellow" : "border-border"
               }`}
             >
               <option value="">{t("up_set_cat")}</option>
@@ -231,7 +231,7 @@ export default function UploadPage() {
 
       {/* Done */}
       {stage === "done" && (
-        <div className="rounded-2xl border border-green-400/30 bg-green-400/5 p-8 text-center">
+        <div className="rounded-2xl border border-green/30 bg-green/10 p-8 text-center">
           <div className="text-4xl mb-3">✅</div>
           <div className="text-lg font-bold mb-1">{t("up_done", { n: importedCount })}</div>
           <p className="text-sm text-muted mb-5">{t("up_done_p")}</p>
@@ -268,7 +268,7 @@ export default function UploadPage() {
 
       {/* Error */}
       {error && error !== "premium_required" && (
-        <div className="rounded-xl border border-red-400/30 bg-red-400/5 p-4 text-sm text-red-400">
+        <div className="rounded-xl border border-pink/30 bg-pink/10 p-4 text-sm text-pink">
           {error}
         </div>
       )}
@@ -277,7 +277,7 @@ export default function UploadPage() {
       {stage === "review" && warnings.length > 0 && (
         <div className="space-y-2">
           {warnings.map((w, i) => (
-            <div key={i} className="rounded-xl border border-yellow-500/30 bg-yellow-500/5 px-4 py-2.5 text-sm text-yellow-400">
+            <div key={i} className="rounded-xl border border-yellow/30 bg-yellow/10 px-4 py-2.5 text-sm text-yellow">
               ⚠️ {w}
             </div>
           ))}

@@ -28,7 +28,7 @@ function OfferCard({ offer }: { offer: Offer }) {
           <div className="text-xs text-accent font-semibold mt-0.5">{offer.discountText}</div>
         </div>
         {expired && (
-          <span className="shrink-0 text-[10px] font-bold rounded-full bg-red-400/15 text-red-400 px-2 py-0.5">{t("off_expired")}</span>
+          <span className="shrink-0 text-[10px] font-bold rounded-full bg-pink/10 text-pink px-2 py-0.5">{t("off_expired")}</span>
         )}
       </div>
       <div className="flex flex-wrap gap-2 text-xs text-muted">
@@ -86,7 +86,7 @@ function SubmitForm({ onSubmitted }: { onSubmitted: (o: Offer) => void }) {
 
   if (done) {
     return (
-      <div className="rounded-xl border border-green-400/30 bg-green-400/5 p-5 text-center">
+      <div className="rounded-2xl border border-green/30 bg-green/10 p-5 text-center">
         <div className="text-2xl mb-2">✅</div>
         <div className="font-bold text-sm">{t("off_done_h")}</div>
         <p className="text-xs text-subtle mt-1">{t("off_done_p")}</p>
@@ -137,7 +137,7 @@ function SubmitForm({ onSubmitted }: { onSubmitted: (o: Offer) => void }) {
         </div>
       </div>
 
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p className="text-xs text-pink">{error}</p>}
 
       <button type="submit" disabled={submitting}
         className="rounded-lg bg-accent px-5 py-2 text-sm font-bold text-onaccent disabled:opacity-50">

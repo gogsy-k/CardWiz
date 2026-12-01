@@ -62,7 +62,7 @@ export default function ScorecardShare({
           <div className="text-xs font-bold uppercase tracking-wide text-accent">Savings Scorecard</div>
           <div className="mt-1 text-lg font-black">
             {period}:{" "}
-            <span className="text-green-400">₹{Math.round(earned).toLocaleString("en-IN")} earned</span>
+            <span className="text-green">₹{Math.round(earned).toLocaleString("en-IN")} earned</span>
             <span className="text-muted"> · {eff}% efficient</span>
           </div>
         </div>

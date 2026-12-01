@@ -93,7 +93,7 @@ export default function PortfolioScoreWidget({ isPremium }: { isPremium: boolean
       <div className="h-2 w-full rounded-full bg-surface overflow-hidden">
         <div
           className={`h-full rounded-full transition-all ${
-            score >= 80 ? "bg-green-400" : score >= 40 ? "bg-yellow-400" : "bg-red-400"
+            score >= 80 ? "bg-green" : score >= 40 ? "bg-yellow" : "bg-pink"
           }`}
           style={{ width: `${pct}%` }}
         />
@@ -106,8 +106,8 @@ export default function PortfolioScoreWidget({ isPremium }: { isPremium: boolean
             key={d.id}
             className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${
               d.covered
-                ? "bg-green-400/10 text-green-400 border border-green-400/25"
-                : "bg-red-400/10 text-red-400 border border-red-400/25"
+                ? "bg-green/10 text-green border border-green/25"
+                : "bg-pink/10 text-pink border border-pink/25"
             }`}
           >
             <span>{d.emoji}</span>

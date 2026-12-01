@@ -77,7 +77,7 @@ function CategoryRow({ row, blurred }: { row: CategoryMiss; blurred: boolean }) 
         <div className="text-xs text-muted">{t("sav_txn_spent", { n: row.transactions, amt: fmtINR(row.totalSpend) })}</div>
       </div>
       <div className="shrink-0 text-right">
-        <div className="text-sm font-black text-red-400">−{fmtINR(row.missed)}</div>
+        <div className="text-sm font-black text-pink">−{fmtINR(row.missed)}</div>
         {row.betterCardName && (
           <div className="text-[10px] text-muted">{t("sav_use", { card: row.betterCardName, rate: row.rateIfUsed })}</div>
         )}
@@ -158,7 +158,7 @@ export default function SavingsPage() {
 
       {/* Error */}
       {!loading && error && (
-        <div className="rounded-xl border border-red-400/30 bg-red-400/5 p-4 text-sm text-red-400">
+        <div className="rounded-xl border border-pink/30 bg-pink/10 p-4 text-sm text-pink">
           {error} — <button onClick={load} className="underline">{t("sav_retry")}</button>
         </div>
       )}
@@ -204,18 +204,18 @@ export default function SavingsPage() {
           {/* Stat cards */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <StatCard label={t("sav_stat_spend")}   value={fmtINR(report.totalSpend)}      />
-            <StatCard label={t("sav_stat_earned")}  value={fmtINR(report.actualRewards)}   accent="text-green-400" />
+            <StatCard label={t("sav_stat_earned")}  value={fmtINR(report.actualRewards)}   accent="text-green" />
             <StatCard
               label={t("sav_stat_could")}
               value={fmtINR(report.possibleRewards)}
-              accent="text-yellow-400"
+              accent="text-yellow"
               blurred={blurDetails}
             />
             <StatCard
               label={t("sav_stat_left")}
               value={fmtINR(report.missed)}
               sub={t("sav_left_sub", { n: 100 - report.efficiency })}
-              accent="text-red-400"
+              accent="text-pink"
               blurred={blurDetails}
             />
           </div>
@@ -226,11 +226,11 @@ export default function SavingsPage() {
               <span>{t("sav_efficiency")}</span>
               <span className={blurDetails ? "blur-sm" : ""}>{report.efficiency}%</span>
             </div>
-            <div className="h-2.5 w-full rounded-full bg-surface overflow-hidden">
+            <div className="h-2.5 w-full rounded-full bg-surface2 overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all ${
-                  report.efficiency >= 80 ? "bg-green-400" :
-                  report.efficiency >= 50 ? "bg-yellow-400" : "bg-red-400"
+                  report.efficiency >= 80 ? "bg-green" :
+                  report.efficiency >= 50 ? "bg-yellow" : "bg-pink"
                 } ${blurDetails ? "blur-sm" : ""}`}
                 style={{ width: `${report.efficiency}%` }}
               />
@@ -291,7 +291,7 @@ export default function SavingsPage() {
                       <div className="text-sm font-semibold">{row.cardName}</div>
                       <div className="text-xs text-muted">{row.transactions} transaction{row.transactions !== 1 ? "s" : ""}</div>
                     </div>
-                    <div className="text-sm font-black text-red-400">−{fmtINR(row.missed)}</div>
+                    <div className="text-sm font-black text-pink">−{fmtINR(row.missed)}</div>
                   </div>
                 ))}
               </div>

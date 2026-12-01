@@ -128,7 +128,7 @@ export default function PointsCalcClient() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-border bg-surface2 p-6 space-y-5">
+      <div className="cw-card rounded-3xl p-6 sm:p-7 space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">
@@ -205,7 +205,7 @@ export default function PointsCalcClient() {
       </div>
 
       {/* Monetization cards */}
-      <div className="rounded-2xl border border-border bg-surface2 p-6">
+      <div className="cw-card rounded-3xl p-6 sm:p-7">
         <h2 className="text-lg font-extrabold">Zero-Confusion Cashback & High-Transfer Alternatives</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           {[

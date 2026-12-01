@@ -27,8 +27,8 @@ function SignInInner() {
 
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center px-5 py-14">
-      <div className="w-full rounded-3xl border border-border bg-surface2 p-8 text-center shadow-2xl">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/15 border border-accent/30 px-3 py-1 text-xs font-bold text-accent">
+      <div className="cw-card w-full rounded-3xl p-8 text-center">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-green/10 border border-green/25 px-3 py-1 text-xs font-bold text-green">
           <Sparkles className="h-3.5 w-3.5" />
           Privacy-First Sign In
         </span>

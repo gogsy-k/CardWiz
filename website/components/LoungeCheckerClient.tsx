@@ -176,7 +176,7 @@ export default function LoungeCheckerClient() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-border bg-surface2 p-6 space-y-5">
+      <div className="cw-card rounded-3xl p-6 sm:p-7 space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">
@@ -268,7 +268,7 @@ export default function LoungeCheckerClient() {
       </div>
 
       {/* Zero-spend / Easy-unlock Upgrade Cards */}
-      <div className="rounded-2xl border border-border bg-surface2 p-6">
+      <div className="cw-card rounded-3xl p-6 sm:p-7">
         <h2 className="text-lg font-extrabold">
           Avoid Declines at the Lounge Gate — Easy-Access Cards ({new Date().getFullYear()})
         </h2>
