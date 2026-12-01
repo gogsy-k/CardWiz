@@ -7,9 +7,10 @@ import AdminsManager from "@/components/admin/AdminsManager";
 import { adminListPosts, schedulePosts } from "@/lib/admin-api";
 import { adminGetOffers, adminUpdateOffer, type Offer } from "@/lib/offers-api";
 import { authedFetch } from "@/lib/auth";
+import { clearFunnelLog, getFunnelLog, type FunnelEvent } from "@/lib/analytics";
 import { formatDate, type Post } from "@/lib/posts";
 
-type Tab = "news" | "offers";
+type Tab = "news" | "offers" | "analytics";
 
 export default function AdminPage() {
   return (
@@ -29,18 +30,18 @@ function Dashboard() {
       <h1 className="text-2xl font-black">Admin</h1>
 
       {/* Tab switcher */}
-      <div className="flex gap-2">
-        {(["news", "offers"] as Tab[]).map((t) => (
+      <div className="flex flex-wrap gap-2">
+        {(["news", "offers", "analytics"] as Tab[]).map((t) => (
           <button key={t} onClick={() => setTab(t)}
             className={`rounded-lg px-4 py-2 text-sm font-bold capitalize transition-colors ${
               tab === t ? "bg-accent text-onaccent" : "border border-border hover:border-accent"
             }`}>
-            {t === "news" ? "News" : "Offers Moderation"}
+            {t === "news" ? "News" : t === "offers" ? "Offers Moderation" : "Funnel & Analytics"}
           </button>
         ))}
       </div>
 
-      {tab === "news" ? <NewsTab /> : <OffersTab />}
+      {tab === "news" ? <NewsTab /> : tab === "offers" ? <OffersTab /> : <AnalyticsTab />}
 
       <EmailTestCard />
 
@@ -311,6 +312,106 @@ function OffersTab() {
             </div>
           </div>
         ))}
+      </div>
+    </div>
+  );
+}
+
+const FUNNEL_STAGES: { key: string; label: string }[] = [
+  { key: "page_view", label: "Page Views" },
+  { key: "calc_calculate", label: "Calc / Audit Runs" },
+  { key: "audit_run", label: "Portfolio Audits" },
+  { key: "lounge_check", label: "Lounge Checks" },
+  { key: "affiliate_outbound_click", label: "Affiliate CPA Clicks" },
+  { key: "chrome_store_click", label: "Extension Clicks" },
+  { key: "upgrade_click", label: "Upgrade Intent" },
+  { key: "payment_checkout_opened", label: "Checkout Opened" },
+  { key: "payment_success", label: "Paid Success" },
+  { key: "payment_error", label: "Payment Errors" },
+];
+
+function AnalyticsTab() {
+  const [events, setEvents] = useState<FunnelEvent[]>([]);
+  const gaId = process.env.NEXT_PUBLIC_GA_ID || "";
+  const clarityId = process.env.NEXT_PUBLIC_CLARITY_ID || "";
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setEvents(getFunnelLog()));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  const counts = events.reduce<Record<string, number>>((acc, ev) => {
+    acc[ev.event] = (acc[ev.event] ?? 0) + 1;
+    return acc;
+  }, {});
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-2xl border border-border bg-surface2 p-5">
+        <h2 className="text-lg font-extrabold">Telemetry Pipeline Status</h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3 text-xs">
+          <div className="rounded-xl border border-green/30 bg-green/10 p-3">
+            <div className="font-bold text-green">Cloudflare Edge Log</div>
+            <div className="mt-1 text-subtle">Active via /api/analytics/track (country + UTM + referrer)</div>
+          </div>
+          <div className={`rounded-xl border p-3 ${gaId ? "border-green/30 bg-green/10" : "border-yellow/30 bg-yellow/10"}`}>
+            <div className={`font-bold ${gaId ? "text-green" : "text-yellow"}`}>Google Analytics 4</div>
+            <div className="mt-1 text-subtle">{gaId ? `Configured (${gaId})` : "Set NEXT_PUBLIC_GA_ID in Cloudflare Pages env"}</div>
+          </div>
+          <div className={`rounded-xl border p-3 ${clarityId ? "border-green/30 bg-green/10" : "border-yellow/30 bg-yellow/10"}`}>
+            <div className={`font-bold ${clarityId ? "text-green" : "text-yellow"}`}>Microsoft Clarity</div>
+            <div className="mt-1 text-subtle">{clarityId ? `Configured (${clarityId})` : "Set NEXT_PUBLIC_CLARITY_ID in Cloudflare Pages env"}</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-border bg-surface2 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-base font-extrabold">Session Funnel Inspector (This Browser)</h3>
+            <p className="text-xs text-muted">Last {events.length} events stored locally for live funnel & drop-off QA.</p>
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setEvents(getFunnelLog())}
+              className="rounded-lg border border-border px-3 py-1.5 text-xs font-bold hover:border-accent"
+            >
+              Refresh
+            </button>
+            <button
+              onClick={() => { clearFunnelLog(); setEvents([]); }}
+              className="rounded-lg border border-border px-3 py-1.5 text-xs font-bold text-pink hover:border-pink"
+            >
+              Clear Log
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+          {FUNNEL_STAGES.map((s) => (
+            <div key={s.key} className="rounded-xl border border-border bg-surface p-3">
+              <div className="text-[11px] text-muted">{s.label}</div>
+              <div className="mt-1 text-xl font-black text-fg">{counts[s.key] ?? 0}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-4 max-h-72 overflow-y-auto rounded-xl border border-border divide-y divide-border">
+          {events.length === 0 ? (
+            <p className="p-4 text-xs text-muted">No session events recorded yet — browse tools or pricing to inspect.</p>
+          ) : (
+            [...events].reverse().map((ev, idx) => (
+              <div key={`${ev.ts}-${idx}`} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="rounded bg-accent/15 px-1.5 py-0.5 font-mono font-bold text-accent">{ev.event}</span>
+                  <span className="truncate text-subtle">{ev.path}</span>
+                  {ev.props && <span className="truncate text-muted">{JSON.stringify(ev.props)}</span>}
+                </div>
+                <span className="shrink-0 text-[10px] text-muted">{new Date(ev.ts).toLocaleTimeString("en-IN")}</span>
+              </div>
+            ))
+          )}
+        </div>
       </div>
     </div>
   );

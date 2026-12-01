@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { track } from "@vercel/analytics";
+import { track } from "@/lib/analytics";
 import { useLang } from "@/contexts/LangContext";
 import { authedFetch } from "@/lib/auth";
 import { getCards } from "@/lib/cards";

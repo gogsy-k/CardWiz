@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { track } from "@vercel/analytics";
+import { track } from "@/lib/analytics";
 import { TYPE_LABEL, prettyCategory, type Card } from "@/lib/cards";
 
 export type CompareCard = {

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { track } from "@vercel/analytics";
+import { track } from "@/lib/analytics";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLang } from "@/contexts/LangContext";
 import { getOffers, submitOffer, type Offer, type SubmitOfferPayload } from "@/lib/offers-api";
@@ -207,7 +207,7 @@ export default function OffersClient() {
           <div className="rounded-xl border border-border bg-surface2 p-5 text-center">
             <div className="font-bold text-sm mb-1">{t("off_signin_h")}</div>
             <p className="text-xs text-subtle mb-4">{t("off_signin_p")}</p>
-            <Link href="/sign-in" className="inline-block rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-onaccent">
+            <Link href="/sign-in?next=/offers" className="inline-block rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-onaccent">
               {t("off_signin_btn")}
             </Link>
           </div>

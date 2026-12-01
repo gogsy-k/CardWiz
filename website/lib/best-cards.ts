@@ -1,4 +1,4 @@
-import { type Card } from "./cards";
+import { topRate, type Card } from "./cards";
 
 /*
  * "Best Card for X" SEO pages — curated, high-intent categories.
@@ -27,6 +27,8 @@ export const BEST_CARD_CATEGORIES: BestCategory[] = [
   { slug: "hotels",         category: "hotels",          label: "Hotels",          blurb: "hotel bookings" },
   { slug: "entertainment",  category: "entertainment",   label: "Entertainment",   blurb: "OTT aur entertainment" },
   { slug: "utilities",      category: "utilities",       label: "Utility Bills",   blurb: "utility / bill payments" },
+  { slug: "upi",            category: "upi",             label: "RuPay UPI Payments", blurb: "UPI QR scan aur merchant payments" },
+  { slug: "lifetime-free",  category: "lifetime_free",   label: "Lifetime Free",   blurb: "₹0 annual fee wale zero-cost credit cards" },
 ];
 
 export function getBestCategory(slug: string): BestCategory | undefined {
@@ -45,6 +47,14 @@ export type RankedCard = { card: Card; rate: number };
 
 /** Cards jinke paas is category ka explicit reward rule hai, rate-desc se ranked. */
 export function rankCardsForCategory(cards: Card[], category: string, limit = 8): RankedCard[] {
+  if (category === "lifetime_free") {
+    return cards
+      .filter((c) => (c.annualFee ?? 0) === 0)
+      .map((c) => ({ card: c, rate: topRate(c) }))
+      .filter((x) => x.rate > 0)
+      .sort((a, b) => b.rate - a.rate || (b.card.baseRate ?? 0) - (a.card.baseRate ?? 0))
+      .slice(0, limit);
+  }
   return cards
     .map((c) => {
       const rule = (c.rules ?? []).find((r) => r.categories?.includes(category));

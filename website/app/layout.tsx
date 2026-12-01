@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
+import { Suspense } from "react";
 import { Geist, Space_Grotesk } from "next/font/google";
 import "./globals.css";
-import { Analytics } from "@vercel/analytics/next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ConditionalAIButton from "@/components/ConditionalAIButton";
+import AnalyticsTracker from "@/components/AnalyticsTracker";
 import { LangProvider } from "@/contexts/LangContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import JsonLd from "@/components/JsonLd";
@@ -102,6 +104,9 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const gaId = process.env.NEXT_PUBLIC_GA_ID;
+  const clarityId = process.env.NEXT_PUBLIC_CLARITY_ID;
+
   return (
     <html lang="en" className={`${geistSans.variable} ${spaceGrotesk.variable} h-full antialiased`}>
       <head>
@@ -111,6 +116,19 @@ export default function RootLayout({
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1554196751103834"
           crossOrigin="anonymous"
         />
+        {gaId && (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />
+            <Script id="cw-ga4" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}',{page_path:window.location.pathname});`}
+            </Script>
+          </>
+        )}
+        {clarityId && (
+          <Script id="cw-clarity" strategy="afterInteractive">
+            {`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${clarityId}");`}
+          </Script>
+        )}
       </head>
       <body className="flex min-h-full flex-col">
         {/* Sitewide structured data — in <body> so AdSense's head-script injection
@@ -118,13 +136,15 @@ export default function RootLayout({
         <JsonLd data={SITE_LD} />
         <LangProvider>
           <AuthProvider>
+            <Suspense fallback={null}>
+              <AnalyticsTracker />
+            </Suspense>
             <Navbar />
             <main className="flex-1">{children}</main>
             <Footer />
             <ConditionalAIButton />
           </AuthProvider>
         </LangProvider>
-        <Analytics />
       </body>
     </html>
   );

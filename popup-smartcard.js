@@ -1554,9 +1554,19 @@ function renderResults(ranked) {
 }
 
 // ---------- Referral / Sponsored (Phase 6.5 monetization) ----------
+// Prefer live INRDeals CPA link via CardWizAffiliate before falling back to CardWizReferral.
+function resolveApplyUrl(card) {
+  const cat = card && card.id ? catalogCard(card.id) : null;
+  const bank = (card && card.bank) || (cat && cat.bank);
+  if (typeof window !== 'undefined' && window.CardWizAffiliate && window.CardWizAffiliate.cardApplyUrl && bank) {
+    const cpa = window.CardWizAffiliate.cardApplyUrl(bank, card && card.id);
+    if (cpa) return cpa;
+  }
+  return typeof CardWizReferral !== 'undefined' ? CardWizReferral.getApplyUrl(card) : null;
+}
+
 function openApply(card) {
-  if (typeof CardWizReferral === 'undefined') return;
-  const url = CardWizReferral.getApplyUrl(card);
+  const url = resolveApplyUrl(card);
   if (url) window.open(url, '_blank', 'noopener');
 }
 
@@ -1579,7 +1589,7 @@ function renderFeatured() {
      </div>`;
   const b = $('featuredApply');
   if (b) b.addEventListener('click', () => {
-    const url = CardWizReferral.getFeaturedApplyUrl({ id: feat.cardId, name: cat.name });
+    const url = resolveApplyUrl({ id: feat.cardId, name: cat.name, bank: cat.bank });
     if (url) window.open(url, '_blank', 'noopener');
   });
 }

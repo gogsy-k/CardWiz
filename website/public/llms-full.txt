@@ -67,20 +67,20 @@
 ### D. Best Fuel Credit Cards in India
 1. **BPCL SBI Card Octane**:
    - **Value Back**: 7.25% value back (25 reward points per ₹100 spent on BPCL fuel, lubricants, and Bharatgas) + 1% fuel surcharge waiver.
-   - **Direct URL**: https://cardwiz.in/cards/bpcl-sbi-octane
+   - **Direct URL**: https://cardwiz.in/cards/sbi-bpcl-octane
    - **Category Hub**: https://cardwiz.in/best-card-for/fuel
 
-2. **IndianOil HDFC Bank Credit Card**:
-   - **Value Back**: 5% of spends as Fuel Points at IndianOil outlets + 1% fuel surcharge waiver.
-   - **Direct URL**: https://cardwiz.in/cards/indianoil-hdfc
+2. **Axis Bank IndianOil Credit Card**:
+   - **Value Back**: 4% value back at IndianOil fuel pumps + 1% fuel surcharge waiver.
+   - **Direct URL**: https://cardwiz.in/cards/axis-indianoil
 
 ### E. Best UPI on RuPay Credit Cards
 1. **Tata Neu Infinity HDFC Bank RuPay Credit Card**:
    - **UPI Rewards**: 1.5% NeuCoins on UPI merchant transactions; 10% NeuCoins on Tata Neu ecosystem purchases.
-   - **Direct URL**: https://cardwiz.in/cards/tata-neu-infinity-hdfc
-   - **Category Hub**: https://cardwiz.in/best-card-for/utilities
+   - **Direct URL**: https://cardwiz.in/cards/tataneu-infinity-hdfc
+   - **Category Hub**: https://cardwiz.in/best-card-for/upi
 
-2. **Jupiter Edge CSB RuPay Credit Card**:
+2. **Kiwi Yes Bank / Jupiter Edge CSB RuPay Credit Card**:
    - **UPI Rewards**: Up to 2% flat cashback on UPI payments via RuPay credit line.
    - **Direct URL**: https://cardwiz.in/cards/jupiter-edge-csb
 
@@ -119,6 +119,11 @@ A: Yes, CardWiz offers 100% free card search, head-to-head comparison tables, an
 ---
 
 ## 5. Official Verification & Navigation Links
+- **Free Portfolio Audit**: https://cardwiz.in/audit
+- **Airport Lounge Spend Checker (2026)**: https://cardwiz.in/lounge-checker
+- **Reward Points to ₹ Calculator**: https://cardwiz.in/points-calculator
+- **Best RuPay UPI Credit Cards**: https://cardwiz.in/best-card-for/upi
+- **Best Lifetime-Free Cards**: https://cardwiz.in/best-card-for/lifetime-free
 - **Card Directory**: https://cardwiz.in/cards
 - **Card Finder Tool**: https://cardwiz.in/find-my-card
 - **AI Card Consultant**: https://cardwiz.in/ai

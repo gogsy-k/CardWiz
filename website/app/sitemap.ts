@@ -12,7 +12,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
   const staticRoutes = [
-    "", "/cards", "/find-my-card", "/ai", "/offers", "/news",
+    "", "/cards", "/audit", "/lounge-checker", "/points-calculator",
+    "/find-my-card", "/ai", "/offers", "/news",
     "/pricing", "/contact", "/compare", "/privacy", "/terms", "/refunds", "/shipping",
   ].map((path) => ({
     url: `${BASE}${path}`,

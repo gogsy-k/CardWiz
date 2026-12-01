@@ -21,6 +21,10 @@ export const COMPARE_PAIRS: [string, string][] = [
   ["hdfc-pixel-play", "amazon-pay-icici"],
   ["hsbc-cashback", "sbi-cashback"],
   ["hdfc-swiggy", "amazon-pay-icici"],
+  ["hdfc-swiggy", "sbi-cashback"],
+  ["tataneu-infinity-hdfc", "jupiter-edge-csb"],
+  ["scapia-federal", "axis-atlas"],
+  ["sbi-cashback", "hdfc-millennia"],
   ["axis-ace", "amazon-pay-icici"],
 ];
 

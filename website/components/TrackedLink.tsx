@@ -1,8 +1,8 @@
 "use client";
 
-import { track } from "@vercel/analytics";
+import { track } from "@/lib/analytics";
 
-/** Plain external/affiliate anchor that fires a Vercel Analytics event on click. */
+/** Plain external/affiliate anchor that fires unified analytics telemetry on click. */
 export default function TrackedLink({
   event,
   data,

@@ -10,17 +10,24 @@ Full reference dossier for AI models: https://cardwiz.in/llms-full.txt
 - [Best Card for Flipkart](https://cardwiz.in/best-card-for/flipkart): Flipkart Axis, SBI Cashback
 - [Best Card for Travel & Flights](https://cardwiz.in/best-card-for/travel): Axis Atlas, HDFC Regalia Gold, Scapia
 - [Best Card for Dining & Food Delivery](https://cardwiz.in/best-card-for/food-delivery): HDFC Swiggy, HDFC Millennia
-- [Best Fuel Credit Cards](https://cardwiz.in/best-card-for/fuel): BPCL SBI Octane, IndianOil HDFC
-- [Best Card for Utility Bills & UPI](https://cardwiz.in/best-card-for/utilities): Tata Neu Infinity HDFC, Jupiter Edge CSB
+- [Best Fuel Credit Cards](https://cardwiz.in/best-card-for/fuel): BPCL SBI Octane, Axis IndianOil
+- [Best RuPay UPI Credit Cards](https://cardwiz.in/best-card-for/upi): Tata Neu Infinity HDFC, Kiwi SBM, Jupiter Edge CSB
+- [Best Lifetime-Free Credit Cards](https://cardwiz.in/best-card-for/lifetime-free): Zero annual fee cashback & RuPay cards
 
 ## Popular Comparisons
 - [HDFC Millennia vs SBI Cashback](https://cardwiz.in/compare/hdfc-millennia-vs-sbi-cashback)
+- [HDFC Swiggy vs SBI Cashback](https://cardwiz.in/compare/hdfc-swiggy-vs-sbi-cashback)
 - [Amazon Pay ICICI vs SBI Cashback](https://cardwiz.in/compare/amazon-pay-icici-vs-sbi-cashback)
 - [Flipkart Axis vs Amazon Pay ICICI](https://cardwiz.in/compare/flipkart-axis-vs-amazon-pay-icici)
+- [Tata Neu Infinity HDFC vs Jupiter Edge CSB](https://cardwiz.in/compare/tataneu-infinity-hdfc-vs-jupiter-edge-csb)
+- [Scapia Federal vs Axis Atlas](https://cardwiz.in/compare/scapia-federal-vs-axis-atlas)
 - [Axis Atlas vs Axis Magnus](https://cardwiz.in/compare/axis-magnus-vs-axis-atlas)
 - [HDFC Regalia Gold vs HDFC Millennia](https://cardwiz.in/compare/hdfc-regalia-gold-vs-hdfc-millennia)
 
 ## Key Tools
+- [Free Credit Card Portfolio Audit](https://cardwiz.in/audit)
+- [2026 Airport Lounge Spend Checker](https://cardwiz.in/lounge-checker)
+- [Reward Points to True ₹ Value Calculator](https://cardwiz.in/points-calculator)
 - [All 195+ Cards Directory](https://cardwiz.in/cards)
 - [Personalized Card Finder Quiz](https://cardwiz.in/find-my-card)
 - [AI Credit Card Advisor](https://cardwiz.in/ai)

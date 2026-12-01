@@ -80,8 +80,14 @@ export default function HomeContent({
           {/* Primary = live value (Browse); notify is secondary. #notify wrapper kept for the anchor. */}
           <div id="notify" className="cw-rise mt-9 flex flex-wrap items-start justify-center gap-3" style={{ animationDelay: "0.18s" }}>
             <Link
-              href="/cards"
+              href="/audit"
               className="rounded-xl bg-accent px-6 py-3.5 text-sm font-bold text-onaccent transition-all duration-200 hover:bg-blue hover:scale-[1.03] active:scale-[0.97] hover:shadow-lg hover:shadow-accent/20 motion-reduce:transform-none"
+            >
+              Free 30s Portfolio Audit →
+            </Link>
+            <Link
+              href="/cards"
+              className="rounded-xl border border-border bg-surface2 px-6 py-3.5 text-sm font-bold text-fg transition-colors hover:border-accent"
             >
               {t("home_browse", { n: total })}
             </Link>
@@ -136,6 +142,37 @@ export default function HomeContent({
             </Reveal>
             );
           })}
+        </div>
+
+        {/* 2026 Smart Calculators & High-Intent Hubs */}
+        <div className="mt-10 rounded-2xl border border-border bg-surface2 p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-green">Free 2026 Tools</span>
+              <h3 className="mt-0.5 text-lg font-extrabold">Calculators &amp; Category Hubs</h3>
+            </div>
+            <Link href="/compare" className="text-xs font-bold text-accent hover:underline">
+              Compare any 2 cards →
+            </Link>
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {[
+              { href: "/audit", title: "Portfolio Audit", sub: "Missed ₹/yr finder" },
+              { href: "/lounge-checker", title: "Lounge Checker", sub: "2026 spend rules" },
+              { href: "/points-calculator", title: "Points → ₹ Value", sub: "Infinia / Axis / Amex" },
+              { href: "/best-card-for/upi", title: "Best RuPay UPI", sub: "Up to 2% QR rewards" },
+              { href: "/best-card-for/lifetime-free", title: "Lifetime Free", sub: "₹0 annual fee cards" },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="rounded-xl border border-border bg-surface p-3.5 transition-colors hover:border-accent"
+              >
+                <div className="text-sm font-bold text-fg">{item.title}</div>
+                <div className="mt-0.5 text-xs text-muted">{item.sub}</div>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 

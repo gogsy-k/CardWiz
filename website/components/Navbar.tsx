@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { track } from "@vercel/analytics";
+import { track } from "@/lib/analytics";
 import { Menu, X } from "lucide-react";
 import BrandMark from "@/components/BrandMark";
 import { useLang } from "@/contexts/LangContext";
@@ -32,9 +32,10 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const links = [
+  const links: { href: string; key?: string; label?: string }[] = [
     { href: "/", key: "nav_home" },
     { href: "/cards", key: "nav_cards" },
+    { href: "/audit", label: "Audit" },
     { href: "/find-my-card", key: "nav_findcard" },
     { href: "/ai", key: "nav_ai" },
     { href: "/offers", key: "nav_offers" },
@@ -83,7 +84,7 @@ export default function Navbar() {
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
                   />
                 )}
-                <span className="relative z-10">{t(l.key)}</span>
+                <span className="relative z-10">{l.key ? t(l.key) : l.label}</span>
               </Link>
             );
           })}
@@ -131,7 +132,7 @@ export default function Navbar() {
                 isActive(l.href) ? "bg-surface font-bold text-accent" : "font-medium text-subtle hover:bg-surface hover:text-fg"
               }`}
             >
-              {t(l.key)}
+              {l.key ? t(l.key) : l.label}
             </Link>
           ))}
           {user && (

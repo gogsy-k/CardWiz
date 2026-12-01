@@ -16,7 +16,7 @@ import {
   googleLogin,
   getMe,
 } from "@/lib/auth";
-import { track } from "@vercel/analytics";
+import { track } from "@/lib/analytics";
 
 type AuthCtx = {
   user: AuthUser | null;

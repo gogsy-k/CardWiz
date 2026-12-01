@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { PLANS, priceFor, yearlySaving, type BillingPeriod } from "@/lib/plans";
+import { track } from "@/lib/analytics";
 import { useLang } from "@/contexts/LangContext";
 import { useAuth } from "@/contexts/AuthContext";
 import UpgradeButton from "@/components/UpgradeButton";
@@ -63,6 +64,11 @@ export default function PricingPlans() {
   const { t } = useLang();
   const maxSaving = Math.max(...PLANS.map(yearlySaving));
 
+  useEffect(() => {
+    track("pricing_view", { period });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <div>
       {/* Billing period toggle — sliding pill follows the active option */}
@@ -70,7 +76,10 @@ export default function PricingPlans() {
         {(["monthly", "yearly"] as BillingPeriod[]).map((p) => (
           <button
             key={p}
-            onClick={() => setPeriod(p)}
+            onClick={() => {
+              setPeriod(p);
+              track("pricing_period_toggle", { period: p });
+            }}
             className={`relative rounded-full px-5 py-2 text-sm font-bold transition-colors ${
               period === p ? "text-onaccent" : "text-subtle hover:text-fg"
             }`}

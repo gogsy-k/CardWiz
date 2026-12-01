@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { track } from "@vercel/analytics";
+import { track } from "@/lib/analytics";
 import { type Card, TYPE_LABEL } from "@/lib/cards";
 import { rateForCategory } from "@/lib/best-cards";
 import { useLang } from "@/contexts/LangContext";

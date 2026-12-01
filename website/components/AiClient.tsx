@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { track } from "@vercel/analytics";
+import { track } from "@/lib/analytics";
 import { sendChatMessage, type TopCard } from "@/lib/ai-api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLang } from "@/contexts/LangContext";
@@ -170,7 +170,7 @@ export default function AiClient() {
             <div className="rounded-xl border border-accent/30 bg-accent/5 p-4 text-center text-sm mt-4">
               <div className="font-bold mb-1">{t("ai_signin_h")}</div>
               <p className="text-xs text-subtle mb-3">{t("ai_signin_p")}</p>
-              <Link href="/sign-in" className="inline-block rounded-lg bg-accent px-4 py-2 text-xs font-bold text-onaccent">
+              <Link href="/sign-in?next=/ai" className="inline-block rounded-lg bg-accent px-4 py-2 text-xs font-bold text-onaccent">
                 {t("ai_signin_btn")}
               </Link>
             </div>

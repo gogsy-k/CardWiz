@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCards, topRate, formatFee, TYPE_LABEL } from "@/lib/cards";
+import { getCards, formatFee, TYPE_LABEL } from "@/lib/cards";
 import { BEST_CARD_CATEGORIES, getBestCategory, rankCardsForCategory } from "@/lib/best-cards";
+import { cardApplyUrl } from "@/lib/affiliate";
+import TrackedLink from "@/components/TrackedLink";
 
 const YEAR = 2026;
 
@@ -48,9 +50,11 @@ export default async function BestCardForCategory(props: {
       a: `Abhi ${top.card.name} (${top.card.bank}) ${cat.label} par sabse zyada — ${top.rate}% effective reward — deta hai. Annual fee ${formatFee(top.card)}.`,
     },
     {
-      q: `Kya ${cat.label} ke liye koi lifetime-free credit card hai?`,
+      q: cat.category === "lifetime_free"
+        ? `Best lifetime-free credit card kaunsa hai jisme maximum cashback milta hai?`
+        : `Kya ${cat.label} ke liye koi lifetime-free credit card hai?`,
       a: freeCard
-        ? `Haan — ${freeCard.card.name} lifetime-free hai aur ${cat.label} par ${freeCard.rate}% reward deta hai.`
+        ? `Haan — ${freeCard.card.name} (${freeCard.card.bank}) lifetime-free hai aur ${cat.category === "lifetime_free" ? `up to ${freeCard.rate}% reward` : `${cat.label} par ${freeCard.rate}% reward`} deta hai.`
         : `Is list mein zyadatar cards par annual fee hai, lekin kai cards spend-based fee waiver dete hain. Card detail page pe waiver condition check karein.`,
     },
     {
@@ -106,28 +110,45 @@ export default async function BestCardForCategory(props: {
 
       {/* Ranked list */}
       <ol className="mt-8 space-y-3">
-        {ranked.map((r, i) => (
-          <li key={r.card.id}>
-            <Link
-              href={`/cards/${r.card.id}`}
-              className="flex items-center gap-4 rounded-2xl border border-border bg-surface2 p-4 transition-colors hover:border-accent"
+        {ranked.map((r, i) => {
+          const applyUrl = cardApplyUrl(r.card.bank, r.card.id);
+          return (
+            <li
+              key={r.card.id}
+              className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-surface2 p-4 transition-colors hover:border-accent sm:flex-nowrap"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-accent text-sm font-black text-accent">
-                {i + 1}
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="truncate font-bold">{r.card.name}</div>
-                <div className="text-xs text-muted">
-                  {r.card.bank} · {TYPE_LABEL[r.card.type]} · {formatFee(r.card)}
+              <Link href={`/cards/${r.card.id}`} className="flex min-w-0 flex-1 items-center gap-4">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-accent text-sm font-black text-accent">
+                  {i + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate font-bold">{r.card.name}</div>
+                  <div className="text-xs text-muted">
+                    {r.card.bank} · {TYPE_LABEL[r.card.type]} · {formatFee(r.card)}
+                  </div>
                 </div>
-              </div>
-              <div className="shrink-0 text-right">
-                <div className="text-lg font-black text-green">{r.rate}%</div>
-                <div className="text-[10px] text-muted">on {cat.label.toLowerCase()}</div>
-              </div>
-            </Link>
-          </li>
-        ))}
+                <div className="shrink-0 text-right">
+                  <div className="text-lg font-black text-green">{r.rate}%</div>
+                  <div className="text-[10px] text-muted">
+                    {cat.category === "lifetime_free" ? "top reward" : `on ${cat.label.toLowerCase()}`}
+                  </div>
+                </div>
+              </Link>
+              {applyUrl && (
+                <TrackedLink
+                  href={applyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  event="affiliate_outbound_click"
+                  data={{ partner: "inrdeals", placement: `best_${cat.slug}`, cardId: r.card.id }}
+                  className="shrink-0 rounded-xl bg-accent px-3.5 py-2 text-xs font-bold text-onaccent transition-colors hover:bg-blue"
+                >
+                  Apply ↗
+                </TrackedLink>
+              )}
+            </li>
+          );
+        })}
       </ol>
 
       {/* CTA */}

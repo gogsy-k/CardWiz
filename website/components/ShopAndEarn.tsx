@@ -1,6 +1,6 @@
 "use client";
 
-import { track } from "@vercel/analytics";
+import { track } from "@/lib/analytics";
 import { useLang } from "@/contexts/LangContext";
 import { SHOP_LINKS } from "@/lib/affiliate";
 

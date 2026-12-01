@@ -235,7 +235,7 @@ export default function CardReviews({ cardId }: { cardId: string }) {
         ) : null
       ) : (
         <p className="text-sm text-muted">
-          <Link href="/sign-in" className="text-accent hover:underline font-medium">{t("rev_signin")}</Link>
+          <Link href={`/sign-in?next=/cards/${cardId}`} className="text-accent hover:underline font-medium">{t("rev_signin")}</Link>
           {" "}{t("rev_signin_2")}
         </p>
       )}

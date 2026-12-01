@@ -25,19 +25,25 @@ export type Card = {
   lastVerified?: string;
 };
 
-// Catalog ko 1 ghante cache karte hain — backend cold-start har request pe nahi jhelni.
+// Fetch live catalog during static export build (35s budget survives Render cold starts).
 export async function getCards(): Promise<Card[]> {
   try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 35000);
     const res = await fetch(`${BACKEND_URL}/catalog`, {
       next: { revalidate: 3600 },
+      signal: controller.signal,
     });
-    if (!res.ok) return [];
-    const data = await res.json();
-    const cards: Card[] = data.cards ?? data ?? [];
-    return Array.isArray(cards) ? cards : [];
+    clearTimeout(timer);
+    if (res.ok) {
+      const data = await res.json();
+      const cards: Card[] = data.cards ?? data ?? [];
+      if (Array.isArray(cards) && cards.length > 0) return cards;
+    }
   } catch {
-    return [];
+    /* network failure — return empty cleanly */
   }
+  return [];
 }
 
 export async function getCard(id: string): Promise<Card | null> {
@@ -53,13 +59,11 @@ export const TYPE_LABEL: Record<Card["type"], string> = {
   miles: "Travel Miles",
 };
 
-// Card ka best (highest) reward rate, display ke liye.
 export function topRate(card: Card): number {
   const rates = (card.rules ?? []).map((r) => r.effectiveRate);
   return Math.max(card.baseRate ?? 0, ...(rates.length ? rates : [0]));
 }
 
-// Saari unique categories jaha is card pe accelerated reward milta hai.
 export function cardCategories(card: Card): string[] {
   const set = new Set<string>();
   for (const r of card.rules ?? []) for (const c of r.categories ?? []) set.add(c);
@@ -84,6 +88,7 @@ export const CATEGORY_LABEL: Record<string, string> = {
   rent: "Rent",
   education: "Education",
   insurance: "Insurance",
+  upi: "RuPay UPI",
   offline: "Offline / In-store",
 };
 
