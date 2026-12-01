@@ -4,7 +4,7 @@ import OffersClient from "@/components/OffersClient";
 export const metadata: Metadata = {
   title: "Bank offers & card discounts",
   description:
-    "Latest credit/debit card bank offers — discounts, cashback deals aur limited-time promotions. Community-submitted, bank-wise filter karo. CardWiz pe free.",
+    "Latest Indian credit and debit card bank offers — discounts, cashback deals, and limited-time promotions filtered by bank. Free on CardWiz.",
   alternates: { canonical: "/offers" },
 };
 

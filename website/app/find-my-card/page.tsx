@@ -4,7 +4,7 @@ import CardQuiz from "@/components/CardQuiz";
 export const metadata: Metadata = {
   title: "Find My Card — 2-min quiz",
   description:
-    "8 simple sawaal answer karo aur apne kharch ke hisaab se best credit card jaano. Privacy-first — aapke jawaab browser se bahar nahi jaate.",
+    "Answer 8 quick questions to find the best credit card for your exact spending. Privacy-first — your answers never leave your browser.",
   alternates: { canonical: "/find-my-card" },
 };
 

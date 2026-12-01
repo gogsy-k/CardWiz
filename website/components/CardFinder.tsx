@@ -29,7 +29,9 @@ export default function CardFinder({ cards }: { cards: Card[] }) {
 
   const categories = useMemo(() => {
     const set = new Set<string>();
-    for (const c of cards) for (const cat of cardCategories(c)) set.add(cat);
+    for (const c of cards) {
+      for (const cat of cardCategories(c)) set.add(cat === "cab" ? "uber" : cat);
+    }
     return [...set].sort();
   }, [cards]);
 
@@ -51,7 +53,11 @@ export default function CardFinder({ cards }: { cards: Card[] }) {
       if (variant !== "all" && c.cardType !== variant) return false;
       if (type !== "all" && c.type !== type) return false;
       if (bank !== "all" && c.bank !== bank) return false;
-      if (category !== "all" && !cardCategories(c).includes(category)) return false;
+      if (category !== "all") {
+        const cats = cardCategories(c);
+        const match = category === "uber" ? cats.includes("uber") || cats.includes("cab") : cats.includes(category);
+        if (!match) return false;
+      }
       if (q && !(`${c.name} ${c.bank} ${c.network}`.toLowerCase().includes(q))) return false;
       return true;
     });

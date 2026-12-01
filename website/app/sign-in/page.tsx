@@ -35,7 +35,7 @@ function SignInInner() {
 
         <h1 className="mt-4 text-2xl font-black">Sign in to CardWiz</h1>
         <p className="mt-2 text-sm text-subtle leading-relaxed">
-          Sync your card wallet across Chrome & web, unlock AI queries, submit card offers, and upgrade to Pro.
+          Sync your card wallet across Chrome &amp; web, unlock AI queries, submit card offers, and activate Premium or Pro.
         </p>
 
         <div className="my-7 flex justify-center">

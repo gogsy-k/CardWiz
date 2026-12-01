@@ -101,13 +101,31 @@ function cardLine(card, categories) {
   return `- ${card.name} (${card.bank || ''}): ${rateStr}`;
 }
 
+function buildFallbackReply({ query, topCards, categories, walletCards }) {
+  if (!topCards.length) {
+    return 'I could not find a strong catalog match for that query yet. Try naming a merchant or category like Amazon, Flipkart, Swiggy, Fuel, Travel, or Utilities, and double-check terms on the bank site before applying.';
+  }
+  const catText = categories.length ? categories.join(', ') : 'general spends';
+  const lines = topCards.slice(0, 3).map((c) => {
+    const owned = walletCards.some((w) => w.id === c.id || w.cardId === c.id) ? ' (in your wallet)' : '';
+    return `${cardLine(c, categories)}${owned}`;
+  });
+  return `Top picks for ${catText}:\n${lines.join('\n')}\nVerify final caps and exclusions on the issuer's official page before spending or applying.`;
+}
+
 async function chat({ query, walletCards = [], catalogCards = [] }) {
-  if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY not set');
+  const { topCards, categories } = preFilter(query, catalogCards);
+  if (!process.env.ANTHROPIC_API_KEY) {
+    return {
+      reply: buildFallbackReply({ query, topCards, categories, walletCards }),
+      topCards: topCards.map((c) => ({ id: c.id, name: c.name, bank: c.bank, baseRate: c.baseRate })),
+      categories,
+    };
+  }
 
   const Anthropic = require('@anthropic-ai/sdk');
   const client = new Anthropic.Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
-  const { topCards, categories } = preFilter(query, catalogCards);
   const walletNames = walletCards.length
     ? walletCards.map((c) => c.name || c.cardId).join(', ')
     : 'No cards in wallet yet';
@@ -118,11 +136,11 @@ Your job is to explain which card to use for a purchase and WHY — not to disco
 
 GROUNDING RULES (strict — these prevent financial misinformation):
 - Use ONLY the card data provided below. Do NOT invent or guess reward rates, fees, eligibility, or any card feature.
-- If the needed information is not in the data below, say so honestly: "Iski pakki detail mere paas nahi — bank ki official site pe confirm kar lena."
+- If the needed information is not in the data below, say so honestly: "Exact details aren't available — please verify on the bank's official site."
 - Never state a number (rate, fee, cashback ₹) that you cannot derive from the data below.
 
 Style:
-- Respond in Hinglish (casual Hindi-English mix, like talking to a friend)
+- Respond in clear, friendly English (matching the user's language if they write in Hinglish/Hindi)
 - Be concise: 2-4 sentences max
 - Mention the specific reward rate or approximate ₹ savings (only from the data below)
 - If the user's wallet has a relevant card, mention it first
@@ -138,17 +156,22 @@ User's wallet: ${walletNames}
 Top cards pre-ranked for this query (this is the ONLY card data you may use):
 ${cardsList}`;
 
-  const response = await client.messages.create({
-    model: 'claude-haiku-4-5-20251001',
-    max_tokens: 350,
-    system: systemPrompt,
-    messages: [{ role: 'user', content: query }],
-  });
+  let reply = '';
+  try {
+    const response = await client.messages.create({
+      model: 'claude-haiku-4-5-20251001',
+      max_tokens: 350,
+      system: systemPrompt,
+      messages: [{ role: 'user', content: query }],
+    });
+    reply = response.content[0]?.type === 'text' ? response.content[0].text : '';
+  } catch (err) {
+    console.warn('[ai-assistant] Claude fallback:', err.message);
+  }
 
-  const reply =
-    response.content[0]?.type === 'text'
-      ? response.content[0].text
-      : 'Sorry, kuch issue hua. Dobara try karo.';
+  if (!reply) {
+    reply = buildFallbackReply({ query, topCards, categories, walletCards });
+  }
 
   return {
     reply,

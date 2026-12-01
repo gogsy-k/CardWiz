@@ -37,6 +37,23 @@ const POPULAR_WALLET_IDS = [
 
 const fmtINR = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 
+// Invite-only / super-premium HNI cards shouldn't crowd everyday recommendation slots.
+const isEverydayRecommendable = (c: Card) =>
+  (c.annualFee ?? 0) < 15000 && !/burgundy|private|aurum|reserve/i.test(c.name);
+
+// Effective monthly ₹ reward respecting any monthly cap on the matching rule (or base cap).
+function monthlyRewardFor(card: Card, category: string, monthlySpend: number): { rate: number; reward: number; capped: boolean } {
+  if (monthlySpend <= 0) return { rate: rateForCategory(card, category), reward: 0, capped: false };
+  const rule = (card.rules ?? []).find((r) => r.categories?.includes(category));
+  const rate = rule ? rule.effectiveRate : (card.baseRate ?? 0);
+  const raw = (monthlySpend * rate) / 100;
+  const cap = rule ? rule.monthlyCapValue : card.baseMonthlyCapValue;
+  if (cap != null && cap > 0 && raw > cap) {
+    return { rate, reward: cap, capped: true };
+  }
+  return { rate, reward: raw, capped: false };
+}
+
 export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
   const [selectedIds, setSelectedIds] = useState<string[]>(["hdfc-millennia", "icici-coral"]);
   const [query, setQuery] = useState("");
@@ -45,10 +62,8 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
   );
   const [audited, setAudited] = useState(false);
 
-  const creditCards = useMemo(
-    () => cards.filter((c) => c.cardType !== "debit"),
-    [cards],
-  );
+  const creditCards = useMemo(() => cards.filter((c) => c.cardType !== "debit"), [cards]);
+  const marketPool = useMemo(() => creditCards.filter(isEverydayRecommendable), [creditCards]);
 
   const selectedCards = useMemo(
     () => creditCards.filter((c) => selectedIds.includes(c.id)),
@@ -74,30 +89,38 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
   const audit = useMemo(() => {
     const rows = BUCKETS.map((b) => {
       const monthly = spends[b.key] ?? 0;
-      const annualSpend = monthly * 12;
 
       let bestOwned: Card | null = null;
       let ownedRate = 0;
+      let ownedMonthly = 0;
       for (const c of selectedCards) {
-        const r = rateForCategory(c, b.key);
-        if (r > ownedRate) {
-          ownedRate = r;
+        const res = monthlyRewardFor(c, b.key, monthly);
+        if (res.reward > ownedMonthly || (res.reward === ownedMonthly && res.rate > ownedRate)) {
+          ownedMonthly = res.reward;
+          ownedRate = res.rate;
           bestOwned = c;
         }
       }
 
       let bestMarket: Card | null = null;
       let marketRate = 0;
-      for (const c of creditCards) {
-        const r = rateForCategory(c, b.key);
-        if (r > marketRate || (r === marketRate && bestMarket && (c.annualFee ?? 0) < (bestMarket.annualFee ?? 0))) {
-          marketRate = r;
+      let marketMonthly = 0;
+      let marketCapped = false;
+      for (const c of marketPool) {
+        const res = monthlyRewardFor(c, b.key, monthly);
+        if (
+          res.reward > marketMonthly ||
+          (res.reward === marketMonthly && bestMarket && (c.annualFee ?? 0) < (bestMarket.annualFee ?? 0))
+        ) {
+          marketMonthly = res.reward;
+          marketRate = res.rate;
+          marketCapped = res.capped;
           bestMarket = c;
         }
       }
 
-      const earnedYr = (annualSpend * ownedRate) / 100;
-      const maxYr = (annualSpend * marketRate) / 100;
+      const earnedYr = ownedMonthly * 12;
+      const maxYr = marketMonthly * 12;
 
       return {
         bucket: b,
@@ -106,6 +129,7 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
         ownedRate,
         bestMarket,
         marketRate,
+        marketCapped,
         earnedYr,
         maxYr,
         missedYr: Math.max(0, maxYr - earnedYr),
@@ -115,15 +139,16 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
     const currentAnnual = rows.reduce((s, r) => s + r.earnedYr, 0);
     const optimalAnnual = rows.reduce((s, r) => s + r.maxYr, 0);
 
-    // Find single best missing card maximizing net annual gain after annual fee
+    // Best single missing everyday card by net annual gain after annual fee
     let topMissing: { card: Card; grossGain: number; netGain: number; applyUrl: string | null } | null = null;
-    for (const c of creditCards) {
+    for (const c of marketPool) {
       if (selectedIds.includes(c.id)) continue;
       let extra = 0;
       for (const row of rows) {
-        const candRate = rateForCategory(c, row.bucket.key);
-        if (candRate > row.ownedRate) {
-          extra += ((row.monthly * 12) * (candRate - row.ownedRate)) / 100;
+        const cand = monthlyRewardFor(c, row.bucket.key, row.monthly);
+        const ownedMonthly = row.earnedYr / 12;
+        if (cand.reward > ownedMonthly) {
+          extra += (cand.reward - ownedMonthly) * 12;
         }
       }
       const net = extra - (c.annualFee ?? 0);
@@ -146,7 +171,7 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
       missedAnnual: Math.max(0, optimalAnnual - currentAnnual),
       topMissing,
     };
-  }, [creditCards, selectedCards, selectedIds, spends]);
+  }, [marketPool, selectedCards, selectedIds, spends]);
 
   function onRunAudit() {
     setAudited(true);
@@ -165,14 +190,13 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-accent">Step 1 · No Login Required</span>
-            <h2 className="mt-1 text-xl font-extrabold">Apne wallet ke cards chuno (max 6)</h2>
+            <h2 className="mt-1 text-xl font-extrabold">Select cards currently in your wallet (up to 6)</h2>
           </div>
           <span className="rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold text-subtle">
             {selectedCards.length} / 6 selected
           </span>
         </div>
 
-        {/* Popular quick chips */}
         <div className="mt-4 flex flex-wrap gap-2">
           {POPULAR_WALLET_IDS.map((id) => {
             const card = creditCards.find((c) => c.id === id);
@@ -196,13 +220,12 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
           })}
         </div>
 
-        {/* Search any card from 197-card catalog */}
         <div className="relative mt-4">
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search any other card (e.g. Infinia, Regalia, Scapia, Jupiter, Amex)…"
+            placeholder="Search any other card (e.g. Infinia, Regalia, Scapia, Airtel, Amex)…"
             className="w-full rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-fg placeholder:text-muted focus:border-accent focus:outline-none"
           />
           {searchResults.length > 0 && (
@@ -258,7 +281,7 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
       <section className="rounded-2xl border border-border bg-surface2 p-6">
         <span className="text-xs font-bold uppercase tracking-wider text-accent">Step 2 · Monthly Spend</span>
         <div className="mt-1 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-xl font-extrabold">Har mahine kis category pe kitna kharch hota hai?</h2>
+          <h2 className="text-xl font-extrabold">Estimate your monthly spend by category</h2>
           <span className="text-sm font-bold text-subtle">
             Total: {fmtINR(audit.totalMonthlySpend)}/mo
           </span>
@@ -269,7 +292,7 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
             <div key={b.key}>
               <div className="flex items-center justify-between text-xs font-semibold">
                 <span className="text-subtle">{b.label}</span>
-                <span className="font-bold text-fg">{fmtINR(spends[b.key] ?? 0)}</span>
+                <span className="font-bold text-fg tabular-nums">{fmtINR(spends[b.key] ?? 0)}</span>
               </div>
               <input
                 type="range"
@@ -297,30 +320,55 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
       <section className="rounded-2xl border border-accent/50 bg-surface2 p-6">
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="rounded-xl border border-border bg-surface p-4">
-            <div className="text-xs text-muted">Aapke current cards se earning</div>
-            <div className="mt-1 text-2xl font-black text-fg">{fmtINR(audit.currentAnnual)}/yr</div>
+            <div className="text-xs text-muted">Estimated current earnings</div>
+            <div className="mt-1 text-2xl font-black text-fg tabular-nums">{fmtINR(audit.currentAnnual)}/yr</div>
             <div className="mt-1 text-[11px] text-subtle">
-              {selectedCards.length === 0 ? "0 cards selected (0% cashback)" : `${selectedCards.length} cards optimized`}
+              {selectedCards.length === 0 ? "0 cards selected (0% cashback)" : `${selectedCards.length} cards evaluated`}
             </div>
           </div>
           <div className="rounded-xl border border-border bg-surface p-4">
-            <div className="text-xs text-muted">Market best possible earning</div>
-            <div className="mt-1 text-2xl font-black text-green">{fmtINR(audit.optimalAnnual)}/yr</div>
-            <div className="mt-1 text-[11px] text-subtle">Across verified Indian cards</div>
+            <div className="text-xs text-muted">Optimal market potential</div>
+            <div className="mt-1 text-2xl font-black text-green tabular-nums">{fmtINR(audit.optimalAnnual)}/yr</div>
+            <div className="mt-1 text-[11px] text-subtle">Cap-adjusted across verified cards</div>
           </div>
           <div className="rounded-xl border border-pink/40 bg-pink/10 p-4">
-            <div className="text-xs font-semibold text-pink">Aap har saal miss kar rahe ho</div>
-            <div className="mt-1 text-2xl font-black text-pink">{fmtINR(audit.missedAnnual)}/yr</div>
+            <div className="text-xs font-semibold text-pink">Rewards left on the table</div>
+            <div className="mt-1 text-2xl font-black text-pink tabular-nums">{fmtINR(audit.missedAnnual)}/yr</div>
             <div className="mt-1 text-[11px] text-subtle">
-              {audited ? "Calculated from your exact spend split" : "Click Audit above or tweak sliders"}
+              {audited ? "Calculated from your exact spend mix" : "Adjust sliders or click Audit above"}
             </div>
           </div>
         </div>
 
-        {/* Category Swipe Map */}
+        {/* Category Swipe Cheat Sheet — cards on mobile, table on sm+ so nothing clips at 390px */}
         <div className="mt-6">
           <h3 className="text-base font-extrabold">Category-by-category Swipe Cheat Sheet</h3>
-          <div className="mt-3 overflow-x-auto rounded-xl border border-border">
+
+          <div className="mt-3 space-y-2.5 sm:hidden">
+            {audit.rows.map((r) => (
+              <div key={r.bucket.key} className="rounded-xl border border-border bg-surface p-3.5 text-xs space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-fg">{r.bucket.label}</span>
+                  <span className="font-bold text-pink">{r.missedYr > 50 ? `+${fmtINR(r.missedYr)}/yr missed` : "Optimal"}</span>
+                </div>
+                <div className="text-muted">Spend: {fmtINR(r.monthly)}/mo</div>
+                <div className="flex justify-between gap-2 pt-1 border-t border-border/60">
+                  <span className="text-subtle">Wallet: {r.bestOwned ? `${r.bestOwned.name} (${r.ownedRate}%)` : "None (0%)"}</span>
+                </div>
+                {r.bestMarket && (
+                  <div className="text-subtle">
+                    Best:{" "}
+                    <Link href={`/cards/${r.bestMarket.id}`} className="font-semibold text-accent hover:underline">
+                      {r.bestMarket.name}
+                    </Link>{" "}
+                    <span className="font-bold text-green">({r.marketRate}%{r.marketCapped ? " capped" : ""})</span>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-3 hidden overflow-x-auto rounded-xl border border-border sm:block">
             <table className="w-full text-left text-xs">
               <thead className="bg-surface text-muted">
                 <tr>
@@ -353,7 +401,9 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
                           <Link href={`/cards/${r.bestMarket.id}`} className="font-semibold text-accent hover:underline">
                             {r.bestMarket.name}
                           </Link>
-                          <span className="ml-1.5 font-bold text-green">({r.marketRate}%)</span>
+                          <span className="ml-1.5 font-bold text-green">
+                            ({r.marketRate}%{r.marketCapped ? " cap" : ""})
+                          </span>
                         </div>
                       )}
                     </td>
@@ -380,7 +430,7 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
               <p className="mt-1 text-xs text-subtle">
                 Adds <b className="text-green">+{fmtINR(audit.topMissing.grossGain)}/yr</b> extra rewards
                 {(audit.topMissing.card.annualFee ?? 0) > 0
-                  ? ` (net +${fmtINR(audit.topMissing.netGain)}/yr after ₹${audit.topMissing.card.annualFee} fee)`
+                  ? ` (net +${fmtINR(audit.topMissing.netGain)}/yr after ₹${audit.topMissing.card.annualFee} annual fee)`
                   : " · Lifetime Free (₹0 annual fee)"}
                 .
               </p>
@@ -407,19 +457,19 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
                   }
                   className="rounded-xl bg-accent px-5 py-2.5 text-xs font-bold text-onaccent transition-colors hover:bg-blue"
                 >
-                  Apply & Save {fmtINR(audit.topMissing.netGain)}/yr ↗
+                  Apply &amp; Save {fmtINR(audit.topMissing.netGain)}/yr ↗
                 </a>
               )}
             </div>
           </div>
         )}
 
-        {/* Pro Statement Upsell */}
+        {/* Premium Statement Upsell */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface p-5">
           <div>
             <div className="text-sm font-extrabold">Want an audit of your ACTUAL last 3 months bank statements?</div>
             <p className="mt-1 text-xs text-subtle">
-              Upload HDFC / SBI / ICICI / Axis CSV or PDF — CardWiz checks every merchant txn, cap limit & hidden devaluations automatically.
+              Upload HDFC / SBI / ICICI / Axis CSV or PDF — CardWiz checks every merchant transaction, cap limit &amp; hidden exclusion automatically.
             </p>
           </div>
           <Link

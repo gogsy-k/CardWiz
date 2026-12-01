@@ -30,7 +30,7 @@ export const PLANS: Plan[] = [
   {
     id: "free",
     name: "Free",
-    tagline: "Shuru karne ke liye — hamesha free.",
+    tagline: "To get started — always free.",
     monthly: 0,
     yearly: 0,
     cta: "install",
@@ -48,7 +48,7 @@ export const PLANS: Plan[] = [
   {
     id: "premium",
     name: "Premium",
-    tagline: "Regular shoppers ke liye.",
+    tagline: "For regular shoppers.",
     monthly: 49,
     yearly: 399,
     badge: "Popular",
@@ -71,7 +71,7 @@ export const PLANS: Plan[] = [
   {
     id: "pro",
     name: "Pro",
-    tagline: "Maximum bachat, power users ke liye.",
+    tagline: "Maximum savings, for power users.",
     monthly: 99,
     yearly: 799,
     cta: "notify",

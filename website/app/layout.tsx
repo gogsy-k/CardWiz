@@ -62,11 +62,11 @@ const spaceGrotesk = Space_Grotesk({
 export const metadata: Metadata = {
   metadataBase: new URL("https://cardwiz.in"),
   title: {
-    default: "CardWiz — India ka smart credit & debit card reward finder",
+    default: "CardWiz — India's Smart Credit & Debit Card Reward Finder",
     template: "%s · CardWiz",
   },
   description:
-    "Checkout pe sabse zyada bachat dene wala credit/debit card batao. 195+ Indian cards compare karo, bank offers samjho, bill reminders pao. Privacy-first, free Chrome extension.",
+    "Find the highest-cashback credit or debit card at checkout. Compare 195+ Indian cards, track bank offers, check lounge rules, and audit missed savings — privacy-first & free.",
   keywords: [
     "best credit card india",
     "credit card rewards",
@@ -76,9 +76,9 @@ export const metadata: Metadata = {
     "CardWiz",
   ],
   openGraph: {
-    title: "CardWiz — India ka smart card reward finder",
+    title: "CardWiz — India's Smart Card Reward Finder",
     description:
-      "195+ Indian credit & debit cards compare karo. Checkout pe best card batao. Free.",
+      "Compare 195+ Indian credit and debit cards and pick the highest-reward card at checkout. Free & privacy-first.",
     url: "https://cardwiz.in",
     siteName: "CardWiz",
     locale: "en_IN",
@@ -86,9 +86,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "CardWiz — India ka smart card reward finder",
+    title: "CardWiz — India's Smart Card Reward Finder",
     description:
-      "195+ Indian credit & debit cards compare karo. Checkout pe best card batao. Free.",
+      "Compare 195+ Indian credit and debit cards and pick the highest-reward card at checkout. Free & privacy-first.",
   },
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
@@ -140,7 +140,7 @@ export default function RootLayout({
               <AnalyticsTracker />
             </Suspense>
             <Navbar />
-            <main className="flex-1">{children}</main>
+            <main className="flex-1 pb-14 sm:pb-0">{children}</main>
             <Footer />
             <ConditionalAIButton />
           </AuthProvider>

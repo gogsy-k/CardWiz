@@ -104,7 +104,7 @@ export default function AiClient() {
           ...prev,
           {
             role: "assistant",
-            text: `Daily limit khatam ho gaya. ${hours ? `${hours}h baad` : "Kal"} dobara try karo.`,
+            text: `Daily limit reached. Try again ${hours ? `in ${hours}h` : "tomorrow"}.`,
             error: true,
           },
         ]);

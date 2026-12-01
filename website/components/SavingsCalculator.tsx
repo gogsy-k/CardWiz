@@ -22,6 +22,8 @@ const PLATFORMS: { category: string; label: string; icon: string }[] = [
 const MIN = 500;
 const MAX = 50000;
 const fmt = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
+const shortCardName = (name: string) =>
+  name.replace(/\s*(Credit|Debit)\s*Card$/i, "").replace(/\s*Card$/i, "").trim();
 
 export default function SavingsCalculator({ cards }: { cards: Card[] }) {
   const { t } = useLang();
@@ -78,7 +80,7 @@ export default function SavingsCalculator({ cards }: { cards: Card[] }) {
       <div className="mt-4">
         <div className="flex items-center justify-between text-xs">
           <label htmlFor="calc-amount" className="text-subtle">
-            Kitna kharch karoge?
+            {t("sc_how_much")}
           </label>
           <span className="font-bold text-fg tabular-nums">{fmt(amount)}</span>
         </div>
@@ -132,7 +134,7 @@ export default function SavingsCalculator({ cards }: { cards: Card[] }) {
       {top && delta > 0 && (
         <p className="mt-3 text-xs text-subtle">
           {t("sc_more", {
-            card: top.card.name.split(" ").slice(0, 2).join(" "),
+            card: shortCardName(top.card.name),
             amt: fmt(delta),
             spend: fmt(amount),
           })}

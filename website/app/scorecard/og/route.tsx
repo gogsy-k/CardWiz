@@ -60,7 +60,7 @@ export function GET(req: Request) {
 
         {/* Footer */}
         <div style={{ display: "flex", marginTop: "auto", alignItems: "center", justifyContent: "space-between", fontSize: 26 }}>
-          <div style={{ display: "flex", color: "#B7C0D4" }}>Apna scorecard banao 👉</div>
+          <div style={{ display: "flex", color: "#B7C0D4" }}>Check your scorecard 👉</div>
           <div style={{ display: "flex", color: "#818CF8", fontWeight: 700 }}>cardwiz.in</div>
         </div>
       </div>

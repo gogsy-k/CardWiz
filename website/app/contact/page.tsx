@@ -12,8 +12,8 @@ export default function Contact() {
       <p className="mt-1 text-sm text-subtle">We&apos;d love to hear from you</p>
 
       <p className="mt-6 leading-relaxed text-subtle">
-        Koi question, feedback, billing query, ya Premium ke saath help chahiye? Reach out — hum
-        usually 3–5 business days mein reply karte hain.
+        Have a question, feedback, billing query, or need help with Premium/Pro? Reach out — we
+        usually reply within 3–5 business days.
       </p>
 
       <div className="mt-6 rounded-2xl border border-border bg-surface2 p-6">
@@ -37,12 +37,12 @@ export default function Contact() {
 
       <h2 className="mt-8 text-lg font-bold text-green">Billing &amp; refunds</h2>
       <p className="mt-1 text-sm text-subtle">
-        Apna registered email aur payment reference bhejna taaki hum jaldi help kar sakein. Details
-        ke liye{" "}
+        Please share your registered email and payment reference so we can help quickly. For details,
+        review our{" "}
         <a href="/refunds" className="text-blue hover:underline">
           Cancellation &amp; Refunds
         </a>{" "}
-        policy dekho.
+        policy.
       </p>
     </div>
   );

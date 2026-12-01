@@ -5,7 +5,7 @@ import CompareTool, { type CompareCard } from "@/components/CompareTool";
 export const metadata: Metadata = {
   title: "Compare credit cards side-by-side",
   description:
-    "Koi bhi 2-3 Indian credit/debit cards chuno aur reward rate, annual fee, network, categories ka live side-by-side comparison dekho — CardWiz pe free.",
+    "Pick any 2–3 Indian credit or debit cards to compare reward rates, annual fees, networks, and bonus categories side by side — free on CardWiz.",
   alternates: { canonical: "/compare" },
 };
 
@@ -32,7 +32,7 @@ export default async function ComparePage() {
     <div className="mx-auto max-w-4xl px-5 py-10">
       <h1 className="text-2xl font-black sm:text-3xl">Compare cards side-by-side</h1>
       <p className="mt-2 text-sm text-subtle">
-        2-3 cards chuno — reward rate, fee, network aur categories ka live comparison.
+        Pick 2–3 cards for an instant side-by-side comparison of reward rates, fees, networks, and bonus categories.
       </p>
       <div className="mt-8">
         <CompareTool cards={trimmed} />

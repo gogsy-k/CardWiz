@@ -20,16 +20,12 @@ export default function CountUp({
   className?: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.5 });
+  const inView = useInView(ref, { once: true, amount: "some" });
   const reduce = useReducedMotion();
-  const [val, setVal] = useState(0);
+  const [val, setVal] = useState(to);
 
   useEffect(() => {
-    if (!inView) return;
-    if (reduce) {
-      setVal(to);
-      return;
-    }
+    if (!inView || reduce) return;
     const controls = animate(0, to, {
       duration,
       ease: "easeOut",

@@ -85,6 +85,7 @@ export const CATEGORY_LABEL: Record<string, string> = {
   entertainment: "Entertainment",
   utilities: "Utilities",
   uber: "Cabs",
+  cab: "Cabs",
   rent: "Rent",
   education: "Education",
   insurance: "Insurance",

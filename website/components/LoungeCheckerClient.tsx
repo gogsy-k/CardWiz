@@ -23,7 +23,7 @@ const LOUNGE_RULES: LoungeRule[] = [
     quarterSpendReq: 100000,
     domesticPerQtr: "1 free / quarter (milestone)",
     intlSummary: "None",
-    notes: "HDFC revised Millennia lounge to milestone voucher on ₹1,00,000 quarterly spend (no direct swipe free access).",
+    notes: "HDFC moved Millennia lounge access to a milestone voucher unlocked on ₹1,00,000 quarterly spend (no direct walk-in free swipe).",
   },
   {
     id: "hdfc-regalia-gold",
@@ -32,7 +32,7 @@ const LOUNGE_RULES: LoungeRule[] = [
     quarterSpendReq: 0,
     domesticPerQtr: "12 / calendar year (no spend lock)",
     intlSummary: "6 / year via Priority Pass",
-    notes: "Zero quarterly spend condition on Regalia Gold (unlike older Regalia / Millennia cards).",
+    notes: "Zero quarterly spend condition on Regalia Gold (unlike older Regalia and Millennia cards).",
   },
   {
     id: "hdfc-infinia",
@@ -41,7 +41,7 @@ const LOUNGE_RULES: LoungeRule[] = [
     quarterSpendReq: 0,
     domesticPerQtr: "Unlimited (no spend lock)",
     intlSummary: "Unlimited via Priority Pass",
-    notes: "Complimentary unlimited domestic + international airport lounge access.",
+    notes: "Complimentary unlimited domestic and international airport lounge access with no quarterly threshold.",
   },
   {
     id: "icici-coral",
@@ -50,7 +50,7 @@ const LOUNGE_RULES: LoungeRule[] = [
     quarterSpendReq: 75000,
     domesticPerQtr: "1 / quarter",
     intlSummary: "None",
-    notes: "ICICI requires ₹75,000 spend in the preceding calendar quarter to unlock next quarter domestic lounge.",
+    notes: "ICICI requires ₹75,000 spend in the preceding calendar quarter to unlock next quarter domestic lounge entry.",
   },
   {
     id: "icici-sapphiro",
@@ -59,7 +59,7 @@ const LOUNGE_RULES: LoungeRule[] = [
     quarterSpendReq: 75000,
     domesticPerQtr: "4 / quarter",
     intlSummary: "2 / year via Priority Pass",
-    notes: "Requires ₹75,000 previous-quarter spend for domestic lounge access.",
+    notes: "Requires ₹75,000 previous-quarter spend for complimentary domestic lounge access.",
   },
   {
     id: "axis-atlas",
@@ -68,7 +68,7 @@ const LOUNGE_RULES: LoungeRule[] = [
     quarterSpendReq: 0,
     domesticPerQtr: "8 to 18 / year (by milestone tier)",
     intlSummary: "4 to 12 / year",
-    notes: "Silver tier starts with 8 domestic + 4 international visits with no ₹50k quarterly block.",
+    notes: "Silver tier starts with 8 domestic + 4 international visits with no ₹50k quarterly spend block.",
   },
   {
     id: "flipkart-axis",
@@ -77,7 +77,7 @@ const LOUNGE_RULES: LoungeRule[] = [
     quarterSpendReq: 50000,
     domesticPerQtr: "4 / year",
     intlSummary: "None",
-    notes: "Axis spend-based criteria: ₹50,000 spend in the preceding 3 calendar months.",
+    notes: "Axis spend-based rule requires ₹50,000 spend in the preceding 3 calendar months.",
   },
   {
     id: "sbi-cashback",
@@ -86,7 +86,7 @@ const LOUNGE_RULES: LoungeRule[] = [
     quarterSpendReq: 9999999,
     domesticPerQtr: "0 (discontinued)",
     intlSummary: "None",
-    notes: "Domestic lounge access was removed on SBI Cashback; pair it with Scapia or AU Ixigo.",
+    notes: "Domestic lounge access was discontinued on SBI Cashback; pair it with Scapia or IDFC FIRST Wealth.",
   },
   {
     id: "tataneu-infinity-hdfc",
@@ -104,24 +104,33 @@ const LOUNGE_RULES: LoungeRule[] = [
     quarterSpendReq: 10000,
     domesticPerQtr: "Unlimited (on ₹10k Visa / ₹15k RuPay monthly spend)",
     intlSummary: "0% forex markup abroad",
-    notes: "Only ₹10,000 spend in previous billing cycle unlocks unlimited domestic airport lounges + free airport shopping perks.",
+    notes: "Spending ₹10,000 (Visa) or ₹15,000 (RuPay) in the previous billing cycle unlocks unlimited domestic airport lounges.",
   },
   {
-    id: "ixigo-au",
-    name: "AU Ixigo RuPay",
+    id: "au-vetta",
+    name: "AU Bank Vetta",
     bank: "AU Small Finance Bank",
+    quarterSpendReq: 0,
+    domesticPerQtr: "4 / quarter (no spend lock)",
+    intlSummary: "1 / quarter via Priority Pass",
+    notes: "AU Bank Vetta includes complimentary domestic & railway lounge access without the ₹50k–₹75k quarterly spend lock.",
+  },
+  {
+    id: "idfc-first-wealth",
+    name: "IDFC FIRST Wealth",
+    bank: "IDFC FIRST",
     quarterSpendReq: 20000,
-    domesticPerQtr: "2 / quarter (16/yr railway + airport)",
-    intlSummary: "1 / year Priority Pass",
-    notes: "Lifetime free travel card — ₹20,000 spend per quarter unlocks airport lounges.",
+    domesticPerQtr: "2 / quarter",
+    intlSummary: "2 / quarter via DreamFolks",
+    notes: "Lifetime free card — ₹20,000 spend in a month unlocks lounge access for the following month.",
   },
 ];
 
 const UPGRADE_CARDS = [
-  { id: "scapia-federal", name: "Scapia Federal", bank: "Federal Bank", badge: "Lifetime Free · Just ₹10k/mo for Unlimited" },
-  { id: "ixigo-au", name: "AU Ixigo RuPay", bank: "AU Small Finance Bank", badge: "Lifetime Free · Flight & Train Lounges" },
+  { id: "scapia-federal", name: "Scapia Federal", bank: "Federal Bank", badge: "Lifetime Free · Unlimited from ₹10k/mo" },
+  { id: "idfc-first-wealth", name: "IDFC FIRST Wealth", bank: "IDFC FIRST", badge: "Lifetime Free · Domestic + Intl Lounges" },
   { id: "hdfc-regalia-gold", name: "HDFC Regalia Gold", bank: "HDFC", badge: "Zero Spend Lock · 12 Dom + 6 Intl" },
-  { id: "axis-atlas", name: "Axis Atlas", bank: "Axis", badge: "Travel Miles + International Lounges" },
+  { id: "au-vetta", name: "AU Bank Vetta", bank: "AU Small Finance Bank", badge: "4 Domestic / Qtr + Priority Pass" },
 ];
 
 const fmtINR = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
@@ -160,7 +169,7 @@ export default function LoungeCheckerClient() {
     }
     return {
       kind: "locked" as const,
-      title: `Short by ${fmtINR(diff)} — Airport Entry Will Be Charged ₹2+ / Full Fee`,
+      title: `Short by ${fmtINR(diff)} — Gate Entry Will Be Declined / Charged Full Fee`,
       shortfall: diff,
     };
   }, [rule, quarterSpend]);
@@ -171,7 +180,7 @@ export default function LoungeCheckerClient() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">
-              1. Apna Credit Card Select Karo
+              1. Select Your Credit Card
             </label>
             <select
               value={selectedId}
@@ -192,7 +201,7 @@ export default function LoungeCheckerClient() {
 
           <div>
             <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">
-              2. Pichle 3 Months / Quarter Spend (₹)
+              2. Previous 3 Months / Quarter Spend (₹)
             </label>
             <input
               type="number"
@@ -219,7 +228,7 @@ export default function LoungeCheckerClient() {
                 : "border-pink/40 bg-pink/10"
           }`}
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <span
               className={`text-sm font-extrabold ${
                 status.kind === "unlocked" ? "text-green" : status.kind === "locked" ? "text-yellow" : "text-pink"
@@ -228,7 +237,7 @@ export default function LoungeCheckerClient() {
               {status.kind === "unlocked" ? "✅ " : status.kind === "locked" ? "⚠️ " : "❌ "}
               {status.title}
             </span>
-            <Link href={`/cards/${rule.id}`} className="text-xs font-bold text-accent hover:underline">
+            <Link href={`/cards/${rule.id}`} className="shrink-0 text-xs font-bold text-accent hover:underline">
               Card Details →
             </Link>
           </div>
@@ -261,10 +270,10 @@ export default function LoungeCheckerClient() {
       {/* Zero-spend / Easy-unlock Upgrade Cards */}
       <div className="rounded-2xl border border-border bg-surface2 p-6">
         <h2 className="text-lg font-extrabold">
-          Airport Gate Pe Reject Nahi Hona? Easy-Lounge Cards ({new Date().getFullYear()})
+          Avoid Declines at the Lounge Gate — Easy-Access Cards ({new Date().getFullYear()})
         </h2>
         <p className="mt-1 text-xs text-subtle">
-          Yeh cards ₹0 quarterly block ya sirf ₹10k–₹20k spend par confirmed domestic & international lounges dete hain:
+          These cards unlock domestic &amp; international airport lounges with ₹0 quarterly block or low ₹10k–₹20k monthly spend:
         </p>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">

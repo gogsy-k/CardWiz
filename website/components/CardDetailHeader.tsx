@@ -49,13 +49,13 @@ export default function CardDetailHeader({
         {name}
       </motion.h1>
 
-      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {stats.map((s) => (
-          <motion.div key={s.label} variants={item} className="rounded-xl border border-border bg-surface p-3">
+          <motion.div key={s.label} variants={item} className="min-w-0 rounded-xl border border-border bg-surface p-3">
             {s.countTo != null ? (
-              <CountUp to={s.countTo} suffix={s.suffix ?? ""} className="text-lg font-extrabold text-green" />
+              <CountUp to={s.countTo} suffix={s.suffix ?? ""} className="text-base sm:text-lg font-extrabold text-green" />
             ) : (
-              <div className="text-lg font-extrabold text-green">{s.value}</div>
+              <div className="break-words text-base sm:text-lg font-extrabold leading-snug text-green">{s.value}</div>
             )}
             <div className="mt-0.5 text-[11px] text-muted">{s.label}</div>
           </motion.div>
@@ -64,7 +64,7 @@ export default function CardDetailHeader({
 
       {feeWaiverSpend > 0 && (
         <motion.p variants={item} className="mt-4 text-sm text-subtle">
-          💡 Annual fee waiver: ₹{feeWaiverSpend.toLocaleString("en-IN")}/year spend karne pe fee maaf.
+          💡 Annual fee waiver: Waived on ₹{feeWaiverSpend.toLocaleString("en-IN")}/year spend.
         </motion.p>
       )}
     </motion.div>

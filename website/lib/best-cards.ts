@@ -10,25 +10,25 @@ export type BestCategory = {
   slug: string;      // URL segment → /best-card-for/<slug>
   category: string;  // catalog category key (card.rules[].categories)
   label: string;     // display name
-  blurb: string;     // 1-line intent phrasing (Hinglish)
+  blurb: string;     // 1-line intent phrasing
 };
 
 export const BEST_CARD_CATEGORIES: BestCategory[] = [
-  { slug: "amazon",         category: "amazon",          label: "Amazon",          blurb: "Amazon par shopping" },
-  { slug: "flipkart",       category: "flipkart",        label: "Flipkart",        blurb: "Flipkart par shopping" },
-  { slug: "myntra",         category: "myntra",          label: "Myntra",          blurb: "Myntra par fashion" },
+  { slug: "amazon",         category: "amazon",          label: "Amazon",          blurb: "Amazon shopping" },
+  { slug: "flipkart",       category: "flipkart",        label: "Flipkart",        blurb: "Flipkart shopping" },
+  { slug: "myntra",         category: "myntra",          label: "Myntra",          blurb: "Myntra fashion" },
   { slug: "online-shopping",category: "online_shopping", label: "Online Shopping", blurb: "online shopping" },
-  { slug: "dining",         category: "dining",          label: "Dining",          blurb: "restaurants aur dining" },
+  { slug: "dining",         category: "dining",          label: "Dining",          blurb: "restaurants and dining" },
   { slug: "food-delivery",  category: "food_delivery",   label: "Food Delivery",   blurb: "Swiggy / Zomato food delivery" },
-  { slug: "grocery",        category: "grocery",         label: "Grocery",         blurb: "grocery aur supermarket" },
-  { slug: "fuel",           category: "fuel",            label: "Fuel",            blurb: "petrol / diesel" },
+  { slug: "grocery",        category: "grocery",         label: "Grocery",         blurb: "grocery and supermarket spends" },
+  { slug: "fuel",           category: "fuel",            label: "Fuel",            blurb: "petrol / diesel spends" },
   { slug: "travel",         category: "travel",          label: "Travel",          blurb: "travel bookings" },
   { slug: "flights",        category: "flights",         label: "Flights",         blurb: "flight tickets" },
   { slug: "hotels",         category: "hotels",          label: "Hotels",          blurb: "hotel bookings" },
-  { slug: "entertainment",  category: "entertainment",   label: "Entertainment",   blurb: "OTT aur entertainment" },
-  { slug: "utilities",      category: "utilities",       label: "Utility Bills",   blurb: "utility / bill payments" },
-  { slug: "upi",            category: "upi",             label: "RuPay UPI Payments", blurb: "UPI QR scan aur merchant payments" },
-  { slug: "lifetime-free",  category: "lifetime_free",   label: "Lifetime Free",   blurb: "₹0 annual fee wale zero-cost credit cards" },
+  { slug: "entertainment",  category: "entertainment",   label: "Entertainment",   blurb: "OTT and entertainment" },
+  { slug: "utilities",      category: "utilities",       label: "Utility Bills",   blurb: "utility and bill payments" },
+  { slug: "upi",            category: "upi",             label: "RuPay UPI Payments", blurb: "UPI QR scan and merchant payments" },
+  { slug: "lifetime-free",  category: "lifetime_free",   label: "Lifetime Free",   blurb: "₹0 annual fee credit cards" },
 ];
 
 export function getBestCategory(slug: string): BestCategory | undefined {

@@ -4,7 +4,7 @@ import AiClient from "@/components/AiClient";
 export const metadata: Metadata = {
   title: "Ask CardWiz AI — which card should you use?",
   description:
-    "CardWiz AI se poocho kaunsa credit/debit card use karna best hai kisi bhi purchase ke liye — instant, free card recommendations.",
+    "Ask CardWiz AI which Indian credit or debit card earns the highest rewards for any spend — instant, grounded card recommendations.",
   alternates: { canonical: "/ai" },
 };
 

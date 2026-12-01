@@ -3,7 +3,7 @@ import Link from "next/link";
 import LoungeCheckerClient from "@/components/LoungeCheckerClient";
 
 export const metadata: Metadata = {
-  title: "Airport Lounge Spend Criteria Checker India (2026 Rules) · CardWiz",
+  title: "Airport Lounge Spend Criteria Checker India (2026 Rules)",
   description:
     "Check 2026 airport lounge quarterly spend requirements for HDFC Regalia Gold, Millennia, ICICI Coral/Sapphiro, Axis, SBI, and Scapia before reaching the airport.",
   alternates: { canonical: "/lounge-checker" },
@@ -11,12 +11,12 @@ export const metadata: Metadata = {
 
 const FAQS = [
   {
-    q: "ICICI aur Axis credit cards pe 2026 lounge spend limit kya hai?",
-    a: "ICICI Sapphiro/Coral/Rubyx cards par pichle calendar quarter mein ₹75,000 spend zaroori hai. Axis Flipkart aur ACE cards par pichle 3 months mein ₹50,000 spend requirement hai.",
+    q: "What is the 2026 lounge spend limit on ICICI and Axis credit cards?",
+    a: "ICICI Sapphiro, Coral, and Rubyx cards require ₹75,000 spend in the preceding calendar quarter to unlock next-quarter domestic lounge access. Flipkart Axis and Axis ACE require ₹50,000 spend across the prior 3 calendar months.",
   },
   {
-    q: "Kaunse credit cards mein zero spend requirement lounge access milta hai?",
-    a: "HDFC Regalia Gold (12 domestic + 6 international/yr), HDFC Infinia (unlimited), aur Axis Atlas (tier milestones) par ₹50k–₹75k quarterly spend lock nahi hota. Scapia Federal sirf ₹10k monthly spend par unlimited domestic lounges deta hai.",
+    q: "Which Indian credit cards have zero quarterly spend lock for airport lounges?",
+    a: "HDFC Regalia Gold (12 domestic + 6 international visits/year), HDFC Infinia (unlimited), AU Bank Vetta (4/quarter), and Axis Atlas (tier-based) do not enforce the ₹50k–₹75k quarterly spend lock. Scapia Federal unlocks unlimited domestic lounges from ₹10,000 monthly spend.",
   },
 ];
 
@@ -44,7 +44,7 @@ export default function LoungeCheckerPage() {
         2026 <span className="text-accent">Airport Lounge</span> Spend Checker
       </h1>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-subtle">
-        Flight se pehle check karo ki aapke card par quarter spend criteria poora hua ya lounge gate par decline hoga.
+        Check before your flight whether your credit card meets its quarterly spend threshold or will be declined at the lounge gate.
       </p>
 
       <div className="mt-8">
@@ -52,7 +52,7 @@ export default function LoungeCheckerPage() {
       </div>
 
       <section className="mt-12 space-y-3">
-        <h2 className="text-xl font-extrabold">FAQs</h2>
+        <h2 className="text-xl font-extrabold">Frequently Asked Questions</h2>
         {FAQS.map((f) => (
           <div key={f.q} className="rounded-2xl border border-border bg-surface2 p-5">
             <h3 className="font-bold">{f.q}</h3>

@@ -6,10 +6,10 @@ export const dynamic = "force-static";
 // (accent #6366F1 on the dark #0C1018 background). Icons live in /public.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "CardWiz — India ka smart card reward finder",
+    name: "CardWiz — India's Smart Card Reward Finder",
     short_name: "CardWiz",
     description:
-      "Checkout pe sabse zyada bachat dene wala credit/debit card batao. 195+ Indian cards compare karo. Privacy-first.",
+      "See which credit or debit card saves you the most at checkout. Compare 195+ Indian cards. Privacy-first.",
     start_url: "/",
     display: "standalone",
     background_color: "#0C1018",

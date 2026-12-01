@@ -69,14 +69,14 @@ export default function CompareTool({ cards }: { cards: CompareCard[] }) {
       {/* Picker */}
       <div className="rounded-2xl border border-border bg-surface2 p-4">
         <label htmlFor="compare-search" className="block text-xs font-semibold text-subtle">
-          Card add karo ({selectedIds.length}/{MAX})
+          Add cards ({selectedIds.length}/{MAX})
         </label>
         <input
           id="compare-search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           disabled={selectedIds.length >= MAX}
-          placeholder={selectedIds.length >= MAX ? "Max 3 cards — ek hatao pehle" : "Search — 'HDFC', 'Amazon', 'cashback'…"}
+          placeholder={selectedIds.length >= MAX ? "Max 3 cards — remove one first" : "Search — 'HDFC', 'Amazon', 'cashback'…"}
           className="mt-1.5 w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-fg outline-none placeholder:text-muted focus:border-accent disabled:opacity-50"
         />
         {matches.length > 0 && (
@@ -117,7 +117,7 @@ export default function CompareTool({ cards }: { cards: CompareCard[] }) {
         <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-border py-14 text-center">
           <div className="text-4xl">⚖️</div>
           <p className="mt-3 text-sm text-subtle">
-            {selected.length === 0 ? "Compare karne ke liye 2 cards search karke add karo." : "Ek aur card add karo comparison ke liye."}
+            {selected.length === 0 ? "Search and add at least 2 cards to compare." : "Add one more card to start comparing."}
           </p>
         </div>
       ) : (
@@ -168,7 +168,7 @@ export default function CompareTool({ cards }: { cards: CompareCard[] }) {
 
       <div className="mt-6 text-center">
         <Link href="/ai" className="text-sm font-bold text-accent hover:underline">
-          Confused? AI se poocho kaunsa behtar hai →
+          Still undecided? Ask CardWiz AI which fits your spends →
         </Link>
       </div>
     </div>

@@ -67,7 +67,7 @@ export default function NotifyCTA({
         setTouched(true);
         return;
       }
-      setErrMsg(m === "rate_limit" ? "Thodi der baad try karein." : "Kuch issue aaya. Dobara try karein.");
+      setErrMsg(m === "rate_limit" ? "Please try again in a few minutes." : "Something went wrong. Please try again.");
       setState("error");
     }
   }
@@ -76,7 +76,7 @@ export default function NotifyCTA({
     return (
       <div className={`rounded-xl border border-green/30 bg-green/5 px-4 py-3 text-sm ${className}`}>
         <span className="font-bold text-green">✅ {already ? "Already on the list!" : "Done!"}</span>{" "}
-        <span className="text-subtle">Launch pe tumhe email milega.</span>
+        <span className="text-subtle">We&apos;ll email you at launch.</span>
       </div>
     );
   }
@@ -98,7 +98,7 @@ export default function NotifyCTA({
   return (
     <form onSubmit={submit} className={`w-full max-w-sm text-left ${className}`} noValidate>
       <label htmlFor="notify-email" className="mb-1 block text-xs font-semibold text-subtle">
-        Email — launch update ke liye
+        Email for launch &amp; feature updates
       </label>
       <div className="flex gap-2">
         <input
@@ -123,10 +123,10 @@ export default function NotifyCTA({
           {state === "loading" ? "…" : "Notify"}
         </button>
       </div>
-      {showError && <p className="mt-1 text-xs text-pink">Sahi email daalein.</p>}
+      {showError && <p className="mt-1 text-xs text-pink">Please enter a valid email address.</p>}
       {state === "error" && <p className="mt-1 text-xs text-pink">{errMsg}</p>}
       <p id="notify-consent" className="mt-1.5 text-xs text-subtle">
-        Sirf launch update ke liye. Kabhi spam nahi — ek click mein unsubscribe.
+        Only for updates. No spam — unsubscribe in one click.
       </p>
     </form>
   );

@@ -27,21 +27,21 @@ export async function generateMetadata(props: {
   if (!ids) return { title: "Not found" };
   const [a, b] = await Promise.all([getCard(ids[0]), getCard(ids[1])]);
   if (!a || !b) return { title: "Not found" };
-  const title = `${a.name} vs ${b.name} — kaunsa behtar? (${YEAR}) · CardWiz`;
-  const description = `${a.name} aur ${b.name} ka side-by-side comparison — reward rate, annual fee, categories aur benefits. ${YEAR} ke liye kaunsa card aapke liye behtar, CardWiz pe dekho.`;
+  const title = `${a.name} vs ${b.name} — Which Is Better? (${YEAR})`;
+  const description = `Side-by-side comparison of ${a.name} vs ${b.name} — reward rate, annual fee, fee waiver, and bonus categories for ${YEAR}.`;
   return {
     title,
     description,
     alternates: { canonical: `/compare/${pair}` },
-    openGraph: { title, description, url: `/compare/${pair}` },
+    openGraph: { title: `${title} · CardWiz`, description, url: `/compare/${pair}` },
   };
 }
 
 function Cell({ a, b, winner }: { a: string; b: string; winner?: "a" | "b" | "tie" }) {
   return (
     <>
-      <td className={`px-4 py-3 text-sm tabular-nums ${winner === "a" ? "font-bold text-green" : "text-subtle"}`}>{a}</td>
-      <td className={`px-4 py-3 text-sm tabular-nums ${winner === "b" ? "font-bold text-green" : "text-subtle"}`}>{b}</td>
+      <td className={`px-2.5 sm:px-4 py-3 text-xs sm:text-sm tabular-nums ${winner === "a" ? "font-bold text-green" : "text-subtle"}`}>{a}</td>
+      <td className={`px-2.5 sm:px-4 py-3 text-xs sm:text-sm tabular-nums ${winner === "b" ? "font-bold text-green" : "text-subtle"}`}>{b}</td>
     </>
   );
 }
@@ -88,24 +88,24 @@ export default async function ComparePage(props: { params: Promise<{ pair: strin
   // Verdict
   const verdict =
     rateWin === "tie"
-      ? `Dono cards similar top reward dete hain (${rateA}%). Faisla annual fee aur aapki spending categories pe karo.`
-      : `${(rateWin === "a" ? a : b).name} zyada top reward (${Math.max(rateA, rateB)}%) deta hai, jabki ${(feeWin === "a" ? a : b).name} ki fee kam hai. Aapki sabse zyada spending jis category mein ho, usi ke hisaab se choose karo.`;
+      ? `Both cards offer the same top reward rate (${rateA}%). Choose based on annual fee, fee waiver spend, and your main spending categories.`
+      : `${(rateWin === "a" ? a : b).name} offers the higher top reward (${Math.max(rateA, rateB)}%), while ${(feeWin === "a" ? a : b).name} has the lower annual fee. Pick whichever matches your highest monthly spend.`;
 
   const faqs = [
     {
-      q: `${a.name} ya ${b.name} — kaunsa behtar hai?`,
+      q: `${a.name} vs ${b.name} — which is better?`,
       a: verdict,
     },
     {
-      q: `${a.name} aur ${b.name} ki annual fee kitni hai?`,
-      a: `${a.name} ki annual fee ${formatFee(a)} hai aur ${b.name} ki ${formatFee(b)}.`,
+      q: `What are the annual fees of ${a.name} and ${b.name}?`,
+      a: `${a.name} has an annual fee of ${formatFee(a)}, while ${b.name} charges ${formatFee(b)}.`,
     },
     {
-      q: `Inme se zyada reward kaun deta hai?`,
+      q: `Which card earns higher rewards?`,
       a:
         rateWin === "tie"
-          ? `Dono ka top reward rate ${rateA}% hai.`
-          : `${(rateWin === "a" ? a : b).name} ka top reward rate ${Math.max(rateA, rateB)}% hai, jo ${(rateWin === "a" ? b : a).name} (${Math.min(rateA, rateB)}%) se zyada hai.`,
+          ? `Both cards tie with a top reward rate of ${rateA}%.`
+          : `${(rateWin === "a" ? a : b).name} leads with a ${Math.max(rateA, rateB)}% top reward rate compared to ${Math.min(rateA, rateB)}% on ${(rateWin === "a" ? b : a).name}.`,
     },
   ];
 
@@ -154,15 +154,15 @@ export default async function ComparePage(props: { params: Promise<{ pair: strin
         <table className="w-full border-collapse">
           <thead>
             <tr className="border-b border-border bg-surface2">
-              <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-muted"> </th>
-              <th className="px-4 py-3 text-left text-sm font-black">{a.name}</th>
-              <th className="px-4 py-3 text-left text-sm font-black">{b.name}</th>
+              <th className="px-2.5 sm:px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-muted"> </th>
+              <th className="px-2.5 sm:px-4 py-3 text-left text-xs sm:text-sm font-black">{a.name}</th>
+              <th className="px-2.5 sm:px-4 py-3 text-left text-xs sm:text-sm font-black">{b.name}</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r, i) => (
               <tr key={r.label} className={i % 2 ? "bg-surface2/40" : ""}>
-                <td className="px-4 py-3 text-xs font-semibold text-muted">{r.label}</td>
+                <td className="px-2.5 sm:px-4 py-3 text-[11px] sm:text-xs font-semibold text-muted">{r.label}</td>
                 <Cell a={r.a} b={r.b} winner={r.winner} />
               </tr>
             ))}
@@ -204,15 +204,15 @@ export default async function ComparePage(props: { params: Promise<{ pair: strin
 
       {/* CTA */}
       <div className="mt-10 rounded-2xl border border-border bg-surface2 p-5 text-center">
-        <p className="text-sm text-subtle">Abhi bhi confused? Apni spending batao, AI dono mein se best suggest karega.</p>
+        <p className="text-sm text-subtle">Still undecided? Share your spending and CardWiz AI will pick the winner for you.</p>
         <Link href="/ai" className="mt-3 inline-block rounded-xl bg-accent px-6 py-3 text-sm font-bold text-onaccent hover:bg-blue">
-          🤖 AI se poocho
+          🤖 Ask CardWiz AI
         </Link>
       </div>
 
       {/* FAQ */}
       <section className="mt-12">
-        <h2 className="text-xl font-extrabold">Aksar pooche jaane wale sawaal</h2>
+        <h2 className="text-xl font-extrabold">Frequently Asked Questions</h2>
         <div className="mt-4 space-y-3">
           {faqs.map((f) => (
             <div key={f.q} className="rounded-2xl border border-border bg-surface2 p-5">
@@ -225,7 +225,7 @@ export default async function ComparePage(props: { params: Promise<{ pair: strin
 
       {/* Other comparisons */}
       <section className="mt-12">
-        <h2 className="text-lg font-extrabold">Aur comparisons</h2>
+        <h2 className="text-lg font-extrabold">More Comparisons</h2>
         <div className="mt-4 flex flex-wrap gap-2">
           <OtherPairs cards={await getCards()} current={pair} />
         </div>

@@ -18,13 +18,13 @@ export async function generateMetadata(props: {
   const { category } = await props.params;
   const cat = getBestCategory(category);
   if (!cat) return { title: "Not found" };
-  const title = `${cat.label} ke liye best credit card (${YEAR}) · CardWiz`;
-  const description = `${cat.label} (${cat.blurb}) par sabse zyada rewards dene wale credit cards — reward rate se ranked, annual fee ke saath. ${YEAR} ki updated list.`;
+  const title = `Best Credit Cards for ${cat.label} (${YEAR})`;
+  const description = `Top Indian credit cards for ${cat.blurb} ranked by verified effective reward rate and annual fee (${YEAR}).`;
   return {
     title,
     description,
     alternates: { canonical: `/best-card-for/${cat.slug}` },
-    openGraph: { title, description, url: `/best-card-for/${cat.slug}` },
+    openGraph: { title: `${title} · CardWiz`, description, url: `/best-card-for/${cat.slug}` },
   };
 }
 
@@ -43,23 +43,22 @@ export default async function BestCardForCategory(props: {
   const top = ranked[0];
   const freeCard = ranked.find((r) => !r.card.annualFee || r.card.annualFee === 0);
 
-  // FAQ — visible text + JSON-LD se exactly match (Google requirement).
   const faqs: { q: string; a: string }[] = [
     {
-      q: `${cat.label} ke liye sabse achha credit card kaunsa hai?`,
-      a: `Abhi ${top.card.name} (${top.card.bank}) ${cat.label} par sabse zyada — ${top.rate}% effective reward — deta hai. Annual fee ${formatFee(top.card)}.`,
+      q: `Which is the best credit card for ${cat.label}?`,
+      a: `${top.card.name} (${top.card.bank}) currently leads for ${cat.label} with up to ${top.rate}% effective reward rate and ${formatFee(top.card)} annual fee.`,
     },
     {
       q: cat.category === "lifetime_free"
-        ? `Best lifetime-free credit card kaunsa hai jisme maximum cashback milta hai?`
-        : `Kya ${cat.label} ke liye koi lifetime-free credit card hai?`,
+        ? `Which lifetime-free credit card gives the highest rewards?`
+        : `Is there any lifetime-free credit card for ${cat.label}?`,
       a: freeCard
-        ? `Haan — ${freeCard.card.name} (${freeCard.card.bank}) lifetime-free hai aur ${cat.category === "lifetime_free" ? `up to ${freeCard.rate}% reward` : `${cat.label} par ${freeCard.rate}% reward`} deta hai.`
-        : `Is list mein zyadatar cards par annual fee hai, lekin kai cards spend-based fee waiver dete hain. Card detail page pe waiver condition check karein.`,
+        ? `Yes — ${freeCard.card.name} (${freeCard.card.bank}) is lifetime-free (₹0 annual fee) and earns ${cat.category === "lifetime_free" ? `up to ${freeCard.rate}% reward` : `${freeCard.rate}% on ${cat.label}`}.`
+        : `Most top cards in this list carry an annual fee, though several offer spend-based fee waivers. Check each card's detail page for exact waiver milestones.`,
     },
     {
-      q: `CardWiz ${cat.label} cards kaise rank karta hai?`,
-      a: `Hum sirf un cards ko lete hain jinke paas ${cat.label} ka explicit accelerated reward rule hai, aur unhe effective reward rate ke hisaab se rank karte hain (tie hone par kam annual fee upar). Data har card ke official terms se verify kiya jaata hai.`,
+      q: `How does CardWiz rank ${cat.label} credit cards?`,
+      a: `We filter cards with verified reward rules for ${cat.label} and rank them by effective ₹ reward rate (ties broken by lowest annual fee), cross-checked against official issuer terms.`,
     },
   ];
 
@@ -101,11 +100,10 @@ export default async function BestCardForCategory(props: {
       </nav>
 
       <h1 className="mt-4 text-3xl font-black sm:text-4xl">
-        {cat.label} ke liye best credit cards ({YEAR})
+        Best Credit Cards for {cat.label} ({YEAR})
       </h1>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-subtle">
-        {cat.blurb} par sabse zyada rewards dene wale {ranked.length} cards — effective reward rate se
-        ranked. Har card ki annual fee aur reward type neeche. Numbers official terms se verify kiye gaye.
+        Top {ranked.length} cards for {cat.blurb} ranked by effective reward rate, alongside annual fees and reward types verified from official terms.
       </p>
 
       {/* Ranked list */}
@@ -158,9 +156,9 @@ export default async function BestCardForCategory(props: {
           className="rounded-2xl border border-accent bg-surface2 p-5 transition-colors hover:bg-surface"
         >
           <div className="text-2xl">🤖</div>
-          <div className="mt-2 font-bold">Confused? AI se poocho</div>
+          <div className="mt-2 font-bold">Unsure? Ask CardWiz AI</div>
           <p className="mt-1 text-xs text-subtle">
-            Apni exact spending batao, AI {cat.label} ke liye perfect card suggest karega.
+            Share your exact spending mix and get the top card recommendation for {cat.label}.
           </p>
         </Link>
         <Link
@@ -169,13 +167,13 @@ export default async function BestCardForCategory(props: {
         >
           <div className="text-2xl">🎯</div>
           <div className="mt-2 font-bold">Best Card Finder</div>
-          <p className="mt-1 text-xs text-subtle">8 sawaal mein apna perfect card dhundo.</p>
+          <p className="mt-1 text-xs text-subtle">Answer 8 quick questions to find your ideal card.</p>
         </Link>
       </div>
 
       {/* FAQ */}
       <section className="mt-12">
-        <h2 className="text-xl font-extrabold">Aksar pooche jaane wale sawaal</h2>
+        <h2 className="text-xl font-extrabold">Frequently Asked Questions</h2>
         <div className="mt-4 space-y-3">
           {faqs.map((f) => (
             <div key={f.q} className="rounded-2xl border border-border bg-surface2 p-5">
@@ -188,7 +186,7 @@ export default async function BestCardForCategory(props: {
 
       {/* Other categories — internal links */}
       <section className="mt-12">
-        <h2 className="text-lg font-extrabold">Doosri categories</h2>
+        <h2 className="text-lg font-extrabold">Other Categories</h2>
         <div className="mt-4 flex flex-wrap gap-2">
           {BEST_CARD_CATEGORIES.filter((c) => c.slug !== cat.slug).map((c) => (
             <Link

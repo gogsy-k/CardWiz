@@ -29,7 +29,7 @@ export async function generateMetadata(props: PageProps<"/cards/[id]">): Promise
   if (!card) return { title: "Card not found" };
   return {
     title: `${card.name} — rewards, fees & benefits`,
-    description: `${card.name} (${card.bank}) ki poori detail — top ${topRate(card)}% reward, annual fee ${formatFee(card)}, ${TYPE_LABEL[card.type]}. Categories aur reward rates compare karo CardWiz pe.`,
+    description: `Full details for ${card.name} (${card.bank}) — up to ${topRate(card)}% reward rate, annual fee ${formatFee(card)}, ${TYPE_LABEL[card.type]}. Compare reward categories and rates on CardWiz.`,
     alternates: { canonical: `/cards/${id}` },
   };
 }
@@ -141,7 +141,7 @@ export default async function CardDetail(props: PageProps<"/cards/[id]">) {
         {/* Base rate */}
         <div className="rounded-xl border border-dashed border-border p-4">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-subtle">Baaki sabhi spends (base rate)</span>
+            <span className="text-sm text-subtle">All other spends (base rate)</span>
             <span className="text-lg font-black text-subtle tabular-nums">{card.baseRate}%</span>
           </div>
         </div>
@@ -150,7 +150,7 @@ export default async function CardDetail(props: PageProps<"/cards/[id]">) {
       {/* Exclusions */}
       {card.exclusions.length > 0 && (
         <>
-          <h2 className="mt-10 text-xl font-extrabold">Reward nahi milta in pe</h2>
+          <h2 className="mt-10 text-xl font-extrabold">Excluded categories (no rewards)</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             {card.exclusions.map((e) => (
               <span
@@ -167,8 +167,7 @@ export default async function CardDetail(props: PageProps<"/cards/[id]">) {
       {/* CTA */}
       <div className="mt-10 rounded-2xl border border-border bg-surface2 p-6 text-center">
         <p className="text-sm text-subtle">
-          Ye card aapke paas hai? CardWiz checkout pe automatically batayega ki kab is card se
-          sabse zyada bachat hogi.
+          Already have this card? CardWiz automatically highlights at checkout when it saves you the most.
         </p>
         <div className="mt-4 flex justify-center">
           <NotifyCTA variant="primary" />
@@ -178,7 +177,7 @@ export default async function CardDetail(props: PageProps<"/cards/[id]">) {
       {/* Related */}
       {related.length > 0 && (
         <>
-          <h2 className="mt-12 text-xl font-extrabold">{card.bank} ke aur cards</h2>
+          <h2 className="mt-12 text-xl font-extrabold">More {card.bank} cards</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             {related.map((c) => (
               <Link
@@ -206,8 +205,7 @@ export default async function CardDetail(props: PageProps<"/cards/[id]">) {
 
       {card.lastVerified && (
         <p className="mt-10 text-center text-xs text-muted">
-          Data last verified: {card.lastVerified} · Offers bank ki terms pe depend karte hain,
-          apne issuer se confirm karein.
+          Data last verified: {card.lastVerified} · Terms &amp; caps depend on issuer policy; please verify with your bank.
         </p>
       )}
     </div>

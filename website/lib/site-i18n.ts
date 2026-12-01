@@ -127,7 +127,7 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     explore_sub: "Every tool, one click away.",
     xp_open: "Open →",
     xp_ai_t: "🤖 AI Card Assistant",
-    xp_ai_d: "Kya kharidna hai? AI batayega kaunsa card best hai.",
+    xp_ai_d: "Not sure which card to pick? Ask AI for instant card advice.",
     xp_offers_t: "Bank Offers",
     xp_offers_d: "Live, community-verified credit card offers.",
     xp_find_t: "Best Card Finder",
@@ -433,6 +433,7 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     // Savings Calculator (home hero)
     sc_h: "💳 Savings Calculator",
     sc_live: "live",
+    sc_how_much: "How much will you spend?",
     sc_more: "{card} earns +{amt} more — on every {spend}.",
     sc_estimate: "Estimate — actual rewards depend on card terms.",
     sc_compare_all: "Compare all 195+ cards →",
@@ -502,10 +503,10 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
       "Yes. Core features like best-card suggestions, bill reminders and bank-offer detection are always free.",
     faq_1_q: "What's the difference between Premium and Pro?",
     faq_1_a:
-      "Premium for regular shoppers (unlimited cards, analytics, cloud sync). Pro will have extra advanced features — details coming soon.",
+      "Premium covers unlimited cards, statement audits, cloud sync, and unlimited AI queries. Pro adds priority support, CSV exports, and early feature access.",
     faq_2_q: "How will payment work?",
     faq_2_a:
-      "Premium is live — pay securely via Razorpay (UPI / cards / netbanking) right on this page. Payment happens on Razorpay's page; we never see your card number/CVV. (Pro is coming soon.)",
+      "Both Premium and Pro are live — pay securely via Razorpay (UPI / cards / netbanking) right on this page. Payment happens on Razorpay's page; we never see your card number or CVV.",
     faq_3_q: "Can I cancel?",
     faq_3_a:
       "Yes, anytime. On cancellation, benefits continue until end of current period, then back to free.",
@@ -1020,6 +1021,7 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     // Savings Calculator (home hero)
     sc_h: "💳 Savings Calculator",
     sc_live: "live",
+    sc_how_much: "Kitna kharch karoge?",
     sc_more: "{card} se +{amt} zyada — har {spend} pe.",
     sc_estimate: "Estimate — actual rewards card terms pe depend karte hain.",
     sc_compare_all: "Sabhi 195+ cards compare karo →",
@@ -1098,10 +1100,10 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
       "Haan. Best-card suggestions, bill reminders aur bank-offer detection jaise core features hamesha free hain.",
     faq_1_q: "Premium aur Pro mein kya farak hai?",
     faq_1_a:
-      "Premium regular shoppers ke liye (unlimited cards, analytics, cloud sync). Pro mein extra advanced features honge — detail jald hi.",
+      "Premium mein unlimited cards, statement audit, cloud sync aur unlimited AI queries milti hain. Pro mein priority support, CSV export aur early access bhi milta hai.",
     faq_2_q: "Payment kaise hoga?",
     faq_2_a:
-      "Premium live hai — isi page pe Razorpay se secure pay karo (UPI / cards / netbanking). Payment Razorpay ke page pe hota hai; hum kabhi card number/CVV nahi dekhte. (Pro jald aa raha.)",
+      "Premium aur Pro dono live hain — isi page pe Razorpay se secure pay karo (UPI / cards / netbanking). Payment Razorpay ke page pe hota hai; hum kabhi card number/CVV nahi dekhte.",
     faq_3_q: "Cancel kar sakta hoon?",
     faq_3_a:
       "Haan, kabhi bhi. Cancel karne par current period ke end tak benefits chalte hain, phir free pe wapas.",
@@ -1616,6 +1618,7 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     // Savings Calculator (home hero)
     sc_h: "💳 Savings Calculator",
     sc_live: "live",
+    sc_how_much: "कितना खर्च करोगे?",
     sc_more: "{card} से +{amt} ज़्यादा — हर {spend} पर।",
     sc_estimate: "Estimate — actual rewards card terms पर depend करते हैं।",
     sc_compare_all: "सभी 195+ cards compare करो →",
@@ -1694,10 +1697,10 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
       "हाँ। Best-card suggestions, bill reminders और bank-offer detection जैसे core features हमेशा free हैं।",
     faq_1_q: "Premium और Pro में क्या फ़र्क है?",
     faq_1_a:
-      "Premium regular shoppers के लिए (unlimited cards, analytics, cloud sync)। Pro में extra advanced features होंगे — विवरण जल्द ही।",
+      "Premium में unlimited cards, statement audit, cloud sync और unlimited AI queries मिलती हैं। Pro में priority support, CSV export और early access भी मिलता है।",
     faq_2_q: "Payment कैसे होगा?",
     faq_2_a:
-      "Premium live है — इसी page पर Razorpay से secure pay करें (UPI / cards / netbanking)। Payment Razorpay के page पर होता है; हम कभी card number/CVV नहीं देखते। (Pro जल्द आ रहा।)",
+      "Premium और Pro दोनों live हैं — इसी page पर Razorpay से secure pay करें (UPI / cards / netbanking)। Payment Razorpay के page पर होता है; हम कभी card number/CVV नहीं देखते।",
     faq_3_q: "Cancel कर सकता हूँ?",
     faq_3_a:
       "हाँ, कभी भी। Cancel करने पर current period के end तक benefits चलते हैं, फिर free पर वापस।",

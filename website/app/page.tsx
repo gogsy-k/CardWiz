@@ -9,10 +9,10 @@ const CALC_CARD_IDS = [
   "flipkart-axis",
   "hdfc-millennia",
   "sbi-cashback",
+  "hdfc-swiggy",
+  "sbi-bpcl-octane",
   "axis-ace",
-  "icici-coral",
   "hdfc-infinia",
-  "axis-magnus",
 ];
 
 export default async function Home() {

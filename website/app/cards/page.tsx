@@ -9,7 +9,7 @@ import { COMPARE_PAIRS, pairToSlug } from "@/lib/compare";
 export const metadata: Metadata = {
   title: "Find the best card — 195+ Indian credit & debit cards",
   description:
-    "Browse aur compare karo India ke 195+ credit & debit cards — reward rate, annual fee, cashback/points/miles, aur category ke hisaab se. CardWiz pe free.",
+    "Browse and compare 195+ Indian credit and debit cards by reward rate, annual fee, cashback/points/miles, and category — free on CardWiz.",
 };
 
 export default async function CardsPage() {
@@ -27,9 +27,9 @@ export default async function CardsPage() {
       <div className="mt-8">
         {cards.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border py-16 text-center text-subtle">
-            Cards abhi load nahi ho paaye — backend thodi der mein wake hoga (free tier).
+            Cards are loading right now — our backend is waking up from idle.
             <br />
-            Page refresh karke dekho.
+            Please refresh in a few seconds.
           </div>
         ) : (
           <CardFinder cards={cards} />

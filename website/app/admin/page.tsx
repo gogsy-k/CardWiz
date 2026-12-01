@@ -67,7 +67,7 @@ function EmailTestCard() {
       }
       setState("ok");
       setMsg(
-        `Sent to ${data.sentTo}${data.usedSampleData ? " (sample data — no txns last month)" : " (your real last-month data)"}. Inbox check karo.`,
+        `Sent to ${data.sentTo}${data.usedSampleData ? " (sample data — no txns last month)" : " (your real last-month data)"}. Check your inbox.`,
       );
     } catch (e) {
       setState("err");
@@ -79,7 +79,7 @@ function EmailTestCard() {
     <div className="rounded-2xl border border-border bg-surface2 p-5">
       <h2 className="text-lg font-extrabold">📧 Email Test</h2>
       <p className="mt-1 text-sm text-muted">
-        Apne aap ko ek sample monthly report bhej ke Resend pipeline confirm karo.
+        Send yourself a sample monthly report email to confirm the Resend pipeline.
       </p>
       <button
         onClick={send}
