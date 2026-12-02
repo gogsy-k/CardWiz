@@ -16,7 +16,7 @@ const FAQS = [
   },
   {
     q: "Which Indian credit cards have zero quarterly spend lock for airport lounges?",
-    a: "HDFC Regalia Gold (12 domestic + 6 international visits/year), HDFC Infinia (unlimited), AU Bank Vetta (4/quarter), and Axis Atlas (tier-based) do not enforce the ₹50k–₹75k quarterly spend lock. Scapia Federal unlocks unlimited domestic lounges from ₹10,000 monthly spend.",
+    a: "HDFC Regalia Gold (12 domestic + 6 international visits/year), HDFC Infinia (unlimited), AU Bank Vetta (4/quarter), and Axis Atlas (tier-based) do not enforce the ₹50k–₹75k quarterly spend lock. Scapia Federal unlocks unlimited domestic lounges from ₹20,000 spend in the preceding billing cycle.",
   },
 ];
 

@@ -30,6 +30,7 @@ const watchlistRoutes    = require('./routes/watchlist');
 const subscribeRoutes    = require('./routes/subscribe');
 const { startMonthlyJob } = require('./lib/monthly-job');
 const { autoSeedIfEmpty } = require('./routes/catalog');
+const { syncCuratedOffers } = require('./routes/offers');
 
 const app = express();
 
@@ -97,7 +98,8 @@ async function start() {
   }
 
   await db.init();
-  await autoSeedIfEmpty(); // Supabase empty ho to cards.json se seed karo
+  await autoSeedIfEmpty(); // Syncs catalog on startup if missing/updated
+  await syncCuratedOffers();
   startMonthlyJob();
 
   app.listen(config.port, () => {

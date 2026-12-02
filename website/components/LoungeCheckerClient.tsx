@@ -101,10 +101,10 @@ const LOUNGE_RULES: LoungeRule[] = [
     id: "scapia-federal",
     name: "Scapia Federal",
     bank: "Federal Bank",
-    quarterSpendReq: 10000,
-    domesticPerQtr: "Unlimited (on ₹10k Visa / ₹15k RuPay monthly spend)",
+    quarterSpendReq: 20000,
+    domesticPerQtr: "Unlimited (on ₹20,000 billing-cycle spend)",
     intlSummary: "0% forex markup abroad",
-    notes: "Spending ₹10,000 (Visa) or ₹15,000 (RuPay) in the previous billing cycle unlocks unlimited domestic airport lounges.",
+    notes: "Spending ₹20,000 or more in the preceding billing cycle (pooled across Visa & RuPay variants) unlocks unlimited domestic airport lounges.",
   },
   {
     id: "au-vetta",
@@ -127,7 +127,7 @@ const LOUNGE_RULES: LoungeRule[] = [
 ];
 
 const UPGRADE_CARDS = [
-  { id: "scapia-federal", name: "Scapia Federal", bank: "Federal Bank", badge: "Lifetime Free · Unlimited from ₹10k/mo" },
+  { id: "scapia-federal", name: "Scapia Federal", bank: "Federal Bank", badge: "Lifetime Free · Unlimited from ₹20k/cycle" },
   { id: "idfc-first-wealth", name: "IDFC FIRST Wealth", bank: "IDFC FIRST", badge: "Lifetime Free · Domestic + Intl Lounges" },
   { id: "hdfc-regalia-gold", name: "HDFC Regalia Gold", bank: "HDFC", badge: "Zero Spend Lock · 12 Dom + 6 Intl" },
   { id: "au-vetta", name: "AU Bank Vetta", bank: "AU Small Finance Bank", badge: "4 Domestic / Qtr + Priority Pass" },
@@ -273,7 +273,7 @@ export default function LoungeCheckerClient() {
           Avoid Declines at the Lounge Gate — Easy-Access Cards ({new Date().getFullYear()})
         </h2>
         <p className="mt-1 text-xs text-subtle">
-          These cards unlock domestic &amp; international airport lounges with ₹0 quarterly block or low ₹10k–₹20k monthly spend:
+          These cards unlock domestic &amp; international airport lounges with ₹0 quarterly block or ₹20k milestone spend:
         </p>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">

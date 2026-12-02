@@ -107,4 +107,41 @@ router.patch('/admin/:id', requireAdmin, async (req, res) => {
   }
 });
 
+const CURATED_OFFER_UPDATES = {
+  'sbi-cashback': {
+    title: '5% cashback on online spends — SBI Cashback Card',
+    discountText: '5% on eligible online spends (capped at ₹2,000/cycle online; ₹4,000 total cycle cap incl. 1% offline).',
+  },
+  'flipkart-axis': {
+    title: '5% cashback on Flipkart — Flipkart Axis Card',
+    discountText: '7.5% on Myntra, 5% on Flipkart & Cleartrip (capped at ₹4,000/quarter per platform), 4% on Swiggy/PVR/Uber, 1% elsewhere.',
+  },
+  'axis-magnus': {
+    title: 'Travel & Lifestyle rewards — Axis Magnus',
+    discountText: '12 EDGE points per ₹200 base and up to 5X on Travel EDGE (up to ₹1L/month spend); milestone & partner transfer caps apply.',
+  },
+};
+
+// Startup helper: keeps seeded curated offers (team@cardwiz.in) aligned with 2026 terms.
+async function syncCuratedOffers() {
+  try {
+    if (db.kind === 'json') return;
+    const list = await db.offers.list({ status: 'approved', limit: 100 });
+    let updated = 0;
+    for (const o of list) {
+      if (o.submittedByEmail !== 'team@cardwiz.in') continue;
+      const patch = o.cardId && CURATED_OFFER_UPDATES[o.cardId];
+      if (!patch) continue;
+      if (o.title !== patch.title || o.discountText !== patch.discountText) {
+        await db.offers.updateContent(o.id, patch);
+        updated++;
+      }
+    }
+    if (updated > 0) console.log(`[offers] Synced ${updated} curated offers to 2026 terms`);
+  } catch (err) {
+    console.warn('[offers] Curated sync skipped:', err.message);
+  }
+}
+
 module.exports = router;
+module.exports.syncCuratedOffers = syncCuratedOffers;

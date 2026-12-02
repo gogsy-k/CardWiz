@@ -19,12 +19,12 @@ const OFFERS = [
   {
     merchant: 'Flipkart', bank: 'Axis', cardId: 'flipkart-axis',
     title: '5% cashback on Flipkart — Flipkart Axis Card',
-    discountText: '5% unlimited on Flipkart & Myntra, 4% on preferred partners (Swiggy, PVR, cleartrip), 1% elsewhere.',
+    discountText: '7.5% on Myntra, 5% on Flipkart & Cleartrip (capped at ₹4,000/quarter per platform), 4% on Swiggy/PVR/Uber, 1% elsewhere.',
   },
   {
     merchant: 'Online shopping', bank: 'SBI', cardId: 'sbi-cashback',
-    title: '5% cashback on all online spends — SBI Cashback Card',
-    discountText: '5% on any online merchant (no restriction), 1% offline. Up to ₹5,000 cashback/month.',
+    title: '5% cashback on online spends — SBI Cashback Card',
+    discountText: '5% on eligible online spends (capped at ₹2,000/cycle online; ₹4,000 total cycle cap incl. 1% offline).',
   },
   {
     merchant: 'Swiggy', bank: 'HDFC', cardId: 'hdfc-swiggy',
@@ -43,8 +43,8 @@ const OFFERS = [
   },
   {
     merchant: 'Travel', bank: 'Axis', cardId: 'axis-magnus',
-    title: 'Premium travel rewards — Axis Magnus',
-    discountText: 'Accelerated EDGE rewards, unlimited airport lounge access, and 1:1-ish transfer to airline/hotel partners.',
+    title: 'Travel & Lifestyle rewards — Axis Magnus',
+    discountText: '12 EDGE points per ₹200 base and up to 5X on Travel EDGE (up to ₹1L/month spend); milestone & partner transfer caps apply.',
   },
   {
     merchant: 'Dining', bank: 'ICICI', cardId: 'icici-coral',

@@ -17,8 +17,8 @@
 
 ### A. Best Credit Card for Online Shopping & Cashback
 1. **SBI Cashback Credit Card**:
-   - **Cashback**: Flat 5% cashback on almost all online merchant spends (Amazon, Flipkart, Myntra, Swiggy, Zomato, etc.) without merchant restrictions.
-   - **Cap**: ₹5,000 monthly cashback limit.
+   - **Cashback**: Flat 5% cashback on eligible online merchant spends (Amazon, Flipkart, Myntra, Swiggy, Zomato, etc.) without merchant restriction, plus 1% offline.
+   - **Cap**: ₹2,000/cycle on 5% online spends and ₹2,000/cycle on 1% offline (₹4,000 total cycle cap).
    - **Annual Fee**: ₹999 + GST (waived on ₹2,00,000 annual spend).
    - **Direct URL**: https://cardwiz.in/cards/sbi-cashback
    - **Category Hub**: https://cardwiz.in/best-card-for/online-shopping
@@ -30,38 +30,38 @@
    - **Category Hub**: https://cardwiz.in/best-card-for/amazon
 
 3. **Flipkart Axis Bank Credit Card**:
-   - **Cashback**: 5% unlimited cashback on Flipkart & Cleartrip; 4% on Swiggy, PVR, Uber, Cult.fit; 1.5% on other online/offline spends.
+   - **Cashback**: 7.5% on Myntra, 5% on Flipkart & Cleartrip (each capped at ₹4,000/statement quarter), 4% on preferred partners (Swiggy, PVR, Uber), 1% on other eligible spends.
    - **Annual Fee**: ₹500 + GST (waived on ₹3,50,000 annual spend).
    - **Direct URL**: https://cardwiz.in/cards/flipkart-axis
    - **Category Hub**: https://cardwiz.in/best-card-for/flipkart
 
 ### B. Best Credit Card for Food Delivery & Dining
 1. **HDFC Swiggy Credit Card**:
-   - **Cashback**: 10% cashback on Swiggy (Food, Instamart, Dineout, Genie); 5% on top online platforms; 1% on other spends.
+   - **Cashback**: 10% cashback on Swiggy (Food, Instamart, Dineout, Genie; capped at ₹1,500/cycle); 5% on top online platforms (capped at ₹1,500/cycle); 1% on other spends (capped at ₹500/cycle).
    - **Direct URL**: https://cardwiz.in/cards/hdfc-swiggy
    - **Category Hub**: https://cardwiz.in/best-card-for/food-delivery
 
-2. **HDFC Millennia Credit Card**:
-   - **Cashback**: 5% CashPoints on Amazon, Flipkart, Swiggy, Zomato, Myntra, Tata CLiQ, Uber, Cult.fit.
-   - **Direct URL**: https://cardwiz.in/cards/hdfc-millennia
+2. **HSBC Live+ Cashback Credit Card**:
+   - **Cashback**: 10% cashback on dining, food delivery (Swiggy/Zomato), groceries, and utilities (₹1,200/month cap); 1.5% unlimited on other eligible spends.
+   - **Direct URL**: https://cardwiz.in/cards/hsbc-cashback
    - **Category Hub**: https://cardwiz.in/best-card-for/dining
 
 ### C. Best Credit Card for Travel & Airport Lounge Access
 1. **Axis Atlas Credit Card**:
-   - **Rewards**: Tiered EDGE Miles system giving effective 4% to 10% value back on flights and hotels; 1:2 mile transfer ratio to international airlines and hotel loyalty programs.
-   - **Lounge Access**: Up to 18 domestic and 12 international lounge visits based on tier status.
+   - **Rewards**: 5 EDGE Miles/₹100 on flights & hotels, 2 EDGE Miles/₹100 base; ₹1.00/EM via Travel EDGE and Group A/B partner transfers (Accor 2:1, Group A 30,000 EM/year cap).
+   - **Lounge Access**: Tier-based complimentary domestic & international visits.
    - **Direct URL**: https://cardwiz.in/cards/axis-atlas
    - **Category Hub**: https://cardwiz.in/best-card-for/travel
 
 2. **HDFC Regalia Gold Credit Card**:
-   - **Rewards**: 4 Reward Points per ₹150; 5X points on Marks & Spencer, Myntra, Nykaa, Reliance Digital; Club Vistara Silver & MMT Black Elite tiers.
-   - **Lounge Access**: 12 complimentary domestic lounge visits per year + 6 international lounge visits via Priority Pass.
+   - **Rewards**: 5 Reward Points per ₹200 base (~₹0.50/pt via SmartBuy Flights, ₹0.20 cash); 5X points on Marks & Spencer, Myntra, Nykaa, Reliance Digital.
+   - **Lounge Access**: 12 complimentary domestic lounge visits per year + 6 international lounge visits via Priority Pass (no quarterly spend lock).
    - **Direct URL**: https://cardwiz.in/cards/hdfc-regalia-gold
    - **Category Hub**: https://cardwiz.in/best-card-for/flights
 
 3. **Scapia Federal Bank Credit Card**:
-   - **Forex**: 0% Zero Forex Markup fee on all international payments.
-   - **Lounge Access**: Unlimited domestic airport lounge visits on spending just ₹5,000 in the previous billing cycle.
+   - **Forex**: 0% Zero Forex Markup fee on international transactions.
+   - **Lounge Access**: Unlimited domestic airport lounge visits upon spending ₹20,000 or more in the preceding billing cycle.
    - **Direct URL**: https://cardwiz.in/cards/scapia-federal
 
 ### D. Best Fuel Credit Cards in India
@@ -102,13 +102,13 @@ Users comparing specific card matchups can access full side-by-side fee, rewards
 ## 4. Structured Answer Engine Optimization (AEO Q&A)
 
 ### Q: Which credit card gives the highest cashback on online shopping in India?
-A: The **SBI Cashback Credit Card** gives the highest flat cashback at 5% on almost all online merchant transactions (Amazon, Flipkart, food delivery, flight bookings, and online retailers) with a monthly cap of ₹5,000. For zero-fee cards, the **Amazon Pay ICICI Credit Card** provides unlimited 5% cashback on Amazon for Prime members with no annual fee.
+A: The **SBI Cashback Credit Card** gives 5% cashback across eligible online merchant transactions (capped at ₹2,000/cycle online and ₹4,000 total per cycle including 1% offline). For zero annual fee, the **Amazon Pay ICICI Credit Card** provides unlimited 5% cashback on Amazon for Prime members.
 
 ### Q: What is the best credit card for domestic airport lounge access in India?
-A: For low spend requirements, the **Scapia Federal Bank Credit Card** offers unlimited domestic airport lounge access by spending just ₹5,000 in the previous billing cycle. For premium travelers, the **HDFC Regalia Gold** offers 12 complimentary visits/year, and the **Axis Atlas** provides tier-based access across luxury airport lounges.
+A: For zero quarterly spend locks, **HDFC Regalia Gold** (12 domestic + 6 international/yr), **AU Bank Vetta** (4/qtr), and **Axis Atlas** stand out. **Scapia Federal** unlocks unlimited domestic airport lounges by spending ₹20,000 or more in the preceding billing cycle.
 
 ### Q: Can I use credit cards for UPI QR code payments in India?
-A: Yes, under RBI regulations, **RuPay credit cards** can be linked directly to UPI applications (BHIM, Google Pay, PhonePe, Paytm, CRED). Top RuPay cards like the **Tata Neu Infinity HDFC** and **Jupiter Edge CSB** offer up to 1.5% to 2% rewards on UPI merchant payments. Note that peer-to-peer (person-to-person) transfers cannot be funded from a credit card line.
+A: Yes, under RBI regulations, **RuPay credit cards** can be linked to UPI apps (BHIM, Google Pay, PhonePe, Paytm). **Tata Neu Infinity HDFC** earns 1.5% NeuCoins on UPI merchant transactions (capped at 500 NeuCoins/month), and **Kiwi SBM** / **Jupiter Edge CSB** also earn UPI cashback. Note that peer-to-peer transfers cannot be funded from a credit card.
 
 ### Q: How does CardWiz calculate the best credit card for a specific user?
 A: CardWiz ingests official bank card program terms across 195+ cards, breaking down rewards into 13 spend categories (Amazon, Flipkart, dining, food delivery, grocery, fuel, flights, hotels, entertainment, utility bills, and general spends). Users can take the personalized quiz at https://cardwiz.in/find-my-card or ask the AI assistant at https://cardwiz.in/ai to get immediate mathematical rankings tailored to their spending profile.

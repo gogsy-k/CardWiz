@@ -131,20 +131,30 @@
       "network": "Visa/Mastercard",
       "cardType": "credit",
       "type": "points",
-      "pointValueINR": 1,
+      "pointValueINR": 0.5,
       "annualFee": 2500,
       "feeWaiverSpend": 400000,
-      "baseRate": 2.67,
+      "baseRate": 1.25,
       "baseMonthlyCapValue": null,
       "rules": [
         {
           "categories": [
-            "dining",
-            "online_shopping",
-            "travel"
+            "myntra"
           ],
-          "effectiveRate": 2.67,
-          "rawRate": "4 RP per ₹150 (1 RP = ₹1 via SmartBuy)",
+          "effectiveRate": 6.25,
+          "rawRate": "5X RP (25 RP/₹200) on Myntra, Nykaa & Reliance Digital (5,000 RP/mo cap)",
+          "monthlyCapValue": 2500
+        },
+        {
+          "categories": [
+            "dining",
+            "travel",
+            "flights",
+            "hotels",
+            "online_shopping"
+          ],
+          "effectiveRate": 1.25,
+          "rawRate": "5 RP per ₹200 (~₹0.50/pt via SmartBuy Flights; ₹0.20 cash)",
           "monthlyCapValue": null
         }
       ],
@@ -163,12 +173,12 @@
       },
       "benefits": {
         "loungePerYear": 12,
-        "loungeType": "domestic",
+        "loungeType": "both",
         "moviePerMonth": 1,
         "fuelSurchargeWaiver": true,
-        "lastVerified": "2026-06"
+        "lastVerified": "2026-12"
       },
-      "lastVerified": "2026-06-09"
+      "lastVerified": "2026-12-02"
     },
     {
       "id": "hdfc-millennia",
@@ -297,7 +307,7 @@
       "annualFee": 500,
       "feeWaiverSpend": 200000,
       "baseRate": 1,
-      "baseMonthlyCapValue": null,
+      "baseMonthlyCapValue": 500,
       "rules": [
         {
           "categories": [
@@ -311,12 +321,14 @@
         },
         {
           "categories": [
-            "travel",
-            "flights",
-            "hotels"
+            "online_shopping",
+            "amazon",
+            "flipkart",
+            "myntra",
+            "uber"
           ],
           "effectiveRate": 5,
-          "rawRate": "5% on Cleartrip",
+          "rawRate": "5% cashback across major online merchants (₹1,500/cycle cap)",
           "monthlyCapValue": 1500
         }
       ],
@@ -325,7 +337,7 @@
         "fuel",
         "rent"
       ],
-      "lastVerified": "2026-06-09"
+      "lastVerified": "2026-12-02"
     },
     {
       "id": "tataneu-infinity-hdfc",
@@ -342,18 +354,11 @@
       "rules": [
         {
           "categories": [
-            "online_shopping"
-          ],
-          "effectiveRate": 10,
-          "rawRate": "Up to 10% NeuCoins on Tata Neu app (with NeuPass)",
-          "monthlyCapValue": null
-        },
-        {
-          "categories": [
-            "grocery"
+            "grocery",
+            "utilities"
           ],
           "effectiveRate": 5,
-          "rawRate": "5% NeuCoins on BigBasket etc.",
+          "rawRate": "5% NeuCoins on Tata brands (+5% NeuPass on Tata Neu app = 10%)",
           "monthlyCapValue": 2000
         },
         {
@@ -361,8 +366,8 @@
             "upi"
           ],
           "effectiveRate": 1.5,
-          "rawRate": "Up to 1.5% NeuCoins on RuPay UPI",
-          "monthlyCapValue": null
+          "rawRate": "1.5% NeuCoins on RuPay UPI (500 NeuCoins/month cap)",
+          "monthlyCapValue": 500
         }
       ],
       "exclusions": [
@@ -372,7 +377,7 @@
         "government",
         "gaming"
       ],
-      "lastVerified": "2026-06-09"
+      "lastVerified": "2026-12-02"
     },
     {
       "id": "hdfc-tataneu-plus",
@@ -462,7 +467,7 @@
             "entertainment"
           ],
           "effectiveRate": 5,
-          "rawRate": "5% on all online spends",
+          "rawRate": "5% online cashback (₹2,000/cycle cap; ₹4,000 total cap incl. 1% offline)",
           "monthlyCapValue": 2000
         }
       ],
@@ -478,13 +483,13 @@
       ],
       "welcomeBonus": null,
       "benefits": {
-        "loungePerYear": 8,
-        "loungeType": "domestic",
+        "loungePerYear": 0,
+        "loungeType": "none",
         "moviePerMonth": 0,
         "fuelSurchargeWaiver": false,
-        "lastVerified": "2026-06"
+        "lastVerified": "2026-12"
       },
-      "lastVerified": "2026-06-09"
+      "lastVerified": "2026-12-02"
     },
     {
       "id": "sbi-simplyclick",
@@ -680,10 +685,10 @@
       "network": "Visa",
       "cardType": "credit",
       "type": "points",
-      "pointValueINR": 1,
+      "pointValueINR": 0.25,
       "annualFee": 9999,
       "feeWaiverSpend": 0,
-      "baseRate": 4,
+      "baseRate": 1,
       "baseMonthlyCapValue": null,
       "rules": [
         {
@@ -704,7 +709,7 @@
         "government"
       ],
       "fuelSurchargeWaiver": true,
-      "lastVerified": "2026-06-09"
+      "lastVerified": "2026-12-02"
     },
     {
       "id": "sbi-irctc-platinum",
@@ -822,10 +827,10 @@
       "network": "Mastercard",
       "cardType": "credit",
       "type": "miles",
-      "pointValueINR": 1,
+      "pointValueINR": 0.4,
       "annualFee": 12500,
       "feeWaiverSpend": 2500000,
-      "baseRate": 6,
+      "baseRate": 2.4,
       "baseMonthlyCapValue": null,
       "rules": [
         {
@@ -834,9 +839,9 @@
             "flights",
             "hotels"
           ],
-          "effectiveRate": 17.5,
-          "rawRate": "35 EDGE Miles/₹200 on travel portals (1 mile ≈ ₹1 via airline transfer)",
-          "monthlyCapValue": 50000
+          "effectiveRate": 12,
+          "rawRate": "5X (60 EDGE pts/₹200) on Travel EDGE up to ₹1L/mo; 12 pts/₹200 base (~₹0.40/pt transfer; ₹0.20 cash)",
+          "monthlyCapValue": 20000
         }
       ],
       "exclusions": [
@@ -859,7 +864,7 @@
         "fuelSurchargeWaiver": true,
         "lastVerified": "2026-06"
       },
-      "lastVerified": "2026-06-09"
+      "lastVerified": "2026-12-02"
     },
     {
       "id": "axis-reserve",
@@ -868,10 +873,10 @@
       "network": "Mastercard",
       "cardType": "credit",
       "type": "miles",
-      "pointValueINR": 1,
+      "pointValueINR": 0.4,
       "annualFee": 50000,
       "feeWaiverSpend": 0,
-      "baseRate": 7.5,
+      "baseRate": 3,
       "baseMonthlyCapValue": null,
       "rules": [
         {
@@ -905,7 +910,7 @@
         "fuelSurchargeWaiver": true,
         "lastVerified": "2026-06"
       },
-      "lastVerified": "2026-06-09"
+      "lastVerified": "2026-12-02"
     },
     {
       "id": "axis-ace",
@@ -1031,7 +1036,7 @@
             "hotels"
           ],
           "effectiveRate": 5,
-          "rawRate": "5 EDGE Miles/₹100 on travel (1 mile ≈ ₹1)",
+          "rawRate": "5 EDGE Miles/₹100 on flights & hotels; 2 EM/₹100 base; 2:1 transfer to Accor / Group A (30k EM/yr cap)",
           "monthlyCapValue": 10000
         }
       ],
@@ -1056,7 +1061,7 @@
         "fuelSurchargeWaiver": false,
         "lastVerified": "2026-06"
       },
-      "lastVerified": "2026-06-09"
+      "lastVerified": "2026-12-02"
     },
     {
       "id": "axis-vistara-infinite",
@@ -1253,17 +1258,17 @@
             "utilities"
           ],
           "effectiveRate": 25,
-          "rawRate": "25% cashback on Airtel bill payments via Airtel Thanks app",
+          "rawRate": "25% Airtel bills via Airtel Thanks (₹250 cap, linked to 2x base cashback); 10% utilities (1x base)",
           "monthlyCapValue": 250
         },
         {
           "categories": [
             "food_delivery",
-            "dining"
+            "grocery"
           ],
           "effectiveRate": 10,
-          "rawRate": "10% cashback on Swiggy/Zomato",
-          "monthlyCapValue": 500
+          "rawRate": "10% value-back on Zomato, Blinkit & District (₹200/partner/month cap, min order ₹499)",
+          "monthlyCapValue": 200
         }
       ],
       "exclusions": [
@@ -1272,7 +1277,7 @@
         "wallet",
         "government"
       ],
-      "lastVerified": "2026-06-09"
+      "lastVerified": "2026-12-02"
     },
     {
       "id": "irctc-axis",
@@ -2429,7 +2434,7 @@
             "uber"
           ],
           "effectiveRate": 8,
-          "rawRate": "10X MR points on Amazon/Flipkart/Uber (10 pts/₹50, 1 MR ≈ ₹0.40)",
+          "rawRate": "10X MR on Flipkart/Zomato/Uber/Ajio, 5X on Amazon (capped on first ₹2,500/mo spend)",
           "monthlyCapValue": 200
         },
         {
@@ -2462,7 +2467,7 @@
         "fuelSurchargeWaiver": false,
         "lastVerified": "2026-06"
       },
-      "lastVerified": "2026-06-09"
+      "lastVerified": "2026-12-02"
     },
     {
       "id": "amex-gold",
@@ -3044,27 +3049,27 @@
     },
     {
       "id": "hsbc-cashback",
-      "name": "HSBC Cashback Credit Card",
+      "name": "HSBC Live+ Cashback Credit Card",
       "bank": "HSBC",
       "network": "Visa",
       "cardType": "credit",
       "type": "cashback",
       "pointValueINR": 1,
-      "annualFee": 750,
+      "annualFee": 999,
       "feeWaiverSpend": 200000,
-      "baseRate": 1,
+      "baseRate": 1.5,
       "baseMonthlyCapValue": null,
       "rules": [
         {
           "categories": [
-            "flights",
-            "travel",
-            "hotels",
-            "online_shopping"
+            "dining",
+            "food_delivery",
+            "grocery",
+            "utilities"
           ],
-          "effectiveRate": 1.5,
-          "rawRate": "1.5% cashback on international/online spends (unlimited)",
-          "monthlyCapValue": null
+          "effectiveRate": 10,
+          "rawRate": "10% cashback on dining, food delivery, groceries & utilities (₹1,200/month cap)",
+          "monthlyCapValue": 1200
         }
       ],
       "exclusions": [
@@ -3086,7 +3091,7 @@
         "fuelSurchargeWaiver": false,
         "lastVerified": "2026-06"
       },
-      "lastVerified": "2026-06-09"
+      "lastVerified": "2026-12-02"
     },
     {
       "id": "hsbc-platinum",
@@ -3967,8 +3972,8 @@
             "hotels",
             "travel"
           ],
-          "effectiveRate": 10,
-          "rawRate": "10% instant discount on travel via Scapia app",
+          "effectiveRate": 4,
+          "rawRate": "20% Scapia Coins (4% travel value) via Scapia app; 10% coins (2%) elsewhere; ₹20k billing-cycle spend for unlimited lounge",
           "monthlyCapValue": 2000
         },
         {
@@ -3990,7 +3995,14 @@
         "wallet",
         "government"
       ],
-      "lastVerified": "2026-06-14"
+      "lastVerified": "2026-12-02",
+      "benefits": {
+        "loungePerYear": null,
+        "loungeType": "domestic",
+        "moviePerMonth": 0,
+        "fuelSurchargeWaiver": true,
+        "lastVerified": "2026-12"
+      }
     },
     {
       "id": "fi-federal",
@@ -4311,10 +4323,10 @@
       "network": "Visa",
       "cardType": "credit",
       "type": "miles",
-      "pointValueINR": 1,
+      "pointValueINR": 0.4,
       "annualFee": 50000,
       "feeWaiverSpend": 0,
-      "baseRate": 8,
+      "baseRate": 3,
       "baseMonthlyCapValue": null,
       "rules": [
         {
@@ -4326,7 +4338,7 @@
             "online_shopping",
             "offline"
           ],
-          "effectiveRate": 8,
+          "effectiveRate": 12,
           "rawRate": "16 EDGE Miles/₹200 on all spends (1 mile ≈ ₹1). By invitation for Burgundy Private clients.",
           "monthlyCapValue": null
         }
@@ -4351,7 +4363,7 @@
         "fuelSurchargeWaiver": true,
         "lastVerified": "2026-06"
       },
-      "lastVerified": "2026-06-14"
+      "lastVerified": "2026-12-02"
     },
     {
       "id": "axis-miles-more",

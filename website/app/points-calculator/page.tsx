@@ -15,8 +15,8 @@ const FAQS = [
     a: "Redeemed as statement cash, Regalia Gold pays ₹0.20/pt and Infinia pays ₹0.30/pt. On SmartBuy flights/hotels or 1:1 airline partners, Regalia Gold yields ₹0.50+/pt and Infinia yields ₹1.00+/pt.",
   },
   {
-    q: "How do you get the highest value from Axis EDGE Miles?",
-    a: "Transferring Axis Atlas EDGE Miles at 1:2 to Accor Live Limitless unlocks ~₹3.60+ value per EDGE Mile on hotel stays—18x higher than ₹0.20 statement credit.",
+    q: "How do you get the best value from Axis Atlas EDGE Miles in 2026?",
+    a: "Travel EDGE bookings yield ₹1.00 per EDGE Mile, while Group A transfers (including Accor at the revised 2:1 ratio, capped at 30,000 EM/year) and select Group B airline partners beat ₹0.20 statement credit by 4x–5x.",
   },
 ];
 

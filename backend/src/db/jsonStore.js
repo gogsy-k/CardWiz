@@ -535,6 +535,17 @@ async function updateOfferStatus(id, status) {
   return offer;
 }
 
+async function updateOfferContent(id, { title, discountText, merchant }) {
+  load();
+  const offer = cache.offers.find((o) => o.id === id);
+  if (!offer) return null;
+  offer.title = title;
+  offer.discountText = discountText;
+  if (merchant) offer.merchant = merchant;
+  persist();
+  return offer;
+}
+
 async function countOffersByUser(userId, sinceMs) {
   load();
   const since = new Date(sinceMs).toISOString();
@@ -632,7 +643,7 @@ module.exports = {
   listReviewsForCard, listRecentReviews, upsertReview, removeReview,
   awardPoints, pointsBalance, pointsHistory, pointsCheckinDates, pointsLeaderboard, pointsRank,
   createTransaction, listTransactions, countTransactions, deleteTransaction,
-  createOffer, listOffers, updateOfferStatus, countOffersByUser,
+  createOffer, listOffers, updateOfferStatus, updateOfferContent, countOffersByUser,
   addWatchword, removeWatchword, listWatchwords, countWatchwords, listAllWatchwords,
   createNotification, listNotifications, markAllNotificationsRead,
   addLaunchSubscriber, countLaunchSubscribers,

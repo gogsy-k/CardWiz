@@ -61,16 +61,31 @@ router.post('/seed', requireAdmin, async (req, res) => {
   }
 });
 
-// Auto-seed helper — server.js startup pe call hota hai.
+// Startup differential sync: seeds if empty and updates any cards whose
+// rate, name, rule count, or lastVerified changed in bundled data/cards.json.
 async function autoSeedIfEmpty() {
   try {
-    const count = await db.catalog.count();
-    if (count > 0) return;
+    if (db.kind === 'json') return;
     const { cards } = readSeedFile();
-    for (const card of cards) await db.catalog.upsert(card);
-    console.log(`[catalog] Auto-seeded ${cards.length} cards from cards.json`);
+    const existing = await db.catalog.list();
+    const byId = new Map(existing.map((c) => [c.id, c]));
+    let synced = 0;
+    for (const card of cards) {
+      const prev = byId.get(card.id);
+      if (
+        !prev ||
+        prev.lastVerified !== card.lastVerified ||
+        prev.name !== card.name ||
+        prev.baseRate !== card.baseRate ||
+        (prev.rules || []).length !== (card.rules || []).length
+      ) {
+        await db.catalog.upsert(card);
+        synced++;
+      }
+    }
+    if (synced > 0) console.log(`[catalog] Synced ${synced}/${cards.length} cards from cards.json`);
   } catch (err) {
-    console.warn('[catalog] Auto-seed fail (cards.json missing?):', err.message);
+    console.warn('[catalog] Sync fail (cards.json missing?):', err.message);
   }
 }
 

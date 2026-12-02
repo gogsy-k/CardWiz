@@ -851,6 +851,14 @@ async function updateOfferStatus(id, status) {
   return rowToOffer(res.rows[0]);
 }
 
+async function updateOfferContent(id, { title, discountText, merchant }) {
+  const res = await pool.query(
+    'UPDATE offers SET title=$2, discount_text=$3, merchant=COALESCE($4, merchant), updated_at=now() WHERE id=$1 RETURNING *',
+    [id, title, discountText, merchant || null]
+  );
+  return rowToOffer(res.rows[0]);
+}
+
 async function countOffersByUser(userId, sinceMs) {
   const since = new Date(sinceMs).toISOString();
   const res = await pool.query(
@@ -936,7 +944,7 @@ module.exports = {
   listReviewsForCard, listRecentReviews, upsertReview, removeReview,
   awardPoints, pointsBalance, pointsHistory, pointsCheckinDates, pointsLeaderboard, pointsRank,
   createTransaction, listTransactions, countTransactions, deleteTransaction,
-  createOffer, listOffers, updateOfferStatus, countOffersByUser,
+  createOffer, listOffers, updateOfferStatus, updateOfferContent, countOffersByUser,
   addWatchword, removeWatchword, listWatchwords, countWatchwords, listAllWatchwords,
   createNotification, listNotifications, markAllNotificationsRead,
   addLaunchSubscriber, countLaunchSubscribers,

@@ -40,8 +40,8 @@ const PROGRAMS: Program[] = [
     cashRate: 0.20,
     portalRate: 0.50,
     transferRate: 0.65,
-    transferLabel: "SmartBuy Flights (₹0.50) / Catalogue & Miles",
-    tip: "Gold Catalogue & SmartBuy flights double your point value compared to ₹0.20 cash credit.",
+    transferLabel: "SmartBuy Flights (₹0.50) / Exclusive Gold Catalogue (₹0.65)",
+    tip: "Earns 5 RP per ₹200 base. Gold Catalogue & SmartBuy flights yield 2.5x–3x more value than ₹0.20 cash credit.",
   },
   {
     id: "hdfc-millennia",
@@ -52,8 +52,8 @@ const PROGRAMS: Program[] = [
     cashRate: 1.0,
     portalRate: 1.0,
     transferRate: 0.30,
-    transferLabel: "1 CashPoint = ₹1 direct statement credit",
-    tip: "Redeem as statement cash (up to 3,000 pts/month); avoid MyRewards catalogue where value drops to ₹0.30.",
+    transferLabel: "1 CashPoint = ₹1 direct statement credit (up to 3,000/mo)",
+    tip: "Redeem as statement cash (up to 3,000 CashPoints/month); avoid the product catalogue where value drops to ₹0.30.",
   },
   {
     id: "axis-atlas",
@@ -63,9 +63,9 @@ const PROGRAMS: Program[] = [
     pointName: "EDGE Miles",
     cashRate: 0.20,
     portalRate: 1.0,
-    transferRate: 3.6,
-    transferLabel: "1 EDGE Mile = 2 Partner Points (Accor ~₹3.6+)",
-    tip: "1:2 transfer to Accor Live Limitless gives ₹3.60+ per EDGE Mile on luxury hotels (Group A 30k/yr cap applies).",
+    transferRate: 0.90,
+    transferLabel: "Travel EDGE (₹1.00/EM) · Group A / Accor 2:1 (~₹0.90/EM, 30k EM/yr cap)",
+    tip: "Following Axis revisions, Accor / Group A transfers run at 2:1 (2 EM = 1 Accor pt, 30,000 EM/year cap). Compare Travel EDGE flights (₹1/EM) before transferring.",
   },
   {
     id: "tataneu-infinity",
@@ -209,8 +209,8 @@ export default function PointsCalcClient() {
         <h2 className="text-lg font-extrabold">Zero-Confusion Cashback & High-Transfer Alternatives</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           {[
-            { id: "sbi-cashback", title: "SBI Cashback (5% Direct)", desc: "Direct statement credit — zero points math", url: sbiCbApply },
-            { id: "axis-atlas", title: "Axis Atlas (Accor 1:2)", desc: "Highest ₹3.60+/mile travel value in India", url: atlasApply },
+            { id: "sbi-cashback", title: "SBI Cashback (5% Online)", desc: "Direct statement credit — up to ₹2,000/cycle online (₹4,000 total cap)", url: sbiCbApply },
+            { id: "axis-atlas", title: "Axis Atlas (Travel Miles)", desc: "5 EM/₹100 on travel; Travel EDGE & Group A/B airline transfers", url: atlasApply },
             { id: "hdfc-regalia-gold", title: "HDFC Regalia Gold", desc: "Balanced SmartBuy + airline partner value", url: regaliaApply },
           ].map((c) => (
             <div key={c.id} className="flex flex-col justify-between rounded-xl border border-border bg-surface p-4">

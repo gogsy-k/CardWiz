@@ -97,10 +97,11 @@ const transactions = {
 };
 
 const offers = {
-  create:       (...a) => driver.createOffer(...a),
-  list:         (...a) => driver.listOffers(...a),
-  updateStatus: (...a) => driver.updateOfferStatus(...a),
-  countByUser:  (...a) => driver.countOffersByUser(...a),
+  create:        (...a) => driver.createOffer(...a),
+  list:          (...a) => driver.listOffers(...a),
+  updateStatus:  (...a) => driver.updateOfferStatus(...a),
+  updateContent: (...a) => driver.updateOfferContent(...a),
+  countByUser:   (...a) => driver.countOffersByUser(...a),
 };
 
 const watchlist = {
