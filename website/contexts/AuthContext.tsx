@@ -16,12 +16,12 @@ import {
   googleLogin,
   getMe,
 } from "@/lib/auth";
-import { track } from "@/lib/analytics";
+import { syncAnalyticsIdentity, track } from "@/lib/analytics";
 
 type AuthCtx = {
   user: AuthUser | null;
   loading: boolean; // true until the initial localStorage + /auth/me check completes
-  signIn: (idToken: string) => Promise<void>;
+  signIn: (idToken: string, onStatus?: (msg: string) => void) => Promise<void>;
   signOut: () => void;
 };
 
@@ -50,11 +50,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     setUser(stored.user); // optimistic — instant UI
+    syncAnalyticsIdentity(stored.user);
     let alive = true;
     getMe(stored.token, stored.user)
       .then((fresh) => {
         if (!alive) return;
         if (fresh) {
+          syncAnalyticsIdentity(fresh);
           setUser(fresh);
           setStoredAuth({ token: stored.token, user: fresh }); // refresh cached plan
         } else {
@@ -68,9 +70,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  async function signIn(idToken: string) {
-    const auth: StoredAuth = await googleLogin(idToken);
+  async function signIn(idToken: string, onStatus?: (msg: string) => void) {
+    const auth: StoredAuth = await googleLogin(idToken, onStatus);
     setStoredAuth(auth);
+    syncAnalyticsIdentity(auth.user);
     setUser(auth.user);
     track("signin");
   }

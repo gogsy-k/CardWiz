@@ -52,20 +52,68 @@ export function clearStoredAuth(): void {
 // ---- backend calls ----
 
 // Exchange a Google ID token for our session JWT + user (creates/updates the
-// shared user row by google_id on the backend).
-export async function googleLogin(idToken: string): Promise<StoredAuth> {
-  // Attach a pending referral code (captured from ?ref=) so the referrer gets credited.
+// shared user row by google_id on the backend). Retries transient Render cold-start
+// 502/503/504/network/timeout errors automatically so first click succeeds.
+export async function googleLogin(
+  idToken: string,
+  onStatus?: (msg: string) => void,
+): Promise<StoredAuth> {
   let ref: string | null = null;
   try { ref = localStorage.getItem("cwRef"); } catch { /* ignore */ }
-  const res = await fetch(`${BACKEND_URL}/auth/google`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(ref ? { idToken, ref } : { idToken }),
-  });
-  if (!res.ok) throw new Error(`Sign-in failed (${res.status})`);
-  const data = (await res.json()) as StoredAuth; // { token, user }
-  try { localStorage.removeItem("cwRef"); } catch { /* ignore */ }
-  return data;
+  const payload = JSON.stringify(ref ? { idToken, ref } : { idToken });
+
+  const MAX_ATTEMPTS = 4;
+  let lastError: Error | null = null;
+
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 25000);
+    try {
+      if (attempt === 1) {
+        onStatus?.("Signing you in securely…");
+      } else {
+        onStatus?.(`Waking CardWiz server (attempt ${attempt}/${MAX_ATTEMPTS}, ~20s)…`);
+        fetch(`${BACKEND_URL}/health`, { mode: "cors" }).catch(() => {});
+      }
+
+      const res = await fetch(`${BACKEND_URL}/auth/google`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+        signal: controller.signal,
+      });
+
+      if (res.ok) {
+        const data = (await res.json()) as StoredAuth; // { token, user }
+        try { localStorage.removeItem("cwRef"); } catch { /* ignore */ }
+        return data;
+      }
+
+      // Transient cold-start / proxy statuses from Render while Express wakes
+      const isTransient = res.status === 502 || res.status === 503 || res.status === 504 || res.status >= 500;
+      const errBody = await res.json().catch(() => ({} as { error?: string }));
+      lastError = new Error(errBody?.error || `Sign-in failed (${res.status})`);
+      if (!isTransient) throw lastError;
+    } catch (err) {
+      const e = err instanceof Error ? err : new Error("Network error during sign-in");
+      const isAbortOrNetwork =
+        e.name === "AbortError" ||
+        e.name === "TypeError" ||
+        /failed to fetch|network|load failed/i.test(e.message);
+      lastError = e;
+      if (!isAbortOrNetwork && !/50[0234]/.test(e.message)) {
+        throw e;
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+
+    if (attempt < MAX_ATTEMPTS) {
+      await new Promise((r) => setTimeout(r, attempt * 2000));
+    }
+  }
+
+  throw lastError || new Error("Server took too long to wake up — please click Google Sign-In once more.");
 }
 
 // Refresh the current user from the backend. 401 → token invalid/expired → null.

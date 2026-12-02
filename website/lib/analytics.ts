@@ -7,6 +7,7 @@ declare global {
     gtag?: (...args: unknown[]) => void;
     dataLayer?: unknown[];
     clarity?: (...args: unknown[]) => void;
+    [key: `ga-disable-${string}`]: boolean | undefined;
   }
 }
 
@@ -22,6 +23,109 @@ export type FunnelEvent = {
 const FUNNEL_KEY = "cw_funnel_log";
 const UTM_KEY = "cw_utm";
 const SID_KEY = "cw_sid";
+const OPTOUT_KEY = "cw_analytics_optout";
+const EXCLUDED_EMAILS = new Set(["gurpreetsj8871@gmail.com"]);
+const BOT_UA_RE = /HeadlessChrome|Playwright|Puppeteer|Selenium|PhantomJS|Lighthouse|bot|crawl|spider/i;
+
+export function syncAnalyticsUrlOptOut(): void {
+  if (typeof window === "undefined") return;
+  try {
+    const p = new URLSearchParams(window.location.search);
+    const notrack = p.get("notrack");
+    const trackParam = p.get("track");
+    if (notrack === "1" || notrack === "true") {
+      localStorage.setItem(OPTOUT_KEY, "1");
+    } else if (trackParam === "1" || trackParam === "true") {
+      localStorage.removeItem(OPTOUT_KEY);
+    }
+  } catch { /* ignore */ }
+}
+
+export function isAutomatedBrowser(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    if (navigator.webdriver) return true;
+    if (BOT_UA_RE.test(navigator.userAgent || "")) return true;
+    const host = window.location.hostname;
+    if (host === "localhost" || host === "127.0.0.1" || host === "[::1]") return true;
+  } catch { /* ignore */ }
+  return false;
+}
+
+function isStoredAdminOrOptOut(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    if (localStorage.getItem(OPTOUT_KEY) === "1") return true;
+    const raw = localStorage.getItem("cwAuth");
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as { user?: { email?: string; isAdmin?: boolean } };
+    const u = parsed?.user;
+    if (!u) return false;
+    if (u.isAdmin) return true;
+    if (u.email && EXCLUDED_EMAILS.has(u.email.toLowerCase())) return true;
+  } catch { /* ignore */ }
+  return false;
+}
+
+export function getAnalyticsExclusionReason(): "automation" | "localhost" | "owner_optout" | null {
+  if (typeof window === "undefined") return null;
+  syncAnalyticsUrlOptOut();
+  try {
+    if (navigator.webdriver || BOT_UA_RE.test(navigator.userAgent || "")) return "automation";
+    const host = window.location.hostname;
+    if (host === "localhost" || host === "127.0.0.1" || host === "[::1]") return "localhost";
+  } catch { /* ignore */ }
+  if (isStoredAdminOrOptOut()) return "owner_optout";
+  return null;
+}
+
+export function isAnalyticsExcluded(): boolean {
+  return getAnalyticsExclusionReason() !== null;
+}
+
+export function applyVendorOptOut(excluded: boolean): void {
+  if (typeof window === "undefined") return;
+  const gaId = process.env.NEXT_PUBLIC_GA_ID;
+  if (gaId) window[`ga-disable-${gaId}`] = excluded;
+  if (excluded && typeof window.clarity === "function") {
+    try {
+      window.clarity("consent", false);
+    } catch { /* ignore */ }
+  }
+}
+
+export function setAnalyticsOptOut(excluded: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (excluded) localStorage.setItem(OPTOUT_KEY, "1");
+    else localStorage.removeItem(OPTOUT_KEY);
+  } catch { /* ignore */ }
+  applyVendorOptOut(excluded);
+}
+
+export function isManualOptOut(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return localStorage.getItem(OPTOUT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** Auto-exclude owner / admin devices permanently so their browsing never pollutes analytics. */
+export function syncAnalyticsIdentity(
+  user?: { email?: string; isAdmin?: boolean } | null,
+): void {
+  if (typeof window === "undefined") return;
+  const isOwner = Boolean(
+    user?.isAdmin || (user?.email && EXCLUDED_EMAILS.has(user.email.toLowerCase())),
+  );
+  if (isOwner) {
+    setAnalyticsOptOut(true);
+  } else {
+    applyVendorOptOut(isAnalyticsExcluded());
+  }
+}
 
 function getSessionId(): string {
   if (typeof window === "undefined") return "ssr";
@@ -95,6 +199,10 @@ export function track(
   props?: Record<string, string | number | boolean | undefined>,
 ): void {
   if (typeof window === "undefined") return;
+  if (isAnalyticsExcluded()) {
+    applyVendorOptOut(true);
+    return;
+  }
 
   const cleanProps: Record<string, string | number | boolean> = {};
   if (props) {

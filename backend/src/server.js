@@ -98,14 +98,18 @@ async function start() {
   }
 
   await db.init();
-  await autoSeedIfEmpty(); // Syncs catalog on startup if missing/updated
-  await syncCuratedOffers();
   startMonthlyJob();
 
   app.listen(config.port, () => {
     console.log(`\n✅ CardWiz backend chal raha hai: http://localhost:${config.port}`);
     console.log(`   health: http://localhost:${config.port}/health\n`);
   });
+
+  // Sync catalog & curated offers in background after binding HTTP port so
+  // cold-start requests (/auth/google, /health) respond immediately instead of timing out.
+  autoSeedIfEmpty()
+    .then(() => syncCuratedOffers())
+    .catch((err) => console.warn('[boot-sync]', err.message));
 }
 
 start().catch((err) => {

@@ -4,10 +4,17 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import AdminGate from "@/components/AdminGate";
 import AdminsManager from "@/components/admin/AdminsManager";
-import { adminListPosts, schedulePosts } from "@/lib/admin-api";
+import { adminGetStats, adminListPosts, schedulePosts, type AdminStatsResponse } from "@/lib/admin-api";
 import { adminGetOffers, adminUpdateOffer, type Offer } from "@/lib/offers-api";
 import { authedFetch } from "@/lib/auth";
-import { clearFunnelLog, getFunnelLog, type FunnelEvent } from "@/lib/analytics";
+import {
+  clearFunnelLog,
+  getAnalyticsExclusionReason,
+  getFunnelLog,
+  isManualOptOut,
+  setAnalyticsOptOut,
+  type FunnelEvent,
+} from "@/lib/analytics";
 import { formatDate, type Post } from "@/lib/posts";
 
 type Tab = "news" | "offers" | "analytics";
@@ -332,13 +339,40 @@ const FUNNEL_STAGES: { key: string; label: string }[] = [
 
 function AnalyticsTab() {
   const [events, setEvents] = useState<FunnelEvent[]>([]);
+  const [stats, setStats] = useState<AdminStatsResponse | null>(null);
+  const [statsErr, setStatsErr] = useState<string | null>(null);
+  const [excludedReason, setExcludedReason] = useState<string | null>(null);
+  const [manualOptOut, setManualOptOut] = useState(false);
   const gaId = process.env.NEXT_PUBLIC_GA_ID || "";
   const clarityId = process.env.NEXT_PUBLIC_CLARITY_ID || "";
 
+  function refreshLocal() {
+    setEvents(getFunnelLog());
+    setExcludedReason(getAnalyticsExclusionReason());
+    setManualOptOut(isManualOptOut());
+  }
+
+  function loadStats() {
+    setStatsErr(null);
+    adminGetStats()
+      .then(setStats)
+      .catch((e) => setStatsErr(e instanceof Error ? e.message : "Failed to load user stats"));
+  }
+
   useEffect(() => {
-    const id = requestAnimationFrame(() => setEvents(getFunnelLog()));
+    const id = requestAnimationFrame(() => {
+      refreshLocal();
+      loadStats();
+    });
     return () => cancelAnimationFrame(id);
   }, []);
+
+  function toggleOptOut() {
+    const next = !manualOptOut;
+    setAnalyticsOptOut(next);
+    if (next) clearFunnelLog();
+    refreshLocal();
+  }
 
   const counts = events.reduce<Record<string, number>>((acc, ev) => {
     acc[ev.event] = (acc[ev.event] ?? 0) + 1;
@@ -347,12 +381,107 @@ function AnalyticsTab() {
 
   return (
     <div className="space-y-4">
+      {/* Real Users & Signups (Database Truth — excludes owner in today non-owner counts) */}
+      <div className="rounded-2xl border border-border bg-surface2 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-extrabold">Real Users &amp; Signups (IST)</h2>
+            <p className="text-xs text-muted">Live PostgreSQL counts — excludes owner/admin emails from today&apos;s non-owner metrics.</p>
+          </div>
+          <button
+            onClick={loadStats}
+            className="rounded-lg border border-border px-3 py-1.5 text-xs font-bold hover:border-accent"
+          >
+            Refresh Stats
+          </button>
+        </div>
+
+        {statsErr && <p className="mt-3 text-xs text-pink">{statsErr}</p>}
+        {!stats && !statsErr && <p className="mt-3 text-xs text-muted animate-pulse">Loading live user counts…</p>}
+        {stats && (
+          <>
+            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              <div className="rounded-xl border border-border bg-surface p-3">
+                <div className="text-[11px] text-muted">New Real Users Today (IST)</div>
+                <div className="mt-1 text-2xl font-black text-accent">{stats.newNonOwnerTodayIst}</div>
+                <div className="text-[10px] text-muted">Total new incl. admins: {stats.newTodayIst}</div>
+              </div>
+              <div className="rounded-xl border border-border bg-surface p-3">
+                <div className="text-[11px] text-muted">Active Real Users Today</div>
+                <div className="mt-1 text-2xl font-black text-fg">{stats.activeNonOwnerTodayIst}</div>
+                <div className="text-[10px] text-muted">Incl. admins: {stats.activeTodayIst}</div>
+              </div>
+              <div className="rounded-xl border border-border bg-surface p-3">
+                <div className="text-[11px] text-muted">Total Registered Users</div>
+                <div className="mt-1 text-2xl font-black text-fg">{stats.totalUsers}</div>
+                <div className="text-[10px] text-muted">Paid: {stats.paidUsers} · Waitlist: {stats.subscribersTotal}</div>
+              </div>
+            </div>
+
+            {stats.recentUsers.length > 0 && (
+              <div className="mt-4 rounded-xl border border-border bg-surface divide-y divide-border">
+                {stats.recentUsers.map((u) => (
+                  <div key={u.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono font-semibold text-fg">{u.label}</span>
+                      {u.isOwner && (
+                        <span className="rounded bg-accent/15 px-1.5 py-0.5 text-[10px] font-bold text-accent">OWNER</span>
+                      )}
+                      <span className="rounded bg-surface2 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-subtle">
+                        {u.plan}
+                      </span>
+                    </div>
+                    <span className="text-[10px] text-muted">
+                      Joined {new Date(u.createdAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })} · Last login{" "}
+                      {new Date(u.updatedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* Owner & Bot Exclusion Control */}
+      <div className="rounded-2xl border border-border bg-surface2 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-extrabold">Owner &amp; Test Traffic Exclusion</h2>
+            <p className="mt-0.5 text-xs text-muted">
+              Owner/admin sessions and automated test browsers are blocked from GA4, Microsoft Clarity, and edge telemetry.
+            </p>
+            <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-bold">
+              <span className={`h-2 w-2 rounded-full ${excludedReason ? "bg-green" : "bg-yellow"}`} />
+              {excludedReason
+                ? `Excluded on this browser (${excludedReason})`
+                : "Not excluded — clicks here are recorded"}
+            </div>
+          </div>
+          <div className="flex flex-col items-end gap-1.5">
+            <button
+              onClick={toggleOptOut}
+              className={`rounded-lg px-3.5 py-2 text-xs font-bold transition-colors ${
+                manualOptOut
+                  ? "border border-border bg-surface text-fg hover:border-pink"
+                  : "bg-accent text-onaccent hover:bg-blue"
+              }`}
+            >
+              {manualOptOut ? "Opt-Out Enabled (Click to Re-enable Tracking)" : "Exclude This Browser Now"}
+            </button>
+            <span className="text-[10px] text-muted">
+              On mobile/incognito, open <code className="font-mono">cardwiz.in/?notrack=1</code> once
+            </span>
+          </div>
+        </div>
+      </div>
+
       <div className="rounded-2xl border border-border bg-surface2 p-5">
         <h2 className="text-lg font-extrabold">Telemetry Pipeline Status</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-3 text-xs">
           <div className="rounded-xl border border-green/30 bg-green/10 p-3">
             <div className="font-bold text-green">Cloudflare Edge Log</div>
-            <div className="mt-1 text-subtle">Active via /api/analytics/track (country + UTM + referrer)</div>
+            <div className="mt-1 text-subtle">Active via /api/analytics/track (bots &amp; owner excluded)</div>
           </div>
           <div className={`rounded-xl border p-3 ${gaId ? "border-green/30 bg-green/10" : "border-yellow/30 bg-yellow/10"}`}>
             <div className={`font-bold ${gaId ? "text-green" : "text-yellow"}`}>Google Analytics 4</div>
@@ -373,7 +502,7 @@ function AnalyticsTab() {
           </div>
           <div className="flex gap-2">
             <button
-              onClick={() => setEvents(getFunnelLog())}
+              onClick={refreshLocal}
               className="rounded-lg border border-border px-3 py-1.5 text-xs font-bold hover:border-accent"
             >
               Refresh

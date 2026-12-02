@@ -633,6 +633,65 @@ async function countLaunchSubscribers() {
   return cache.launchSubscribers.length;
 }
 
+function istDateKey(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+}
+
+async function getAdminStats(ownerEmails = []) {
+  load();
+  const owners = new Set(ownerEmails.map((e) => String(e).toLowerCase()));
+  const todayKey = istDateKey(new Date().toISOString());
+  const users = cache.users || [];
+  let newTodayIst = 0;
+  let newNonOwnerTodayIst = 0;
+  let activeTodayIst = 0;
+  let activeNonOwnerTodayIst = 0;
+  let paidUsers = 0;
+
+  for (const u of users) {
+    const isOwner = owners.has(String(u.email || '').toLowerCase());
+    if (u.plan === 'premium' || u.plan === 'pro') paidUsers++;
+    if (istDateKey(u.createdAt) === todayKey) {
+      newTodayIst++;
+      if (!isOwner) newNonOwnerTodayIst++;
+    }
+    if (istDateKey(u.updatedAt) === todayKey) {
+      activeTodayIst++;
+      if (!isOwner) activeNonOwnerTodayIst++;
+    }
+  }
+
+  const recentUsers = [...users]
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 10)
+    .map((r) => {
+      const email = String(r.email || '');
+      const isOwner = owners.has(email.toLowerCase());
+      const [local = '', domain = ''] = email.split('@');
+      return {
+        id: r.id,
+        label: isOwner ? email : `${local.slice(0, 3)}***@${domain}`,
+        isOwner,
+        plan: r.plan,
+        createdAt: r.createdAt,
+        updatedAt: r.updatedAt,
+      };
+    });
+
+  return {
+    totalUsers: users.length,
+    newTodayIst,
+    newNonOwnerTodayIst,
+    activeTodayIst,
+    activeNonOwnerTodayIst,
+    paidUsers,
+    subscribersTotal: (cache.launchSubscribers || []).length,
+    pendingOffers: (cache.offers || []).filter((o) => o.status === 'pending').length,
+    recentUsers,
+  };
+}
+
 module.exports = {
   kind: 'json', init, upsertByGoogleId, findById, findByReferralCode, updatePlan, redeemPlanDays, updateEmailPrefs, listPremiumEmailUsers, listCards, replaceCards,
   createPayment, findPendingPayments, markPaymentPaid,
@@ -646,5 +705,5 @@ module.exports = {
   createOffer, listOffers, updateOfferStatus, updateOfferContent, countOffersByUser,
   addWatchword, removeWatchword, listWatchwords, countWatchwords, listAllWatchwords,
   createNotification, listNotifications, markAllNotificationsRead,
-  addLaunchSubscriber, countLaunchSubscribers,
+  addLaunchSubscriber, countLaunchSubscribers, getAdminStats,
 };

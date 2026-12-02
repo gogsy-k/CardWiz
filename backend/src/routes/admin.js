@@ -130,6 +130,18 @@ router.delete('/posts/:id', requireAdmin, async (req, res) => {
 });
 
 // ---------- Admin allowlist (super-admin only) ----------
+router.get('/stats', requireAdmin, async (req, res) => {
+  try {
+    const admins = await db.admins.list();
+    const excludeEmails = [...config.superAdminEmails, ...admins.map((a) => a.email)];
+    const stats = await db.stats.adminSummary(excludeEmails);
+    res.json({ stats });
+  } catch (err) {
+    console.error('[admin/stats]', err.message);
+    res.status(502).json({ error: 'Stats fetch failed' });
+  }
+});
+
 router.get('/admins', requireSuperAdmin, async (req, res) => {
   const admins = await db.admins.list();
   res.json({ superAdmins: config.superAdminEmails, admins });

@@ -123,4 +123,8 @@ const launch = {
   count:     (...a) => driver.countLaunchSubscribers(...a),
 };
 
-module.exports = { init, users, cards, payments, subscriptions, catalog, posts, admins, reviews, points, transactions, offers, watchlist, notifications, launch, get kind() { return driver && driver.kind; } };
+const stats = {
+  adminSummary: (...a) => driver.getAdminStats(...a),
+};
+
+module.exports = { init, users, cards, payments, subscriptions, catalog, posts, admins, reviews, points, transactions, offers, watchlist, notifications, launch, stats, get kind() { return driver && driver.kind; } };

@@ -2,7 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { captureUtm, track, warmBackendOnce } from "@/lib/analytics";
+import {
+  applyVendorOptOut,
+  captureUtm,
+  isAnalyticsExcluded,
+  syncAnalyticsUrlOptOut,
+  track,
+  warmBackendOnce,
+} from "@/lib/analytics";
 
 /**
  * Global non-visual telemetry & backend warm-up tracker:
@@ -10,6 +17,7 @@ import { captureUtm, track, warmBackendOnce } from "@/lib/analytics";
  * - Tracks page views, scroll depth milestones (25/50/75/100%), and time-on-page
  * - Logs outbound affiliate clicks (INRDeals, Amazon, EarnKaro, Chrome Store)
  * - Silently wakes Render backend once per session so /ai & /account load faster
+ * - Excludes owner/admin sessions & headless automation cleanly
  */
 export default function AnalyticsTracker() {
   const pathname = usePathname();
@@ -21,6 +29,12 @@ export default function AnalyticsTracker() {
   useEffect(() => {
     warmBackendOnce();
     captureUtm();
+    syncAnalyticsUrlOptOut();
+
+    if (isAnalyticsExcluded()) {
+      applyVendorOptOut(true);
+      return;
+    }
 
     startRef.current = Date.now();
     maxScrollRef.current = 0;

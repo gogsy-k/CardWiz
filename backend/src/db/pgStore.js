@@ -934,6 +934,54 @@ async function countLaunchSubscribers() {
   return Number(res.rows[0].count);
 }
 
+async function getAdminStats(ownerEmails = []) {
+  const owners = ownerEmails.map((e) => String(e).toLowerCase());
+  const userAgg = await pool.query(
+    `SELECT
+       COUNT(*)::int AS total_users,
+       COUNT(*) FILTER (WHERE (created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date)::int AS new_today_ist,
+       COUNT(*) FILTER (WHERE (created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date AND NOT (LOWER(email) = ANY($1)))::int AS new_non_owner_today_ist,
+       COUNT(*) FILTER (WHERE (updated_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date)::int AS active_today_ist,
+       COUNT(*) FILTER (WHERE (updated_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date AND NOT (LOWER(email) = ANY($1)))::int AS active_non_owner_today_ist,
+       COUNT(*) FILTER (WHERE plan IN ('premium', 'pro'))::int AS paid_users
+     FROM users`,
+    [owners]
+  );
+  const subsRes = await pool.query('SELECT COUNT(*)::int AS c FROM launch_subscribers');
+  const offersRes = await pool.query("SELECT COUNT(*)::int AS c FROM offers WHERE status = 'pending'");
+  const recentRes = await pool.query(
+    `SELECT id, email, plan, created_at, updated_at
+     FROM users
+     ORDER BY created_at DESC
+     LIMIT 10`
+  );
+  const u = userAgg.rows[0] || {};
+  return {
+    totalUsers: u.total_users || 0,
+    newTodayIst: u.new_today_ist || 0,
+    newNonOwnerTodayIst: u.new_non_owner_today_ist || 0,
+    activeTodayIst: u.active_today_ist || 0,
+    activeNonOwnerTodayIst: u.active_non_owner_today_ist || 0,
+    paidUsers: u.paid_users || 0,
+    subscribersTotal: subsRes.rows[0]?.c || 0,
+    pendingOffers: offersRes.rows[0]?.c || 0,
+    recentUsers: recentRes.rows.map((r) => {
+      const email = String(r.email || '');
+      const isOwner = owners.includes(email.toLowerCase());
+      const [local = '', domain = ''] = email.split('@');
+      const masked = isOwner ? email : `${local.slice(0, 3)}***@${domain}`;
+      return {
+        id: r.id,
+        label: masked,
+        isOwner,
+        plan: r.plan,
+        createdAt: r.created_at,
+        updatedAt: r.updated_at,
+      };
+    }),
+  };
+}
+
 module.exports = {
   kind: 'postgres', init, upsertByGoogleId, findById, findByReferralCode, updatePlan, redeemPlanDays, updateEmailPrefs, listPremiumEmailUsers, listCards, replaceCards,
   createPayment, findPendingPayments, markPaymentPaid,
@@ -947,5 +995,5 @@ module.exports = {
   createOffer, listOffers, updateOfferStatus, updateOfferContent, countOffersByUser,
   addWatchword, removeWatchword, listWatchwords, countWatchwords, listAllWatchwords,
   createNotification, listNotifications, markAllNotificationsRead,
-  addLaunchSubscriber, countLaunchSubscribers,
+  addLaunchSubscriber, countLaunchSubscribers, getAdminStats,
 };

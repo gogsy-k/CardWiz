@@ -29,6 +29,25 @@ export type AdminListResponse = {
   admins: { email: string; addedBy: string; createdAt: string }[];
 };
 
+export type AdminStatsResponse = {
+  totalUsers: number;
+  newTodayIst: number;
+  newNonOwnerTodayIst: number;
+  activeTodayIst: number;
+  activeNonOwnerTodayIst: number;
+  paidUsers: number;
+  subscribersTotal: number;
+  pendingOffers: number;
+  recentUsers: {
+    id: string;
+    label: string;
+    isOwner: boolean;
+    plan: string;
+    createdAt: string;
+    updatedAt: string;
+  }[];
+};
+
 async function jsonOrThrow(res: Response) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
@@ -76,6 +95,12 @@ export async function schedulePosts(
       body: JSON.stringify({ ids, startAt, intervalHours }),
     })
   );
+}
+
+// ---- Admin stats ----
+export async function adminGetStats(): Promise<AdminStatsResponse> {
+  const data = await jsonOrThrow(await authedFetch("/admin/stats"));
+  return data.stats;
 }
 
 // ---- Admin allowlist (super-admin only) ----

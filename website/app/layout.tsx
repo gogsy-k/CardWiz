@@ -119,17 +119,24 @@ export default function RootLayout({
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1554196751103834"
           crossOrigin="anonymous"
         />
+        {(gaId || clarityId) && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `(function(){try{var p=new URLSearchParams(location.search);if(p.get("notrack")==="1"){localStorage.setItem("cw_analytics_optout","1");}else if(p.get("track")==="1"){localStorage.removeItem("cw_analytics_optout");}var bot=!!navigator.webdriver||/HeadlessChrome|Playwright|Puppeteer|Selenium|PhantomJS|Lighthouse/i.test(navigator.userAgent||"")||/^(localhost|127\\.0\\.0\\.1|\\[::1\\])$/.test(location.hostname);var owner=localStorage.getItem("cw_analytics_optout")==="1";if(!owner){try{var a=JSON.parse(localStorage.getItem("cwAuth")||"null");if(a&&a.user&&(a.user.isAdmin||String(a.user.email||"").toLowerCase()==="gurpreetsj8871@gmail.com")){owner=true;localStorage.setItem("cw_analytics_optout","1");}}catch(e){}}window.__cwAnalyticsExcluded=bot||owner;${gaId ? `if(window.__cwAnalyticsExcluded){window["ga-disable-${gaId}"]=true;}` : ""}}catch(e){}})();`,
+            }}
+          />
+        )}
         {gaId && (
           <>
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />
             <Script id="cw-ga4" strategy="afterInteractive">
-              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}',{page_path:window.location.pathname});`}
+              {`if(!window.__cwAnalyticsExcluded){window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}',{page_path:window.location.pathname});}`}
             </Script>
           </>
         )}
         {clarityId && (
           <Script id="cw-clarity" strategy="afterInteractive">
-            {`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${clarityId}");`}
+            {`if(!window.__cwAnalyticsExcluded){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${clarityId}");}`}
           </Script>
         )}
       </head>

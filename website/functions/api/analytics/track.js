@@ -1,5 +1,13 @@
+const BOT_UA_RE = /HeadlessChrome|Playwright|Puppeteer|Selenium|PhantomJS|Lighthouse|curl|wget|python-requests/i;
+
 export async function onRequestPost(context) {
   try {
+    const ua = context.request.headers.get("User-Agent") || "";
+    const originOrRef = context.request.headers.get("Referer") || context.request.headers.get("Origin") || "";
+    if (BOT_UA_RE.test(ua) || /\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(originOrRef)) {
+      return Response.json({ ok: true, skipped: "automation" });
+    }
+
     const rawBody = await context.request.text();
     if (!rawBody) return Response.json({ ok: true });
 
@@ -8,6 +16,10 @@ export async function onRequestPost(context) {
       parsed = JSON.parse(rawBody);
     } catch {
       return Response.json({ ok: true });
+    }
+
+    if (parsed.excluded === true) {
+      return Response.json({ ok: true, skipped: "excluded" });
     }
 
     const { eventName, path, sessionId, referrer, utm, device, params } = parsed;
