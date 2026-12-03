@@ -63,6 +63,17 @@ export default async function NewsDetail({ params }: Params) {
           ...(post.coverImage ? { image: [post.coverImage] } : {}),
         }}
       />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: "https://cardwiz.in/" },
+            { "@type": "ListItem", position: 2, name: "News", item: "https://cardwiz.in/news" },
+            { "@type": "ListItem", position: 3, name: post.title, item: `https://cardwiz.in/news/${post.slug}` },
+          ],
+        }}
+      />
       <Link href="/news" className="text-sm text-muted hover:text-subtle">
         ← All news
       </Link>
@@ -90,6 +101,28 @@ export default async function NewsDetail({ params }: Params) {
       <div className="mt-8">
         <PostBody content={post.content} />
       </div>
+
+      {/* Free tools CTA strip — passes authority & guides readers to calculators */}
+      <aside className="mt-12 rounded-2xl border border-border bg-surface2 p-6">
+        <h2 className="text-base font-extrabold">Check your cards against 2026 rules</h2>
+        <p className="mt-1 text-xs leading-relaxed text-subtle">
+          Zero card number, CVV, or bank login needed across all CardWiz tools.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2.5 text-xs font-bold">
+          <Link href="/audit" className="rounded-lg bg-accent px-3.5 py-2 text-onaccent hover:bg-blue">
+            Free Portfolio Audit →
+          </Link>
+          <Link href="/lounge-checker" className="rounded-lg border border-border bg-surface px-3.5 py-2 text-fg hover:border-accent">
+            2026 Lounge Spend Checker
+          </Link>
+          <Link href="/points-calculator" className="rounded-lg border border-border bg-surface px-3.5 py-2 text-fg hover:border-accent">
+            Points to ₹ Calculator
+          </Link>
+          <Link href="/compare" className="rounded-lg border border-border bg-surface px-3.5 py-2 text-fg hover:border-accent">
+            Compare Cards Side-by-Side
+          </Link>
+        </div>
+      </aside>
     </article>
   );
 }
