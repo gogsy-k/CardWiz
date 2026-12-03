@@ -37,6 +37,7 @@ function load() {
   if (!Array.isArray(cache.watchlist))         cache.watchlist = [];
   if (!Array.isArray(cache.notifications))     cache.notifications = [];
   if (!Array.isArray(cache.launchSubscribers)) cache.launchSubscribers = [];
+  if (!Array.isArray(cache.analyticsEvents))   cache.analyticsEvents = [];
   return cache;
 }
 
@@ -638,8 +639,59 @@ function istDateKey(iso) {
   return new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 }
 
-async function getAdminStats(ownerEmails = []) {
+function rangeSinceMs(range = '7d') {
+  const now = Date.now();
+  if (range === 'all') return 0;
+  if (range === 'today') {
+    const istNow = new Date(now + 19800000);
+    return Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate()) - 19800000;
+  }
+  return now - (range === '30d' ? 30 : 7) * 86400000;
+}
+
+function normSrc(utmSource, referrer) {
+  const s = String(utmSource || '').trim();
+  if (s) return s.slice(0, 64);
+  const r = String(referrer || '').trim();
+  if (!r) return 'direct';
+  try {
+    return new URL(r).hostname.replace(/^www\./, '').slice(0, 64) || 'direct';
+  } catch {
+    return r.slice(0, 64);
+  }
+}
+
+async function recordAnalyticsEvent(entry = {}) {
   load();
+  const eventName = String(entry.eventName || '').trim().slice(0, 64);
+  if (!eventName) return false;
+  const utm = entry.utm && typeof entry.utm === 'object' ? entry.utm : {};
+  cache.analyticsEvents.push({
+    id: crypto.randomUUID(),
+    eventName,
+    path: String(entry.path || '/').slice(0, 240),
+    sessionId: String(entry.sessionId || '').slice(0, 96),
+    referrer: String(entry.referrer || '').slice(0, 240),
+    utmSource: String(utm.source || utm.utm_source || '').slice(0, 64),
+    utmMedium: String(utm.medium || utm.utm_medium || '').slice(0, 64),
+    utmCampaign: String(utm.campaign || utm.utm_campaign || '').slice(0, 80),
+    device: String(entry.device || 'unknown').slice(0, 32),
+    country: String(entry.country || 'XX').toUpperCase().slice(0, 8),
+    params: entry.params && typeof entry.params === 'object' ? entry.params : {},
+    createdAt: new Date().toISOString(),
+  });
+  if (cache.analyticsEvents.length > 5000) {
+    cache.analyticsEvents = cache.analyticsEvents.slice(-5000);
+  }
+  persist();
+  return true;
+}
+
+async function getAdminStats(ownerEmails = [], range = '7d') {
+  load();
+  const validRange = ['today', '7d', '30d', 'all'].includes(range) ? range : '7d';
+  const sinceMs = rangeSinceMs(validRange);
+  const sinceIso = new Date(sinceMs).toISOString();
   const owners = new Set(ownerEmails.map((e) => String(e).toLowerCase()));
   const todayKey = istDateKey(new Date().toISOString());
   const users = cache.users || [];
@@ -647,6 +699,10 @@ async function getAdminStats(ownerEmails = []) {
   let newNonOwnerTodayIst = 0;
   let activeTodayIst = 0;
   let activeNonOwnerTodayIst = 0;
+  let rangeNewUsers = 0;
+  let rangeNewNonOwnerUsers = 0;
+  let rangeActiveUsers = 0;
+  let rangeActiveNonOwnerUsers = 0;
   let paidUsers = 0;
 
   for (const u of users) {
@@ -660,26 +716,100 @@ async function getAdminStats(ownerEmails = []) {
       activeTodayIst++;
       if (!isOwner) activeNonOwnerTodayIst++;
     }
+    if (new Date(u.createdAt).getTime() >= sinceMs) {
+      rangeNewUsers++;
+      if (!isOwner) rangeNewNonOwnerUsers++;
+    }
+    if (new Date(u.updatedAt).getTime() >= sinceMs) {
+      rangeActiveUsers++;
+      if (!isOwner) rangeActiveNonOwnerUsers++;
+    }
   }
+
+  const eventsInRange = (cache.analyticsEvents || []).filter(
+    (e) => new Date(e.createdAt).getTime() >= sinceMs
+  );
+  const pvEvents = eventsInRange.filter((e) => e.eventName === 'page_view');
+  const visitorsSet = new Set(eventsInRange.map((e) => e.sessionId).filter(Boolean));
+
+  const funnel = {
+    pageViews: pvEvents.length,
+    toolInteractions: eventsInRange.filter((e) => ['calc_platform', 'lounge_check', 'compare_add', 'ai_query', 'scorecard_share', 'shop_earn_click'].includes(e.eventName)).length,
+    aiQueries: eventsInRange.filter((e) => e.eventName === 'ai_query').length,
+    pricingViews: eventsInRange.filter((e) => e.eventName === 'pricing_view').length,
+    signInStarts: eventsInRange.filter((e) => ['signin_page_view', 'payment_signin_gate'].includes(e.eventName)).length,
+    signIns: eventsInRange.filter((e) => e.eventName === 'signin_success').length,
+    checkoutOpens: eventsInRange.filter((e) => ['upgrade_click', 'payment_checkout_opened'].includes(e.eventName)).length,
+    purchases: eventsInRange.filter((e) => e.eventName === 'payment_success').length,
+    affiliateClicks: eventsInRange.filter((e) => ['affiliate_outbound_click', 'shop_earn_click'].includes(e.eventName)).length,
+    notifySubmits: eventsInRange.filter((e) => e.eventName === 'notify_submit').length,
+  };
+
+  // Last 14 IST days
+  const dailySeries = [];
+  for (let i = 13; i >= 0; i--) {
+    const dt = new Date(Date.now() - i * 86400000);
+    const dk = istDateKey(dt.toISOString());
+    const label = dt.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short' });
+    const dayEv = (cache.analyticsEvents || []).filter((e) => istDateKey(e.createdAt) === dk);
+    const dayPv = dayEv.filter((e) => e.eventName === 'page_view');
+    const dayVis = new Set(dayEv.map((e) => e.sessionId).filter(Boolean));
+    const daySignups = users.filter((u) => !owners.has(String(u.email || '').toLowerCase()) && istDateKey(u.createdAt) === dk).length;
+    dailySeries.push({ date: dk, label, visitors: dayVis.size, pageViews: dayPv.length, signups: daySignups });
+  }
+
+  const groupSessions = (arr, keyFn) => {
+    const m = new Map();
+    for (const item of arr) {
+      const k = keyFn(item);
+      let rec = m.get(k);
+      if (!rec) { rec = { key: k, views: 0, sessions: new Set() }; m.set(k, rec); }
+      rec.views += 1;
+      if (item.sessionId) rec.sessions.add(item.sessionId);
+    }
+    return [...m.values()].map((r) => ({ key: r.key, views: r.views, visitors: r.sessions.size || r.views }));
+  };
+
+  const topPages = groupSessions(pvEvents, (e) => e.path || '/').map((r) => ({ path: r.key, views: r.views, visitors: r.visitors })).sort((a, b) => b.views - a.views).slice(0, 12);
+  const topSources = groupSessions(pvEvents, (e) => normSrc(e.utmSource, e.referrer)).map((r) => ({ source: r.key, views: r.views, visitors: r.visitors })).sort((a, b) => b.visitors - a.visitors || b.views - a.views).slice(0, 10);
+  const countries = groupSessions(eventsInRange, (e) => e.country || 'XX').map((r) => ({ country: r.key, views: r.views, visitors: r.visitors })).sort((a, b) => b.visitors - a.visitors).slice(0, 10);
+  const devices = groupSessions(eventsInRange, (e) => e.device || 'unknown').map((r) => ({ device: r.key, views: r.views, visitors: r.visitors })).sort((a, b) => b.visitors - a.visitors);
+  const topEvents = groupSessions(eventsInRange, (e) => e.eventName).map((r) => ({ eventName: r.key, count: r.views, visitors: r.visitors })).sort((a, b) => b.count - a.count).slice(0, 15);
+
+  const maskEmail = (emailRaw) => {
+    const email = String(emailRaw || '');
+    const isOwner = owners.has(email.toLowerCase());
+    if (!email) return { label: '—', isOwner: false };
+    const [local = '', domain = ''] = email.split('@');
+    return { label: isOwner ? email : `${local.slice(0, 3)}***@${domain}`, isOwner };
+  };
+
+  const payments = cache.payments || [];
+  const paidPayments = payments.filter((p) => p.status === 'paid');
+  const rangePaid = paidPayments.filter((p) => new Date(p.createdAt).getTime() >= sinceMs);
+  const totalSyncedCards = Object.values(cache.cardsByUser || {}).reduce((acc, list) => acc + (Array.isArray(list) ? list.length : 0), 0);
 
   const recentUsers = [...users]
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-    .slice(0, 10)
+    .slice(0, 20)
     .map((r) => {
-      const email = String(r.email || '');
-      const isOwner = owners.has(email.toLowerCase());
-      const [local = '', domain = ''] = email.split('@');
+      const m = maskEmail(r.email);
+      const cardsCount = Array.isArray((cache.cardsByUser || {})[r.id]) ? cache.cardsByUser[r.id].length : 0;
       return {
         id: r.id,
-        label: isOwner ? email : `${local.slice(0, 3)}***@${domain}`,
-        isOwner,
+        label: m.label,
+        isOwner: m.isOwner,
         plan: r.plan,
+        cardsCount,
+        emailReports: Boolean(r.emailReports),
         createdAt: r.createdAt,
         updatedAt: r.updatedAt,
       };
     });
 
   return {
+    range: validRange,
+    sinceIso,
     totalUsers: users.length,
     newTodayIst,
     newNonOwnerTodayIst,
@@ -688,6 +818,38 @@ async function getAdminStats(ownerEmails = []) {
     paidUsers,
     subscribersTotal: (cache.launchSubscribers || []).length,
     pendingOffers: (cache.offers || []).filter((o) => o.status === 'pending').length,
+    traffic: {
+      visitors: visitorsSet.size,
+      pageViews: pvEvents.length,
+      totalEvents: eventsInRange.length,
+      rangeNewUsers,
+      rangeNewNonOwnerUsers,
+      rangeActiveUsers,
+      rangeActiveNonOwnerUsers,
+      totalSyncedCards,
+      activeSubsCount: (cache.subscriptions || []).filter((s) => s.status === 'active').length,
+      reviewsTotal: (cache.reviews || []).length,
+      pendingOffers: (cache.offers || []).filter((o) => o.status === 'pending').length,
+    },
+    revenue: {
+      rangeInr: Math.round(rangePaid.reduce((s, x) => s + Number(x.amount || 0), 0) / 100),
+      allTimeInr: Math.round(paidPayments.reduce((s, x) => s + Number(x.amount || 0), 0) / 100),
+      paidPaymentsCount: paidPayments.length,
+      rangePaidCount: rangePaid.length,
+    },
+    funnel,
+    dailySeries,
+    topPages,
+    topSources,
+    countries,
+    devices,
+    topEvents,
+    recentEvents: [...(cache.analyticsEvents || [])].reverse().slice(0, 30),
+    recentPayments: [...payments].reverse().slice(0, 12).map((p) => {
+      const u = users.find((x) => x.id === p.userId);
+      const m = maskEmail(u ? u.email : '');
+      return { id: p.id, userLabel: m.label, isOwner: m.isOwner, amountInr: Math.round(Number(p.amount || 0) / 100), status: p.status, rzpPaymentId: p.rzpPaymentId || '', createdAt: p.createdAt };
+    }),
     recentUsers,
   };
 }
@@ -705,5 +867,5 @@ module.exports = {
   createOffer, listOffers, updateOfferStatus, updateOfferContent, countOffersByUser,
   addWatchword, removeWatchword, listWatchwords, countWatchwords, listAllWatchwords,
   createNotification, listNotifications, markAllNotificationsRead,
-  addLaunchSubscriber, countLaunchSubscribers, getAdminStats,
+  addLaunchSubscriber, countLaunchSubscribers, recordAnalyticsEvent, getAdminStats,
 };

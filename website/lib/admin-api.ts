@@ -29,7 +29,11 @@ export type AdminListResponse = {
   admins: { email: string; addedBy: string; createdAt: string }[];
 };
 
+export type AdminRange = "today" | "7d" | "30d" | "all";
+
 export type AdminStatsResponse = {
+  range: AdminRange;
+  sinceIso: string;
   totalUsers: number;
   newTodayIst: number;
   newNonOwnerTodayIst: number;
@@ -38,11 +42,77 @@ export type AdminStatsResponse = {
   paidUsers: number;
   subscribersTotal: number;
   pendingOffers: number;
+  traffic: {
+    visitors: number;
+    pageViews: number;
+    totalEvents: number;
+    rangeNewUsers: number;
+    rangeNewNonOwnerUsers: number;
+    rangeActiveUsers: number;
+    rangeActiveNonOwnerUsers: number;
+    totalSyncedCards: number;
+    activeSubsCount: number;
+    reviewsTotal: number;
+    pendingOffers: number;
+  };
+  revenue: {
+    rangeInr: number;
+    allTimeInr: number;
+    paidPaymentsCount: number;
+    rangePaidCount: number;
+  };
+  funnel: {
+    pageViews: number;
+    toolInteractions: number;
+    aiQueries: number;
+    pricingViews: number;
+    signInStarts: number;
+    signIns: number;
+    checkoutOpens: number;
+    purchases: number;
+    affiliateClicks: number;
+    notifySubmits: number;
+  };
+  dailySeries: {
+    date: string;
+    label: string;
+    visitors: number;
+    pageViews: number;
+    signups: number;
+  }[];
+  topPages: { path: string; views: number; visitors: number }[];
+  topSources: { source: string; views: number; visitors: number }[];
+  countries: { country: string; views: number; visitors: number }[];
+  devices: { device: string; views: number; visitors: number }[];
+  topEvents: { eventName: string; count: number; visitors: number }[];
+  recentEvents: {
+    id: string;
+    eventName: string;
+    path: string;
+    country: string;
+    device: string;
+    referrer: string;
+    utmSource: string;
+    sessionId: string;
+    params: Record<string, unknown>;
+    createdAt: string;
+  }[];
+  recentPayments: {
+    id: string;
+    userLabel: string;
+    isOwner: boolean;
+    amountInr: number;
+    status: string;
+    rzpPaymentId: string;
+    createdAt: string;
+  }[];
   recentUsers: {
     id: string;
     label: string;
     isOwner: boolean;
     plan: string;
+    cardsCount: number;
+    emailReports: boolean;
     createdAt: string;
     updatedAt: string;
   }[];
@@ -98,8 +168,8 @@ export async function schedulePosts(
 }
 
 // ---- Admin stats ----
-export async function adminGetStats(): Promise<AdminStatsResponse> {
-  const data = await jsonOrThrow(await authedFetch("/admin/stats"));
+export async function adminGetStats(range: AdminRange = "7d"): Promise<AdminStatsResponse> {
+  const data = await jsonOrThrow(await authedFetch(`/admin/stats?range=${encodeURIComponent(range)}`));
   return data.stats;
 }
 

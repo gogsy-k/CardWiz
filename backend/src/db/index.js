@@ -127,4 +127,8 @@ const stats = {
   adminSummary: (...a) => driver.getAdminStats(...a),
 };
 
-module.exports = { init, users, cards, payments, subscriptions, catalog, posts, admins, reviews, points, transactions, offers, watchlist, notifications, launch, stats, get kind() { return driver && driver.kind; } };
+const analytics = {
+  record: (...a) => driver.recordAnalyticsEvent(...a),
+};
+
+module.exports = { init, users, cards, payments, subscriptions, catalog, posts, admins, reviews, points, transactions, offers, watchlist, notifications, launch, stats, analytics, get kind() { return driver && driver.kind; } };

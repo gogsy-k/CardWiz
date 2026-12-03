@@ -258,6 +258,27 @@ async function init(databaseUrl) {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
   `);
+
+  // Privacy-safe first-party telemetry (no owner/bot traffic; no PII).
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS analytics_events (
+      id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      event_name   TEXT NOT NULL,
+      path         TEXT NOT NULL DEFAULT '/',
+      session_id   TEXT NOT NULL DEFAULT '',
+      referrer     TEXT NOT NULL DEFAULT '',
+      utm_source   TEXT NOT NULL DEFAULT '',
+      utm_medium   TEXT NOT NULL DEFAULT '',
+      utm_campaign TEXT NOT NULL DEFAULT '',
+      device       TEXT NOT NULL DEFAULT 'unknown',
+      country      TEXT NOT NULL DEFAULT 'XX',
+      params       JSONB NOT NULL DEFAULT '{}'::jsonb,
+      created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS analytics_events_created_idx ON analytics_events (created_at DESC);
+    CREATE INDEX IF NOT EXISTS analytics_events_event_created_idx ON analytics_events (event_name, created_at DESC);
+    CREATE INDEX IF NOT EXISTS analytics_events_session_idx ON analytics_events (session_id, created_at DESC);
+  `);
 }
 
 // DB row -> humara user shape (camelCase, consistent JSON store ke saath).
@@ -934,29 +955,280 @@ async function countLaunchSubscribers() {
   return Number(res.rows[0].count);
 }
 
-async function getAdminStats(ownerEmails = []) {
+function rangeSinceIso(range = '7d') {
+  const now = Date.now();
+  if (range === 'all') return '1970-01-01T00:00:00.000Z';
+  if (range === 'today') {
+    // Current IST midnight converted to UTC ISO
+    const istNow = new Date(now + 19800000);
+    const y = istNow.getUTCFullYear();
+    const m = istNow.getUTCMonth();
+    const d = istNow.getUTCDate();
+    return new Date(Date.UTC(y, m, d) - 19800000).toISOString();
+  }
+  const days = range === '30d' ? 30 : 7;
+  return new Date(now - days * 86400000).toISOString();
+}
+
+function normalizeSourceLabel(utmSource, referrer) {
+  const s = String(utmSource || '').trim();
+  if (s) return s.slice(0, 64);
+  const r = String(referrer || '').trim();
+  if (!r) return 'direct';
+  try {
+    return new URL(r).hostname.replace(/^www\./, '').slice(0, 64) || 'direct';
+  } catch {
+    return r.slice(0, 64);
+  }
+}
+
+async function recordAnalyticsEvent(entry = {}) {
+  const eventName = String(entry.eventName || '').trim().slice(0, 64);
+  if (!eventName) return false;
+  const pathVal = String(entry.path || '/').slice(0, 240);
+  const sessionId = String(entry.sessionId || '').slice(0, 96);
+  const referrer = String(entry.referrer || '').slice(0, 240);
+  const utm = entry.utm && typeof entry.utm === 'object' ? entry.utm : {};
+  const utmSource = String(utm.source || utm.utm_source || '').slice(0, 64);
+  const utmMedium = String(utm.medium || utm.utm_medium || '').slice(0, 64);
+  const utmCampaign = String(utm.campaign || utm.utm_campaign || '').slice(0, 80);
+  const device = String(entry.device || 'unknown').slice(0, 32);
+  const country = String(entry.country || 'XX').toUpperCase().slice(0, 8);
+  const params = entry.params && typeof entry.params === 'object' ? entry.params : {};
+  await pool.query(
+    `INSERT INTO analytics_events
+       (event_name, path, session_id, referrer, utm_source, utm_medium, utm_campaign, device, country, params)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb)`,
+    [eventName, pathVal, sessionId, referrer, utmSource, utmMedium, utmCampaign, device, country, JSON.stringify(params)]
+  );
+  return true;
+}
+
+async function getAdminStats(ownerEmails = [], range = '7d') {
+  const validRange = ['today', '7d', '30d', 'all'].includes(range) ? range : '7d';
+  const sinceIso = rangeSinceIso(validRange);
   const owners = ownerEmails.map((e) => String(e).toLowerCase());
-  const userAgg = await pool.query(
-    `SELECT
-       COUNT(*)::int AS total_users,
-       COUNT(*) FILTER (WHERE (created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date)::int AS new_today_ist,
-       COUNT(*) FILTER (WHERE (created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date AND NOT (LOWER(email) = ANY($1)))::int AS new_non_owner_today_ist,
-       COUNT(*) FILTER (WHERE (updated_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date)::int AS active_today_ist,
-       COUNT(*) FILTER (WHERE (updated_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date AND NOT (LOWER(email) = ANY($1)))::int AS active_non_owner_today_ist,
-       COUNT(*) FILTER (WHERE plan IN ('premium', 'pro'))::int AS paid_users
-     FROM users`,
-    [owners]
-  );
-  const subsRes = await pool.query('SELECT COUNT(*)::int AS c FROM launch_subscribers');
-  const offersRes = await pool.query("SELECT COUNT(*)::int AS c FROM offers WHERE status = 'pending'");
-  const recentRes = await pool.query(
-    `SELECT id, email, plan, created_at, updated_at
-     FROM users
-     ORDER BY created_at DESC
-     LIMIT 10`
-  );
+
+  const [
+    userAgg,
+    subsRes,
+    offersRes,
+    reviewsRes,
+    cardsRes,
+    subsActiveRes,
+    payAggRes,
+    recentUsersRes,
+    recentPaymentsRes,
+    trafficAggRes,
+    dailySeriesRes,
+    funnelRes,
+    topPagesRes,
+    sourcesRawRes,
+    countriesRes,
+    devicesRes,
+    topEventsRes,
+    recentEventsRes,
+  ] = await Promise.all([
+    pool.query(
+      `SELECT
+         COUNT(*)::int AS total_users,
+         COUNT(*) FILTER (WHERE (created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date)::int AS new_today_ist,
+         COUNT(*) FILTER (WHERE (created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date AND NOT (LOWER(email) = ANY($1)))::int AS new_non_owner_today_ist,
+         COUNT(*) FILTER (WHERE (updated_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date)::int AS active_today_ist,
+         COUNT(*) FILTER (WHERE (updated_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date AND NOT (LOWER(email) = ANY($1)))::int AS active_non_owner_today_ist,
+         COUNT(*) FILTER (WHERE created_at >= $2::timestamptz)::int AS range_new_users,
+         COUNT(*) FILTER (WHERE created_at >= $2::timestamptz AND NOT (LOWER(email) = ANY($1)))::int AS range_new_non_owner_users,
+         COUNT(*) FILTER (WHERE updated_at >= $2::timestamptz)::int AS range_active_users,
+         COUNT(*) FILTER (WHERE updated_at >= $2::timestamptz AND NOT (LOWER(email) = ANY($1)))::int AS range_active_non_owner_users,
+         COUNT(*) FILTER (WHERE plan IN ('premium', 'pro'))::int AS paid_users
+       FROM users`,
+      [owners, sinceIso]
+    ),
+    pool.query('SELECT COUNT(*)::int AS c FROM launch_subscribers'),
+    pool.query("SELECT COUNT(*)::int AS c FROM offers WHERE status = 'pending'"),
+    pool.query('SELECT COUNT(*)::int AS c FROM reviews'),
+    pool.query('SELECT COUNT(*)::int AS c FROM cards'),
+    pool.query("SELECT COUNT(*)::int AS c FROM subscriptions WHERE status = 'active'"),
+    pool.query(
+      `SELECT
+         COALESCE(SUM(amount) FILTER (WHERE status = 'paid'), 0)::bigint AS all_time_paise,
+         COALESCE(SUM(amount) FILTER (WHERE status = 'paid' AND created_at >= $1::timestamptz), 0)::bigint AS range_paise,
+         COUNT(*) FILTER (WHERE status = 'paid')::int AS paid_count,
+         COUNT(*) FILTER (WHERE status = 'paid' AND created_at >= $1::timestamptz)::int AS range_paid_count
+       FROM payments`,
+      [sinceIso]
+    ),
+    pool.query(
+      `SELECT u.id, u.email, u.plan, u.email_reports, u.created_at, u.updated_at,
+              COALESCE(c.cnt, 0)::int AS cards_count
+       FROM users u
+       LEFT JOIN (SELECT user_id, COUNT(*)::int AS cnt FROM cards GROUP BY user_id) c ON c.user_id = u.id
+       ORDER BY u.created_at DESC
+       LIMIT 20`
+    ),
+    pool.query(
+      `SELECT p.id, p.amount, p.status, p.rzp_payment_id, p.created_at, u.email
+       FROM payments p
+       LEFT JOIN users u ON u.id = p.user_id
+       ORDER BY p.created_at DESC
+       LIMIT 12`
+    ),
+    pool.query(
+      `SELECT
+         COUNT(*) FILTER (WHERE event_name = 'page_view')::int AS page_views,
+         COUNT(DISTINCT NULLIF(session_id, ''))::int AS visitors,
+         COUNT(*)::int AS total_events
+       FROM analytics_events
+       WHERE created_at >= $1::timestamptz`,
+      [sinceIso]
+    ),
+    pool.query(
+      `WITH days AS (
+         SELECT generate_series(
+           (NOW() AT TIME ZONE 'Asia/Kolkata')::date - INTERVAL '13 days',
+           (NOW() AT TIME ZONE 'Asia/Kolkata')::date,
+           INTERVAL '1 day'
+         )::date AS d
+       ),
+       ev AS (
+         SELECT
+           (created_at AT TIME ZONE 'Asia/Kolkata')::date AS d,
+           COUNT(*) FILTER (WHERE event_name = 'page_view')::int AS page_views,
+           COUNT(DISTINCT NULLIF(session_id, ''))::int AS visitors
+         FROM analytics_events
+         WHERE (created_at AT TIME ZONE 'Asia/Kolkata')::date >= (NOW() AT TIME ZONE 'Asia/Kolkata')::date - INTERVAL '13 days'
+         GROUP BY 1
+       ),
+       us AS (
+         SELECT
+           (created_at AT TIME ZONE 'Asia/Kolkata')::date AS d,
+           COUNT(*) FILTER (WHERE NOT (LOWER(email) = ANY($1)))::int AS signups
+         FROM users
+         WHERE (created_at AT TIME ZONE 'Asia/Kolkata')::date >= (NOW() AT TIME ZONE 'Asia/Kolkata')::date - INTERVAL '13 days'
+         GROUP BY 1
+       )
+       SELECT
+         to_char(days.d, 'YYYY-MM-DD') AS date,
+         to_char(days.d, 'DD Mon') AS label,
+         COALESCE(ev.visitors, 0)::int AS visitors,
+         COALESCE(ev.page_views, 0)::int AS page_views,
+         COALESCE(us.signups, 0)::int AS signups
+       FROM days
+       LEFT JOIN ev ON ev.d = days.d
+       LEFT JOIN us ON us.d = days.d
+       ORDER BY days.d ASC`,
+      [owners]
+    ),
+    pool.query(
+      `SELECT
+         COUNT(*) FILTER (WHERE event_name = 'page_view')::int AS page_views,
+         COUNT(*) FILTER (WHERE event_name IN ('calc_platform','lounge_check','compare_add','ai_query','scorecard_share','shop_earn_click'))::int AS tool_interactions,
+         COUNT(*) FILTER (WHERE event_name = 'ai_query')::int AS ai_queries,
+         COUNT(*) FILTER (WHERE event_name = 'pricing_view')::int AS pricing_views,
+         COUNT(*) FILTER (WHERE event_name IN ('signin_page_view','payment_signin_gate'))::int AS signin_starts,
+         COUNT(*) FILTER (WHERE event_name = 'signin_success')::int AS signins,
+         COUNT(*) FILTER (WHERE event_name IN ('upgrade_click','payment_checkout_opened'))::int AS checkout_opens,
+         COUNT(*) FILTER (WHERE event_name = 'payment_success')::int AS purchases,
+         COUNT(*) FILTER (WHERE event_name IN ('affiliate_outbound_click','shop_earn_click'))::int AS affiliate_clicks,
+         COUNT(*) FILTER (WHERE event_name = 'notify_submit')::int AS notify_submits
+       FROM analytics_events
+       WHERE created_at >= $1::timestamptz`,
+      [sinceIso]
+    ),
+    pool.query(
+      `SELECT
+         path,
+         COUNT(*) FILTER (WHERE event_name = 'page_view')::int AS views,
+         COUNT(DISTINCT NULLIF(session_id, ''))::int AS visitors
+       FROM analytics_events
+       WHERE created_at >= $1::timestamptz AND event_name = 'page_view'
+       GROUP BY path
+       ORDER BY views DESC, visitors DESC
+       LIMIT 12`,
+      [sinceIso]
+    ),
+    pool.query(
+      `SELECT utm_source, referrer, session_id
+       FROM analytics_events
+       WHERE created_at >= $1::timestamptz AND event_name = 'page_view'`,
+      [sinceIso]
+    ),
+    pool.query(
+      `SELECT
+         country,
+         COUNT(*) FILTER (WHERE event_name = 'page_view')::int AS views,
+         COUNT(DISTINCT NULLIF(session_id, ''))::int AS visitors
+       FROM analytics_events
+       WHERE created_at >= $1::timestamptz
+       GROUP BY country
+       ORDER BY visitors DESC, views DESC
+       LIMIT 10`,
+      [sinceIso]
+    ),
+    pool.query(
+      `SELECT
+         device,
+         COUNT(*) FILTER (WHERE event_name = 'page_view')::int AS views,
+         COUNT(DISTINCT NULLIF(session_id, ''))::int AS visitors
+       FROM analytics_events
+       WHERE created_at >= $1::timestamptz
+       GROUP BY device
+       ORDER BY visitors DESC, views DESC`,
+      [sinceIso]
+    ),
+    pool.query(
+      `SELECT
+         event_name,
+         COUNT(*)::int AS count,
+         COUNT(DISTINCT NULLIF(session_id, ''))::int AS visitors
+       FROM analytics_events
+       WHERE created_at >= $1::timestamptz
+       GROUP BY event_name
+       ORDER BY count DESC
+       LIMIT 15`,
+      [sinceIso]
+    ),
+    pool.query(
+      `SELECT id, event_name, path, country, device, referrer, utm_source, session_id, params, created_at
+       FROM analytics_events
+       ORDER BY created_at DESC
+       LIMIT 30`
+    ),
+  ]);
+
+  // Fold sources in JS by clean domain / utm_source
+  const sourceMap = new Map();
+  for (const row of sourcesRawRes.rows) {
+    const src = normalizeSourceLabel(row.utm_source, row.referrer);
+    let rec = sourceMap.get(src);
+    if (!rec) {
+      rec = { source: src, views: 0, sessions: new Set() };
+      sourceMap.set(src, rec);
+    }
+    rec.views += 1;
+    if (row.session_id) rec.sessions.add(row.session_id);
+  }
+  const topSources = [...sourceMap.values()]
+    .map((r) => ({ source: r.source, views: r.views, visitors: r.sessions.size || r.views }))
+    .sort((a, b) => b.visitors - a.visitors || b.views - a.views)
+    .slice(0, 10);
+
+  const maskEmail = (rawEmail) => {
+    const email = String(rawEmail || '');
+    const isOwner = owners.includes(email.toLowerCase());
+    if (!email) return { label: '—', isOwner: false };
+    const [local = '', domain = ''] = email.split('@');
+    return { label: isOwner ? email : `${local.slice(0, 3)}***@${domain}`, isOwner };
+  };
+
   const u = userAgg.rows[0] || {};
+  const t = trafficAggRes.rows[0] || {};
+  const p = payAggRes.rows[0] || {};
+  const f = funnelRes.rows[0] || {};
+
   return {
+    range: validRange,
+    sinceIso,
     totalUsers: u.total_users || 0,
     newTodayIst: u.new_today_ist || 0,
     newNonOwnerTodayIst: u.new_non_owner_today_ist || 0,
@@ -965,16 +1237,86 @@ async function getAdminStats(ownerEmails = []) {
     paidUsers: u.paid_users || 0,
     subscribersTotal: subsRes.rows[0]?.c || 0,
     pendingOffers: offersRes.rows[0]?.c || 0,
-    recentUsers: recentRes.rows.map((r) => {
-      const email = String(r.email || '');
-      const isOwner = owners.includes(email.toLowerCase());
-      const [local = '', domain = ''] = email.split('@');
-      const masked = isOwner ? email : `${local.slice(0, 3)}***@${domain}`;
+    traffic: {
+      visitors: t.visitors || 0,
+      pageViews: t.page_views || 0,
+      totalEvents: t.total_events || 0,
+      rangeNewUsers: u.range_new_users || 0,
+      rangeNewNonOwnerUsers: u.range_new_non_owner_users || 0,
+      rangeActiveUsers: u.range_active_users || 0,
+      rangeActiveNonOwnerUsers: u.range_active_non_owner_users || 0,
+      totalSyncedCards: cardsRes.rows[0]?.c || 0,
+      activeSubsCount: subsActiveRes.rows[0]?.c || 0,
+      reviewsTotal: reviewsRes.rows[0]?.c || 0,
+      pendingOffers: offersRes.rows[0]?.c || 0,
+    },
+    revenue: {
+      rangeInr: Math.round(Number(p.range_paise || 0) / 100),
+      allTimeInr: Math.round(Number(p.all_time_paise || 0) / 100),
+      paidPaymentsCount: p.paid_count || 0,
+      rangePaidCount: p.range_paid_count || 0,
+    },
+    funnel: {
+      pageViews: f.page_views || 0,
+      toolInteractions: f.tool_interactions || 0,
+      aiQueries: f.ai_queries || 0,
+      pricingViews: f.pricing_views || 0,
+      signInStarts: f.signin_starts || 0,
+      signIns: f.signins || 0,
+      checkoutOpens: f.checkout_opens || 0,
+      purchases: f.purchases || 0,
+      affiliateClicks: f.affiliate_clicks || 0,
+      notifySubmits: f.notify_submits || 0,
+    },
+    dailySeries: dailySeriesRes.rows.map((r) => ({
+      date: r.date,
+      label: r.label,
+      visitors: r.visitors || 0,
+      pageViews: r.page_views || 0,
+      signups: r.signups || 0,
+    })),
+    topPages: topPagesRes.rows,
+    topSources,
+    countries: countriesRes.rows,
+    devices: devicesRes.rows,
+    topEvents: topEventsRes.rows.map((r) => ({
+      eventName: r.event_name,
+      count: r.count || 0,
+      visitors: r.visitors || 0,
+    })),
+    recentEvents: recentEventsRes.rows.map((r) => ({
+      id: r.id,
+      eventName: r.event_name,
+      path: r.path,
+      country: r.country,
+      device: r.device,
+      referrer: r.referrer,
+      utmSource: r.utm_source,
+      sessionId: r.session_id,
+      params: r.params || {},
+      createdAt: r.created_at,
+    })),
+    recentPayments: recentPaymentsRes.rows.map((r) => {
+      const m = maskEmail(r.email);
       return {
         id: r.id,
-        label: masked,
-        isOwner,
+        userLabel: m.label,
+        isOwner: m.isOwner,
+        amountInr: Math.round(Number(r.amount || 0) / 100),
+        status: r.status,
+        rzpPaymentId: r.rzp_payment_id || '',
+        createdAt: r.created_at,
+      };
+    }),
+    recentUsers: recentUsersRes.rows.map((r) => {
+      const m = maskEmail(r.email);
+      return {
+        id: r.id,
+        label: m.label,
+        isOwner: m.isOwner,
         plan: r.plan,
+        cardsCount: r.cards_count || 0,
+        emailReports: Boolean(r.email_reports),
         createdAt: r.created_at,
         updatedAt: r.updated_at,
       };
@@ -995,5 +1337,5 @@ module.exports = {
   createOffer, listOffers, updateOfferStatus, updateOfferContent, countOffersByUser,
   addWatchword, removeWatchword, listWatchwords, countWatchwords, listAllWatchwords,
   createNotification, listNotifications, markAllNotificationsRead,
-  addLaunchSubscriber, countLaunchSubscribers, getAdminStats,
+  addLaunchSubscriber, countLaunchSubscribers, recordAnalyticsEvent, getAdminStats,
 };

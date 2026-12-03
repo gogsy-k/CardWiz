@@ -1,4 +1,5 @@
 const BOT_UA_RE = /HeadlessChrome|Playwright|Puppeteer|Selenium|PhantomJS|Lighthouse|curl|wget|python-requests/i;
+const BACKEND_TRACK_URL = "https://cardwiz-backend.onrender.com/analytics/track";
 
 export async function onRequestPost(context) {
   try {
@@ -30,7 +31,7 @@ export async function onRequestPost(context) {
     const cfCountry = context.request.headers.get("CF-IPCountry") || "XX";
     const entry = {
       ts: new Date().toISOString(),
-      event: eventName,
+      eventName,
       path: path || "/",
       country: cfCountry,
       device: device || "unknown",
@@ -42,6 +43,22 @@ export async function onRequestPost(context) {
 
     // Visible in Cloudflare Pages Real-time Logs / Analytics
     console.log("[CardWiz Telemetry]", JSON.stringify(entry));
+
+    // Persist asynchronously in Render Postgres without slowing client beacon
+    const forward = fetch(BACKEND_TRACK_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "User-Agent": ua || "CardWiz-Edge-Telemetry/1.0",
+      },
+      body: JSON.stringify(entry),
+      signal: AbortSignal.timeout(4500),
+    }).catch(() => {});
+
+    if (typeof context.waitUntil === "function") {
+      context.waitUntil(forward);
+    }
+
     return Response.json({ ok: true });
   } catch {
     return Response.json({ ok: false }, { status: 200 });

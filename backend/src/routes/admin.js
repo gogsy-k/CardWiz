@@ -134,7 +134,8 @@ router.get('/stats', requireAdmin, async (req, res) => {
   try {
     const admins = await db.admins.list();
     const excludeEmails = [...config.superAdminEmails, ...admins.map((a) => a.email)];
-    const stats = await db.stats.adminSummary(excludeEmails);
+    const range = typeof req.query.range === 'string' ? req.query.range : '7d';
+    const stats = await db.stats.adminSummary(excludeEmails, range);
     res.json({ stats });
   } catch (err) {
     console.error('[admin/stats]', err.message);
