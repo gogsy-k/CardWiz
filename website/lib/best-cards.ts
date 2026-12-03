@@ -27,6 +27,8 @@ export const BEST_CARD_CATEGORIES: BestCategory[] = [
   { slug: "hotels",         category: "hotels",          label: "Hotels",          blurb: "hotel bookings" },
   { slug: "entertainment",  category: "entertainment",   label: "Entertainment",   blurb: "OTT and entertainment" },
   { slug: "utilities",      category: "utilities",       label: "Utility Bills",   blurb: "utility and bill payments" },
+  { slug: "offline",        category: "offline",         label: "Offline & POS Shopping", blurb: "in-store and offline POS swipes" },
+  { slug: "uber",           category: "uber",            label: "Uber & Cab Rides", blurb: "Uber rides and daily cab commutes" },
   { slug: "upi",            category: "upi",             label: "RuPay UPI Payments", blurb: "UPI QR scan and merchant payments" },
   { slug: "lifetime-free",  category: "lifetime_free",   label: "Lifetime Free",   blurb: "₹0 annual fee credit cards" },
 ];

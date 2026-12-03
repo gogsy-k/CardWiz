@@ -4,7 +4,7 @@ import { getCards } from "@/lib/cards";
 import PortfolioAuditClient from "@/components/PortfolioAuditClient";
 
 export const metadata: Metadata = {
-  title: "Free Credit Card Portfolio Audit & Missed Cashback Calculator (2026)",
+  title: "Free Credit Card Audit & Cashback Calculator",
   description:
     "Check in 30 seconds how much cashback you are missing on your current Indian credit cards. No login, no OTP — instant category cheat sheet and upgrade math.",
   alternates: { canonical: "/audit" },

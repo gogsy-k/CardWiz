@@ -19,6 +19,10 @@ export function generateStaticParams() {
   return COMPARE_PAIRS.map(([a, b]) => ({ pair: pairToSlug(a, b) }));
 }
 
+function shortCardName(name: string): string {
+  return name.replace(/\s+(Credit|Debit)\s+Card$/i, "").replace(/\s+Card$/i, "");
+}
+
 export async function generateMetadata(props: {
   params: Promise<{ pair: string }>;
 }): Promise<Metadata> {
@@ -27,7 +31,8 @@ export async function generateMetadata(props: {
   if (!ids) return { title: "Not found" };
   const [a, b] = await Promise.all([getCard(ids[0]), getCard(ids[1])]);
   if (!a || !b) return { title: "Not found" };
-  const title = `${a.name} vs ${b.name} — Which Is Better? (${YEAR})`;
+  const shortTitle = `${shortCardName(a.name)} vs ${shortCardName(b.name)} (${YEAR})`;
+  const title = shortTitle.length <= 50 ? shortTitle : `${shortCardName(a.name)} vs ${shortCardName(b.name)}`;
   const description = `Side-by-side comparison of ${a.name} vs ${b.name} — reward rate, annual fee, fee waiver, and bonus categories for ${YEAR}.`;
   return {
     title,

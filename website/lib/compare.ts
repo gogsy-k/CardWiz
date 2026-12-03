@@ -24,8 +24,19 @@ export const COMPARE_PAIRS: [string, string][] = [
   ["hdfc-swiggy", "sbi-cashback"],
   ["tataneu-infinity-hdfc", "jupiter-edge-csb"],
   ["scapia-federal", "axis-atlas"],
-  ["sbi-cashback", "hdfc-millennia"],
   ["axis-ace", "amazon-pay-icici"],
+  ["axis-ace", "sbi-cashback"],
+  ["axis-airtel", "sbi-cashback"],
+  ["hdfc-regalia-gold", "axis-atlas"],
+  ["amex-platinum-travel", "axis-atlas"],
+  ["hdfc-swiggy", "hdfc-millennia"],
+  ["hdfc-diners-black", "hdfc-infinia"],
+  ["scapia-federal", "ixigo-au"],
+  ["icici-sapphiro", "hdfc-regalia-gold"],
+  ["kiwi-sbm", "tataneu-infinity-hdfc"],
+  ["sbi-simplyclick", "amazon-pay-icici"],
+  ["sbi-bpcl-octane", "idfc-first-hpcl-power"],
+  ["onecard", "idfc-first-millennia"],
 ];
 
 export function pairToSlug(a: string, b: string): string {

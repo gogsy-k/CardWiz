@@ -7,9 +7,10 @@ import { BEST_CARD_CATEGORIES } from "@/lib/best-cards";
 import { COMPARE_PAIRS, pairToSlug } from "@/lib/compare";
 
 export const metadata: Metadata = {
-  title: "Find the best card — 195+ Indian credit & debit cards",
+  title: "Best Credit & Debit Cards India (195+ Compared)",
   description:
     "Browse and compare 195+ Indian credit and debit cards by reward rate, annual fee, cashback/points/miles, and category — free on CardWiz.",
+  alternates: { canonical: "/cards" },
 };
 
 export default async function CardsPage() {

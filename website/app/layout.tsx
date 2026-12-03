@@ -42,6 +42,20 @@ const SITE_LD = {
       inLanguage: "en-IN",
       publisher: { "@id": "https://cardwiz.in/#org" },
     },
+    {
+      "@type": "SoftwareApplication",
+      name: "CardWiz",
+      applicationCategory: "FinanceApplication",
+      operatingSystem: "Web, Chrome",
+      url: "https://cardwiz.in",
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "INR",
+      },
+      description:
+        "India's privacy-first credit & debit card recommendation engine, missed cashback auditor, and 2026 airport lounge spend checker.",
+    },
   ],
 };
 
@@ -112,13 +126,8 @@ export default function RootLayout({
   const clarityId = process.env.NEXT_PUBLIC_CLARITY_ID;
 
   return (
-    <html lang="en" className={`${jakarta.variable} ${fraunces.variable} ${jetbrains.variable} h-full antialiased`}>
+    <html lang="en-IN" className={`${jakarta.variable} ${fraunces.variable} ${jetbrains.variable} h-full antialiased`}>
       <head>
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1554196751103834"
-          crossOrigin="anonymous"
-        />
         {(gaId || clarityId) && (
           <script
             dangerouslySetInnerHTML={{
@@ -141,6 +150,12 @@ export default function RootLayout({
         )}
       </head>
       <body className="flex min-h-full flex-col bg-bg text-fg">
+        <Script
+          id="cw-adsense"
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1554196751103834"
+          strategy="lazyOnload"
+          crossOrigin="anonymous"
+        />
         <JsonLd data={SITE_LD} />
         <LangProvider>
           <AuthProvider>

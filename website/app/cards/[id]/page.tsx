@@ -17,6 +17,7 @@ import Reveal from "@/components/motion/Reveal";
 import JsonLd from "@/components/JsonLd";
 import TrackedLink from "@/components/TrackedLink";
 import { cardApplyUrl } from "@/lib/affiliate";
+import { COMPARE_PAIRS, pairToSlug } from "@/lib/compare";
 
 export async function generateStaticParams() {
   const cards = await getCards();
@@ -27,8 +28,10 @@ export async function generateMetadata(props: PageProps<"/cards/[id]">): Promise
   const { id } = await props.params;
   const card = await getCard(id);
   if (!card) return { title: "Card not found" };
+  const longTitle = `${card.name} — Rewards & Fees (2026)`;
+  const title = longTitle.length <= 50 ? longTitle : `${card.name} (${TYPE_LABEL[card.type]})`;
   return {
-    title: `${card.name} — rewards, fees & benefits`,
+    title,
     description: `Full details for ${card.name} (${card.bank}) — up to ${topRate(card)}% reward rate, annual fee ${formatFee(card)}, ${TYPE_LABEL[card.type]}. Compare reward categories and rates on CardWiz.`,
     alternates: { canonical: `/cards/${id}` },
   };
@@ -40,9 +43,48 @@ export default async function CardDetail(props: PageProps<"/cards/[id]">) {
   if (!card) notFound();
 
   const all = await getCards();
+  const byId = new Map(all.map((c) => [c.id, c]));
   const related = all
     .filter((c) => c.bank === card.bank && c.id !== card.id)
     .slice(0, 3);
+  const compareLinks = COMPARE_PAIRS.filter(([a, b]) => a === card.id || b === card.id)
+    .map(([a, b]) => {
+      const other = byId.get(a === card.id ? b : a);
+      return other ? { slug: pairToSlug(a, b), otherName: other.name } : null;
+    })
+    .filter((x): x is { slug: string; otherName: string } => Boolean(x))
+    .slice(0, 4);
+
+  const topCategories = card.rules
+    .flatMap((r) => r.categories.map((c) => prettyCategory(c)))
+    .filter((v, i, a) => a.indexOf(v) === i)
+    .slice(0, 4);
+
+  const cardFaqs = [
+    {
+      q: `What is the annual fee and waiver spend for ${card.name}?`,
+      a:
+        !card.annualFee || card.annualFee === 0
+          ? `${card.name} (${card.bank}) has ₹0 annual fee (lifetime-free).`
+          : card.feeWaiverSpend
+            ? `${card.name} carries an annual fee of ${formatFee(card)}, waived on ₹${card.feeWaiverSpend.toLocaleString("en-IN")} annual spend.`
+            : `${card.name} carries an annual fee of ${formatFee(card)}. Check official ${card.bank} terms for milestone waivers.`,
+    },
+    {
+      q: `Which spends give the highest rewards on ${card.name}?`,
+      a:
+        topCategories.length > 0
+          ? `${card.name} earns up to ${topRate(card)}% effective ${TYPE_LABEL[card.type].toLowerCase()} across ${topCategories.join(", ")}, and ${card.baseRate}% base rate on other eligible spends.`
+          : `${card.name} earns ${card.baseRate}% base ${TYPE_LABEL[card.type].toLowerCase()} on eligible spends.`,
+    },
+    {
+      q: `Which transactions are excluded from rewards on ${card.name}?`,
+      a:
+        card.exclusions.length > 0
+          ? `Rewards generally exclude ${card.exclusions.map((e) => prettyCategory(e)).join(", ")}. Check category caps before large payments.`
+          : `Standard bank exclusions (such as cash advances, EMI conversion fees, and wallet loads where applicable) follow ${card.bank} policy.`,
+    },
+  ];
 
   const stats = [
     { value: `${topRate(card)}%`, label: "Top reward rate", countTo: topRate(card), suffix: "%" },
@@ -77,6 +119,17 @@ export default async function CardDetail(props: PageProps<"/cards/[id]">) {
             { "@type": "ListItem", position: 2, name: "Cards", item: "https://cardwiz.in/cards" },
             { "@type": "ListItem", position: 3, name: card.name, item: `https://cardwiz.in/cards/${card.id}` },
           ],
+        }}
+      />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: cardFaqs.map((f) => ({
+            "@type": "Question",
+            name: f.q,
+            acceptedAnswer: { "@type": "Answer", text: f.a },
+          })),
         }}
       />
       <Link href="/cards" className="text-sm text-muted hover:text-subtle">
@@ -202,6 +255,35 @@ export default async function CardDetail(props: PageProps<"/cards/[id]">) {
       <div className="mt-12">
         <CardReviews cardId={id} />
       </div>
+
+      {/* Head-to-head Comparisons */}
+      {compareLinks.length > 0 && (
+        <section className="mt-12">
+          <h2 className="text-xl font-extrabold">Compare {card.name}</h2>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {compareLinks.map((c) => (
+              <Link
+                key={c.slug}
+                href={`/compare/${c.slug}`}
+                className="rounded-full border border-border bg-surface2 px-4 py-2 text-xs font-medium text-subtle transition-colors hover:border-accent hover:text-fg"
+              >
+                {card.name} vs {c.otherName} →
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* FAQs */}
+      <section className="mt-12 space-y-3">
+        <h2 className="text-xl font-extrabold">Frequently Asked Questions</h2>
+        {cardFaqs.map((f) => (
+          <div key={f.q} className="rounded-2xl border border-border bg-surface2 p-5">
+            <h3 className="font-bold">{f.q}</h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-subtle">{f.a}</p>
+          </div>
+        ))}
+      </section>
 
       {card.lastVerified && (
         <p className="mt-10 text-center text-xs text-muted">

@@ -3,7 +3,7 @@ import Link from "next/link";
 import PointsCalcClient from "@/components/PointsCalcClient";
 
 export const metadata: Metadata = {
-  title: "Credit Card Reward Points to Rupees (₹) Value Calculator India (2026)",
+  title: "Credit Card Points to ₹ Value Calculator India",
   description:
     "Convert HDFC Infinia/Regalia points, Axis EDGE Miles, Amex MR, Tata NeuCoins, and SBI Reward Points into exact INR (₹) value across cash, SmartBuy, and airline transfers.",
   alternates: { canonical: "/points-calculator" },

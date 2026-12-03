@@ -435,6 +435,39 @@ export default function HomeContent({
         </section>
       )}
 
+      {/* 7b. VISIBLE FAQS (matches Home FAQPage JSON-LD) */}
+      <section className="mx-auto max-w-4xl px-6 pb-16">
+        <h2 className="text-center text-2xl font-extrabold text-fg sm:text-3xl">
+          Frequently Asked Questions
+        </h2>
+        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          <div className="cw-card rounded-2xl p-5">
+            <h3 className="text-sm font-bold text-fg">Does CardWiz ask for my card number, CVV, or bank login?</h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-subtle">
+              Never. You select cards by name or pick categories in the free audit and quiz — zero card numbers, CVVs, OTPs, or net-banking credentials are ever requested.
+            </p>
+          </div>
+          <div className="cw-card rounded-2xl p-5">
+            <h3 className="text-sm font-bold text-fg">How many Indian credit and debit cards does CardWiz compare?</h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-subtle">
+              CardWiz tracks {total}+ Indian credit and debit cards across {banks}+ banks including HDFC, SBI, ICICI, Axis, Amex, IDFC, Kotak, and RuPay UPI cards.
+            </p>
+          </div>
+          <div className="cw-card rounded-2xl p-5">
+            <h3 className="text-sm font-bold text-fg">Can I check 2026 airport lounge spend rules and missed cashback for free?</h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-subtle">
+              Yes. Our 2026 Airport Lounge Spend Checker, Portfolio Cashback Audit, Reward Points to ₹ Calculator, and Card Finder Quiz are 100% free with no sign-in required.
+            </p>
+          </div>
+          <div className="cw-card rounded-2xl p-5">
+            <h3 className="text-sm font-bold text-fg">How is CardWiz different from generic blog lists?</h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-subtle">
+              CardWiz computes net effective ₹ return after reward caps, exclusions, and point transfer values (such as SmartBuy and EDGE Miles) rather than headline multipliers.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* 8. BOTTOM CALL TO ACTION */}
       <section className="mx-auto max-w-4xl px-6 pb-20 text-center">
         <div className="cw-card rounded-3xl p-8 sm:p-12">

@@ -2,6 +2,7 @@ import { getCards, type Card } from "@/lib/cards";
 import { getPosts } from "@/lib/posts";
 import HomeContent from "@/components/HomeContent";
 import ShopAndEarn from "@/components/ShopAndEarn";
+import JsonLd from "@/components/JsonLd";
 
 // Popular cards powering the homepage Savings Calculator (kept small — not all 195).
 const CALC_CARD_IDS = [
@@ -31,8 +32,38 @@ export default async function Home() {
     return c;
   }).filter((c): c is Card => Boolean(c));
 
+  const homeFaqs = [
+    {
+      q: "Does CardWiz ask for my card number, CVV, or bank login?",
+      a: "Never. You select cards by name or pick categories in the free audit and quiz — zero card numbers, CVVs, OTPs, or net-banking credentials are ever requested.",
+    },
+    {
+      q: "How many Indian credit and debit cards does CardWiz compare?",
+      a: `CardWiz currently tracks ${total}+ Indian credit and debit cards across ${banks}+ banks including HDFC, SBI, ICICI, Axis, Amex, IDFC, Kotak, and RuPay UPI cards.`,
+    },
+    {
+      q: "Can I check 2026 airport lounge spend criteria and missed cashback for free?",
+      a: "Yes. Our 2026 Airport Lounge Spend Checker, Portfolio Cashback Audit, Reward Points to ₹ Calculator, and 2-minute Card Finder Quiz are all 100% free with no sign-in required.",
+    },
+    {
+      q: "How is CardWiz different from generic blog lists?",
+      a: "CardWiz computes net effective ₹ return after reward caps, exclusions, and point transfer values (such as SmartBuy and EDGE Miles) rather than quoting headline point multipliers.",
+    },
+  ];
+
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: homeFaqs.map((f) => ({
+            "@type": "Question",
+            name: f.q,
+            acceptedAnswer: { "@type": "Answer", text: f.a },
+          })),
+        }}
+      />
       <HomeContent
         total={total}
         credit={credit}

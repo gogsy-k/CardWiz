@@ -3,7 +3,7 @@ import Link from "next/link";
 import LoungeCheckerClient from "@/components/LoungeCheckerClient";
 
 export const metadata: Metadata = {
-  title: "Airport Lounge Spend Criteria Checker India (2026 Rules)",
+  title: "Airport Lounge Spend Checker India (2026)",
   description:
     "Check 2026 airport lounge quarterly spend requirements for HDFC Regalia Gold, Millennia, ICICI Coral/Sapphiro, Axis, SBI, and Scapia before reaching the airport.",
   alternates: { canonical: "/lounge-checker" },
