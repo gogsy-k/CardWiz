@@ -494,7 +494,7 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     pay_refresh: "Refresh",
     pay_install_hint: "Install the extension to start seeing the best card at checkout.",
     plan_note:
-      "Premium is live — pay securely via Razorpay (UPI / cards / netbanking). Pro launching soon. Prices in INR.",
+      "Premium and Pro are both live — pay securely via Razorpay (UPI / cards / netbanking). Yearly: Premium ₹399, Pro ₹799. Prices in INR.",
 
     // Pricing — FAQ
     faq_h: "FAQ",
@@ -1091,7 +1091,7 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     pay_refresh: "Refresh",
     pay_install_hint: "Extension install karo — tabhi checkout pe best card dikhega.",
     plan_note:
-      "Premium live hai — Razorpay se secure pay karo (UPI / cards / netbanking). Pro jald aa raha. Prices INR mein.",
+      "Premium aur Pro dono live hain — Razorpay se secure pay karo (UPI / cards / netbanking). Yearly: Premium ₹399, Pro ₹799. Prices INR mein.",
 
     // Pricing — FAQ
     faq_h: "Sawaal-jawaab",
@@ -1688,7 +1688,7 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     pay_refresh: "Refresh",
     pay_install_hint: "Extension install करो — तभी checkout पे best card दिखेगा।",
     plan_note:
-      "Premium live है — Razorpay से secure pay करें (UPI / cards / netbanking)। Pro जल्द आ रहा। कीमतें INR में।",
+      "Premium और Pro दोनों live हैं — Razorpay से secure pay करें (UPI / cards / netbanking)। Yearly: Premium ₹399, Pro ₹799। कीमतें INR में।",
 
     // Pricing — FAQ
     faq_h: "सवाल-जवाब",

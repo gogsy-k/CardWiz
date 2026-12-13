@@ -20,7 +20,7 @@ services:
       - key: PREMIUM_MONTHLY_INR
         value: "49"
       - key: PREMIUM_YEARLY_INR
-        value: "299"
+        value: "399"             # must match website/lib/plans.ts (pricing page shows ₹399/yr)
       - key: PREMIUM_TRIAL_DAYS
         value: "30"
       # Secrets — Render UI mein daalo (git mein nahi jaate)

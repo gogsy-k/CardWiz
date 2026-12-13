@@ -84,10 +84,37 @@ function bestRateForCard(card, categories) {
   return best;
 }
 
+// Invite-only / super-premium cards shouldn't crowd everyday answers
+// (same rule as the website's Portfolio Audit).
+const isEverydayCard = (c) =>
+  (c.annualFee ?? 0) < 15000 && !/burgundy|private|aurum|reserve/i.test(c.name || '');
+
+// With an amount, rank by the ₹ actually earned after the monthly cap,
+// so a 8% card capped at ₹200 doesn't beat a 5.33% card capped at ₹600.
+function bestRewardForCard(card, categories, amount) {
+  if (!amount) return bestRateForCard(card, categories);
+  let best = 0;
+  const cats = categories.length ? categories : [null];
+  for (const cat of cats) {
+    const rule = cat ? (card.rules || []).find((r) => r.categories?.includes(cat)) : null;
+    const rate = rule ? (rule.effectiveRate || card.baseRate || 0) : (card.baseRate || 0);
+    let reward = (amount * rate) / 100;
+    const cap = rule ? rule.monthlyCapValue : card.baseMonthlyCapValue;
+    if (cap && reward > cap) reward = cap;
+    if (reward > best) best = reward;
+  }
+  return best;
+}
+
 function preFilter(query, catalogCards, maxResults = 5) {
   const categories = detectCategories(query);
-  const scored = catalogCards.map((c) => ({ card: c, score: bestRateForCard(c, categories) }));
-  scored.sort((a, b) => b.score - a.score);
+  const amount = parseAmount(query);
+  const pool = catalogCards.filter(isEverydayCard);
+  const scored = (pool.length ? pool : catalogCards).map((c) => ({
+    card: c,
+    score: bestRewardForCard(c, categories, amount),
+  }));
+  scored.sort((a, b) => b.score - a.score || (a.card.annualFee ?? 0) - (b.card.annualFee ?? 0));
   return { topCards: scored.slice(0, maxResults).map((x) => x.card), categories };
 }
 
@@ -101,16 +128,54 @@ function cardLine(card, categories) {
   return `- ${card.name} (${card.bank || ''}): ${rateStr}`;
 }
 
+// Readable names for the catalog's internal category ids (used in replies).
+const CATEGORY_NAMES = {
+  amazon: 'Amazon', flipkart: 'Flipkart', myntra: 'Myntra', online_shopping: 'online shopping',
+  food_delivery: 'food delivery', dining: 'dining', grocery: 'groceries', uber: 'Uber', cab: 'cabs',
+  travel: 'travel', flights: 'flights', hotels: 'hotels', fuel: 'fuel', entertainment: 'entertainment',
+  gaming: 'gaming', healthcare: 'healthcare', international: 'international spends',
+  lounge_access: 'lounge access', education: 'education', insurance: 'insurance', utilities: 'bills',
+};
+const catName = (c) => CATEGORY_NAMES[c] || String(c).replace(/_/g, ' ');
+
+// "₹500", "Rs 30,000", "30000 rupees", "30k rupees" → number of rupees, or null.
+function parseAmount(query) {
+  const m = String(query).match(
+    /(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d+)?)\s*(k)?|([\d,]+(?:\.\d+)?)\s*(k)?\s*(?:rupees|rs\b|inr)/i,
+  );
+  if (!m) return null;
+  const num = Number(String(m[1] || m[3]).replace(/,/g, ''));
+  if (!Number.isFinite(num) || num <= 0) return null;
+  return (m[2] || m[4]) ? num * 1000 : num;
+}
+
+function fallbackLine(card, categories, amount) {
+  const rule = (card.rules || []).find((r) => categories.some((cat) => r.categories?.includes(cat)));
+  const rate = rule ? rule.effectiveRate : (card.baseRate || 0);
+  const where = rule
+    ? catName(categories.find((cat) => rule.categories?.includes(cat)))
+    : 'this spend (base rate)';
+  let line = `• ${card.name}: ${rate}% on ${where}`;
+  if (amount) {
+    let reward = (amount * rate) / 100;
+    if (rule?.monthlyCapValue && reward > rule.monthlyCapValue) reward = rule.monthlyCapValue;
+    line += `, about ₹${Math.round(reward).toLocaleString('en-IN')} back on ₹${Math.round(amount).toLocaleString('en-IN')}`;
+  }
+  if (rule?.monthlyCapValue) line += ` (cap ₹${rule.monthlyCapValue.toLocaleString('en-IN')}/month)`;
+  return line;
+}
+
 function buildFallbackReply({ query, topCards, categories, walletCards }) {
   if (!topCards.length) {
     return 'I could not find a strong catalog match for that query yet. Try naming a merchant or category like Amazon, Flipkart, Swiggy, Fuel, Travel, or Utilities, and double-check terms on the bank site before applying.';
   }
-  const catText = categories.length ? categories.join(', ') : 'general spends';
+  const amount = parseAmount(query);
+  const what = categories.length ? catName(categories[0]) : 'this spend';
   const lines = topCards.slice(0, 3).map((c) => {
     const owned = walletCards.some((w) => w.id === c.id || w.cardId === c.id) ? ' (in your wallet)' : '';
-    return `${cardLine(c, categories)}${owned}`;
+    return `${fallbackLine(c, categories, amount)}${owned}`;
   });
-  return `Top picks for ${catText}:\n${lines.join('\n')}\nVerify final caps and exclusions on the issuer's official page before spending or applying.`;
+  return `Best cards for ${what}:\n${lines.join('\n')}\n\nCaps and exclusions change, so check the bank's page before you apply.`;
 }
 
 async function chat({ query, walletCards = [], catalogCards = [] }) {
