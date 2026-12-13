@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/shipping" },
   title: "Shipping & Delivery",
   description: "CardWiz is a 100% digital product — no physical shipping. Premium activates instantly.",
 };

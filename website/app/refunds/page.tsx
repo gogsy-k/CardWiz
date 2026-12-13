@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/refunds" },
   title: "Cancellation & Refunds",
   description: "CardWiz Cancellation & Refunds policy for Premium subscription.",
 };
