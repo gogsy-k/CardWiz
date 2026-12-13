@@ -7,7 +7,13 @@
  *     → { parsed: [{date, merchant, amount, category}], count, warnings }
  *     → 422 { error: 'password_required' | 'password_incorrect' } for locked PDFs
  *
- * Premium only. PDF is parsed in-memory; raw bytes and the password are never
+ *   POST /statements/preview  same fields + optional "cardId" (catalog id of the
+ *                             card the statement is for). Any signed-in user.
+ *     → summary only: spend, what that card earned, best single card for this
+ *       spending mix and missed ₹/yr. No transaction list (import is Premium).
+ *       Free users get a few checks per day.
+ *
+ * Upload is Premium only. PDF is parsed in-memory; raw bytes and the password are never
  * stored or logged.
  * Caller reviews the parsed list, edits categories, then calls POST /transactions/bulk.
  */
@@ -18,6 +24,8 @@ const multer  = require('multer');
 const { requireAuth } = require('../middleware/auth');
 const { parseStatement, StatementPasswordError } = require('../lib/pdf-parser');
 const { hasPremium } = require('../config');
+const { previewStatement } = require('../lib/statement-preview');
+const db = require('../db');
 
 const router = express.Router();
 
@@ -33,6 +41,64 @@ const upload = multer({
   },
 });
 
+function sendParseError(res, err, where) {
+  if (err instanceof StatementPasswordError) {
+    return res.status(422).json({
+      error: err.code,
+      detail: err.code === 'password_incorrect'
+        ? 'That password did not open the PDF. Check the format your bank uses and try again.'
+        : 'This statement is password-protected. Enter the PDF password your bank gave you.',
+    });
+  }
+  console.error(`[statements/${where}]`, err.message);
+  if (err.message === 'pdf-parse package not installed') {
+    return res.status(503).json({ error: 'PDF parsing not available on this server.' });
+  }
+  return res.status(422).json({
+    error: 'Could not parse this PDF.',
+    detail: 'Scanned (image-only) PDFs are not supported. Try downloading a fresh statement from your bank.',
+  });
+}
+
+const readPassword = (req) =>
+  (typeof req.body?.password === 'string' ? req.body.password.slice(0, 64) : '') || undefined;
+
+// Free checks per user per day (in memory; resets on restart). Password
+// retries don't count: only a check that parsed counts.
+const FREE_PREVIEWS_PER_DAY = 3;
+const _previews = new Map();
+function previewsLeft(userId) {
+  const now = Date.now();
+  let e = _previews.get(userId);
+  if (!e || now > e.resetAt) { e = { count: 0, resetAt: now + 86_400_000 }; _previews.set(userId, e); }
+  return FREE_PREVIEWS_PER_DAY - e.count;
+}
+
+router.post('/preview', requireAuth, (req, res, next) => {
+  if (!hasPremium(req.user.plan) && previewsLeft(req.user.id) <= 0) {
+    return res.status(429).json({ error: 'preview_limit', detail: 'You have used today\'s free statement checks. Premium has no limit.' });
+  }
+  next();
+}, upload.single('statement'), async (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
+  try {
+    const parsed = await parseStatement(req.file.buffer, { password: readPassword(req) });
+    if (parsed.length === 0) {
+      return res.status(422).json({
+        error: 'no_transactions',
+        detail: 'No spends found in this PDF. This bank format may not be supported yet.',
+      });
+    }
+    if (!hasPremium(req.user.plan)) _previews.get(req.user.id).count++;
+    const cardId = typeof req.body?.cardId === 'string' ? req.body.cardId.slice(0, 80) : null;
+    const catalog = await db.catalog.list();
+    const summary = previewStatement(parsed, catalog, cardId || null);
+    res.json({ ...summary, premium: hasPremium(req.user.plan) });
+  } catch (err) {
+    sendParseError(res, err, 'preview');
+  }
+});
+
 router.post('/upload', requireAuth, (req, res, next) => {
   if (!hasPremium(req.user.plan)) {
     return res.status(403).json({ error: 'premium_required' });
@@ -42,8 +108,7 @@ router.post('/upload', requireAuth, (req, res, next) => {
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
 
   try {
-    const password = typeof req.body?.password === 'string' ? req.body.password.slice(0, 64) : '';
-    const parsed = await parseStatement(req.file.buffer, { password: password || undefined });
+    const parsed = await parseStatement(req.file.buffer, { password: readPassword(req) });
     // raw PDF buffer is eligible for GC immediately after this — never stored
     const warnings = [];
     if (parsed.length === 0) {
@@ -56,22 +121,7 @@ router.post('/upload', requireAuth, (req, res, next) => {
     }
     res.json({ parsed, count: parsed.length, warnings });
   } catch (err) {
-    if (err instanceof StatementPasswordError) {
-      return res.status(422).json({
-        error: err.code,
-        detail: err.code === 'password_incorrect'
-          ? 'That password did not open the PDF. Check the format your bank uses and try again.'
-          : 'This statement is password-protected. Enter the PDF password your bank gave you.',
-      });
-    }
-    console.error('[statements/upload]', err.message);
-    if (err.message === 'pdf-parse package not installed') {
-      return res.status(503).json({ error: 'PDF parsing not available on this server.' });
-    }
-    res.status(422).json({
-      error: 'Could not parse this PDF.',
-      detail: 'Scanned (image-only) PDFs are not supported. Try downloading a fresh statement from your bank.',
-    });
+    sendParseError(res, err, 'upload');
   }
 });
 
