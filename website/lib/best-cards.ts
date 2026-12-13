@@ -55,24 +55,100 @@ export function rateForCategory(card: Card, category: string): number {
   return rule ? rule.effectiveRate : (card.baseRate ?? 0);
 }
 
-export type RankedCard = { card: Card; rate: number };
+export type RankedCard = {
+  card: Card;
+  /** Headline effective reward rate (%) for this category. */
+  rate: number;
+  /** The issuer's own wording of the rule, e.g. "5% on Swiggy". */
+  rawRate?: string;
+  /** Monthly cap on the reward in ₹ for this rule; null = no cap listed. */
+  capValue: number | null;
+  /** ₹ earned in a month at TYPICAL_MONTHLY_SPEND, after the cap (0 on the lifetime-free list, which has no single category). */
+  monthlyEarn: number;
+};
 
-/** Cards jinke paas is category ka explicit reward rule hai, rate-desc se ranked. */
-export function rankCardsForCategory(cards: Card[], category: string, limit = 8): RankedCard[] {
+/** The monthly spend the cap math on "best card for" pages is shown for. */
+export const TYPICAL_MONTHLY_SPEND = 5000;
+
+/** ₹ a rule pays on `spend` in a month, after its monthly cap. */
+export function cappedEarn(spend: number, rate: number, cap: number | null): number {
+  const raw = (spend * rate) / 100;
+  return Math.round(cap != null && cap > 0 ? Math.min(raw, cap) : raw);
+}
+
+/**
+ * Credit cards with an explicit reward rule for this category, ranked by what
+ * they actually pay at TYPICAL_MONTHLY_SPEND after the monthly cap (then by
+ * headline rate, then lowest fee). Ranking on the headline % alone put an 8%
+ * card capped at ₹200 a month above an uncapped 5% card, which earns more for
+ * anyone spending over ₹4,000. Debit cards are left out: these pages are
+ * "best credit cards".
+ */
+export function rankCardsForCategory(
+  cards: Card[],
+  category: string,
+  limit = 8,
+  opts: { maxFee?: number; minFee?: number } = {},
+): RankedCard[] {
+  const credit = cards.filter(
+    (c) =>
+      c.cardType !== "debit" &&
+      (opts.maxFee == null || (c.annualFee ?? 0) <= opts.maxFee) &&
+      (opts.minFee == null || (c.annualFee ?? 0) > opts.minFee),
+  );
   if (category === "lifetime_free") {
-    return cards
+    return credit
       .filter((c) => (c.annualFee ?? 0) === 0)
-      .map((c) => ({ card: c, rate: topRate(c) }))
+      .map((c) => {
+        const rate = topRate(c);
+        const rule = (c.rules ?? []).find((r) => r.effectiveRate === rate);
+        return { card: c, rate, rawRate: rule?.rawRate, capValue: null, monthlyEarn: 0 };
+      })
       .filter((x) => x.rate > 0)
       .sort((a, b) => b.rate - a.rate || (b.card.baseRate ?? 0) - (a.card.baseRate ?? 0))
       .slice(0, limit);
   }
-  return cards
-    .map((c) => {
+  return credit
+    .map((c): RankedCard | null => {
       const rule = (c.rules ?? []).find((r) => r.categories?.includes(category));
-      return rule ? { card: c, rate: rule.effectiveRate } : null;
+      if (!rule || !(rule.effectiveRate > 0)) return null;
+      const capValue = rule.monthlyCapValue ?? null;
+      return {
+        card: c,
+        rate: rule.effectiveRate,
+        rawRate: rule.rawRate,
+        capValue,
+        monthlyEarn: cappedEarn(TYPICAL_MONTHLY_SPEND, rule.effectiveRate, capValue),
+      };
     })
-    .filter((x): x is RankedCard => x !== null && x.rate > 0)
-    .sort((a, b) => b.rate - a.rate || (a.card.annualFee ?? 0) - (b.card.annualFee ?? 0))
+    .filter((x): x is RankedCard => x !== null)
+    .sort(
+      (a, b) =>
+        b.monthlyEarn - a.monthlyEarn ||
+        b.rate - a.rate ||
+        (a.card.annualFee ?? 0) - (b.card.annualFee ?? 0),
+    )
     .slice(0, limit);
+}
+
+/**
+ * Fee ceiling for the main ranking. Invite-only and ultra-premium cards (₹10,000+
+ * a year, e.g. Axis Burgundy Private at ₹50,000) otherwise top most lists while
+ * being out of reach for most readers; pages list them separately instead.
+ */
+export const MAIN_LIST_MAX_FEE = 10000;
+
+/** Category pages shown on the /best-credit-cards hub, in this order. */
+export const HUB_CATEGORY_SLUGS = [
+  "online-shopping", "amazon", "flipkart", "food-delivery", "grocery", "dining",
+  "fuel", "travel", "utilities", "upi", "offline", "entertainment",
+];
+
+/** Newest lastVerified date (YYYY-MM-DD) among these cards, if any. */
+export function latestVerified(cards: Card[]): string | undefined {
+  return cards
+    .map((c) => c.lastVerified)
+    .filter((d): d is string => !!d)
+    .sort()
+    .pop();
 }
