@@ -56,7 +56,7 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     ai_ex_3: "Which card is best for IRCTC train booking?",
     ai_ex_4: "Need a travel card — with lounge access too",
     ai_ex_5: "Which card gives the most reward on petrol?",
-    ai_disclaimer: "Powered by Claude · Verify important details before applying",
+    ai_disclaimer: "AI answers · Verify important details before applying",
     ai_priv: "🔒 This feature uses a server + AI provider (the rest of CardWiz is local). Don't type your card number/CVV.",
     // Pricing plan pros + compare toggle
     pp_checkout: "Best card suggestion at checkout",
@@ -653,7 +653,7 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     ai_ex_3: "IRCTC train booking ke liye konsa card best hai?",
     ai_ex_4: "Travel card chahiye — lounge access bhi ho",
     ai_ex_5: "Petrol ke liye sabse zyada reward dene wala card?",
-    ai_disclaimer: "Powered by Claude · Apply karne se pehle important details verify karein",
+    ai_disclaimer: "AI answers · Apply karne se pehle important details verify karein",
     ai_priv: "🔒 Yeh feature server + AI provider use karta hai (baaki CardWiz local hai). Card number/CVV type na karein.",
     // Pricing plan pros + compare toggle
     pp_checkout: "Checkout pe best card suggestion",
@@ -1250,7 +1250,7 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     ai_ex_3: "IRCTC train booking के लिए कौन सा card best है?",
     ai_ex_4: "Travel card चाहिए — lounge access भी हो",
     ai_ex_5: "Petrol के लिए सबसे ज़्यादा reward देने वाला card?",
-    ai_disclaimer: "Powered by Claude · Apply करने से पहले ज़रूरी details verify करें",
+    ai_disclaimer: "AI answers · Apply करने से पहले ज़रूरी details verify करें",
     ai_priv: "🔒 यह feature server + AI provider use करता है (बाकी CardWiz local है)। Card number/CVV type न करें।",
     // Pricing plan pros + compare toggle
     pp_checkout: "Checkout पर best card suggestion",
