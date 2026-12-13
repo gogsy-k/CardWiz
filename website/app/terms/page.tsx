@@ -26,7 +26,7 @@ export default function Terms() {
 
       <h2>3. Premium subscription</h2>
       <ul>
-        <li>Premium is billed at ₹49/month or ₹299/year, with a free trial where applicable.</li>
+        <li>Premium is billed at ₹49/month or ₹399/year, and Pro at ₹99/month or ₹799/year. Paid plans include a first month free where shown on the pricing page.</li>
         <li>Payments are processed securely by Razorpay. We never store your full card details.</li>
         <li>Subscriptions auto-renew until cancelled — see our Cancellation &amp; Refunds policy.</li>
       </ul>

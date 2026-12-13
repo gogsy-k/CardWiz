@@ -42,17 +42,37 @@ const fmtINR = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 const isEverydayRecommendable = (c: Card) =>
   (c.annualFee ?? 0) < 15000 && !/burgundy|private|aurum|reserve/i.test(c.name);
 
-// Effective monthly ₹ reward respecting any monthly cap on the matching rule (or base cap).
-function monthlyRewardFor(card: Card, category: string, monthlySpend: number): { rate: number; reward: number; capped: boolean } {
-  if (monthlySpend <= 0) return { rate: rateForCategory(card, category), reward: 0, capped: false };
-  const rule = (card.rules ?? []).find((r) => r.categories?.includes(category));
+// Monthly caps belong to a reward rule, not to a spend bucket: HDFC Millennia's
+// ₹1,000 cap is shared by Amazon, Flipkart and Swiggy together. `budget` tracks
+// what is left of each rule's cap so a card can't earn its cap twice.
+type CapBudget = Map<string, number>;
+
+function monthlyRewardFor(
+  card: Card,
+  category: string,
+  monthlySpend: number,
+  budget?: CapBudget,
+): { rate: number; reward: number; capped: boolean; capKey: string } {
+  const ruleIdx = (card.rules ?? []).findIndex((r) => r.categories?.includes(category));
+  const rule = ruleIdx >= 0 ? card.rules[ruleIdx] : null;
+  const capKey = `${card.id}:${ruleIdx >= 0 ? ruleIdx : "base"}`;
   const rate = rule ? rule.effectiveRate : (card.baseRate ?? 0);
+  if (monthlySpend <= 0) return { rate: rate || rateForCategory(card, category), reward: 0, capped: false, capKey };
   const raw = (monthlySpend * rate) / 100;
   const cap = rule ? rule.monthlyCapValue : card.baseMonthlyCapValue;
-  if (cap != null && cap > 0 && raw > cap) {
-    return { rate, reward: cap, capped: true };
+  if (cap != null && cap > 0) {
+    const left = budget?.get(capKey) ?? cap;
+    if (raw > left) return { rate, reward: Math.max(0, left), capped: true, capKey };
   }
-  return { rate, reward: raw, capped: false };
+  return { rate, reward: raw, capped: false, capKey };
+}
+
+function spend(budget: CapBudget, card: Card, capKey: string, reward: number) {
+  const ruleIdx = capKey.split(":").pop();
+  const rule = ruleIdx === "base" ? null : card.rules[Number(ruleIdx)];
+  const cap = rule ? rule.monthlyCapValue : card.baseMonthlyCapValue;
+  if (cap == null || cap <= 0) return;
+  budget.set(capKey, (budget.get(capKey) ?? cap) - reward);
 }
 
 export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
@@ -88,27 +108,38 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
   }
 
   const audit = useMemo(() => {
-    const rows = BUCKETS.map((b) => {
+    // Fill the biggest spends first so shared caps go where they earn most.
+    const order = [...BUCKETS].sort((a, b) => (spends[b.key] ?? 0) - (spends[a.key] ?? 0));
+    const ownedBudget: CapBudget = new Map();
+    const marketBudgets = new Map<string, CapBudget>(); // per market card
+    const byKey = new Map<string, ReturnType<typeof buildRow>>();
+
+    function buildRow(b: Bucket) {
       const monthly = spends[b.key] ?? 0;
 
       let bestOwned: Card | null = null;
       let ownedRate = 0;
       let ownedMonthly = 0;
+      let ownedCapKey = "";
       for (const c of selectedCards) {
-        const res = monthlyRewardFor(c, b.key, monthly);
+        const res = monthlyRewardFor(c, b.key, monthly, ownedBudget);
         if (res.reward > ownedMonthly || (res.reward === ownedMonthly && res.rate > ownedRate)) {
           ownedMonthly = res.reward;
           ownedRate = res.rate;
           bestOwned = c;
+          ownedCapKey = res.capKey;
         }
       }
+      if (bestOwned) spend(ownedBudget, bestOwned, ownedCapKey, ownedMonthly);
 
       let bestMarket: Card | null = null;
       let marketRate = 0;
       let marketMonthly = 0;
       let marketCapped = false;
+      let marketCapKey = "";
       for (const c of marketPool) {
-        const res = monthlyRewardFor(c, b.key, monthly);
+        const budget = marketBudgets.get(c.id);
+        const res = monthlyRewardFor(c, b.key, monthly, budget);
         if (
           res.reward > marketMonthly ||
           (res.reward === marketMonthly && bestMarket && (c.annualFee ?? 0) < (bestMarket.annualFee ?? 0))
@@ -117,7 +148,20 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
           marketRate = res.rate;
           marketCapped = res.capped;
           bestMarket = c;
+          marketCapKey = res.capKey;
         }
+      }
+      if (bestMarket) {
+        const budget = marketBudgets.get(bestMarket.id) ?? new Map();
+        spend(budget, bestMarket, marketCapKey, marketMonthly);
+        marketBudgets.set(bestMarket.id, budget);
+      }
+
+      // Your best card is always one of the market's options.
+      if (ownedMonthly > marketMonthly) {
+        marketMonthly = ownedMonthly;
+        marketRate = ownedRate;
+        bestMarket = bestOwned;
       }
 
       const earnedYr = ownedMonthly * 12;
@@ -135,21 +179,27 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
         maxYr,
         missedYr: Math.max(0, maxYr - earnedYr),
       };
-    });
+    }
+
+    for (const b of order) byKey.set(b.key, buildRow(b));
+    const rows = BUCKETS.map((b) => byKey.get(b.key)!);
 
     const currentAnnual = rows.reduce((s, r) => s + r.earnedYr, 0);
     const optimalAnnual = rows.reduce((s, r) => s + r.maxYr, 0);
 
     // Best single missing everyday card by net annual gain after annual fee
     let topMissing: { card: Card; grossGain: number; netGain: number; applyUrl: string | null } | null = null;
+    const rowsBySpend = [...rows].sort((a, b) => b.monthly - a.monthly);
     for (const c of marketPool) {
       if (selectedIds.includes(c.id)) continue;
+      const budget: CapBudget = new Map();
       let extra = 0;
-      for (const row of rows) {
-        const cand = monthlyRewardFor(c, row.bucket.key, row.monthly);
+      for (const row of rowsBySpend) {
+        const cand = monthlyRewardFor(c, row.bucket.key, row.monthly, budget);
         const ownedMonthly = row.earnedYr / 12;
         if (cand.reward > ownedMonthly) {
           extra += (cand.reward - ownedMonthly) * 12;
+          spend(budget, c, cand.capKey, cand.reward);
         }
       }
       const net = extra - (c.annualFee ?? 0);
@@ -163,6 +213,10 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
       }
     }
 
+    // Wallet cards that don't win any category (ties go to the card added first).
+    const usedIds = new Set(rows.map((r) => r.bestOwned?.id).filter(Boolean));
+    const idleCards = selectedCards.filter((c) => !usedIds.has(c.id));
+
     const totalMonthlySpend = BUCKETS.reduce((s, b) => s + (spends[b.key] ?? 0), 0);
     return {
       rows,
@@ -171,6 +225,7 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
       optimalAnnual,
       missedAnnual: Math.max(0, optimalAnnual - currentAnnual),
       topMissing,
+      idleCards,
     };
   }, [marketPool, selectedCards, selectedIds, spends]);
 
@@ -340,6 +395,14 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
             </div>
           </div>
         </div>
+
+        {audit.idleCards.length > 0 && selectedCards.length > 1 && (
+          <p className="mt-4 rounded-xl border border-border bg-surface p-3 text-xs text-subtle">
+            {audit.idleCards.map((c) => c.name).join(", ")}{" "}
+            {audit.idleCards.length === 1 ? "doesn't" : "don't"} beat your other cards in any of these categories at
+            these spends, so {audit.idleCards.length === 1 ? "it doesn't" : "they don't"} change the totals.
+          </p>
+        )}
 
         {/* Category Swipe Cheat Sheet — cards on mobile, table on sm+ so nothing clips at 390px */}
         <div className="mt-6">

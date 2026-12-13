@@ -27,15 +27,27 @@ export async function getOffers(params?: { bank?: string; cardId?: string }): Pr
   const qs = new URLSearchParams();
   if (params?.bank)   qs.set("bank", params.bank);
   if (params?.cardId) qs.set("cardId", params.cardId);
-  try {
-    const res = await fetch(`${BACKEND_URL}/offers${qs.size ? "?" + qs : ""}`, { cache: "no-store" });
-    if (!res.ok) return [];
-    const data = await res.json();
-    return data.offers ?? [];
-  } catch {
-    // Backend hiccup / Render cold-start → fail-soft so the page never crashes (section hides).
-    return [];
+  const url = `${BACKEND_URL}/offers${qs.size ? "?" + qs : ""}`;
+  // A sleeping Render instance can hold the request open for a minute or more,
+  // which left the page on "Loading…" forever. Time out, retry once (the first
+  // call wakes the server), then fail soft to the empty state.
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+    try {
+      const res = await fetch(url, { cache: "no-store", signal: controller.signal });
+      if (res.ok) {
+        const data = await res.json();
+        return data.offers ?? [];
+      }
+      if (res.status < 500) return [];
+    } catch {
+      /* timeout or network error — retry once, then fall through */
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  return [];
 }
 
 export async function submitOffer(payload: SubmitOfferPayload): Promise<Offer> {
