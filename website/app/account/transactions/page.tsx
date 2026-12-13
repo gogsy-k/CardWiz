@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLang } from "@/contexts/LangContext";
 import { authedFetch, isPaid } from "@/lib/auth";
+import { toCsv, downloadCsv } from "@/lib/csv";
 import {
   listTransactions,
   addTransaction,
@@ -261,6 +262,21 @@ export default function TransactionsPage() {
     setCount((c) => Math.max(0, c - 1));
   }
 
+  const isPro = user?.plan === "pro";
+
+  function exportCsv() {
+    const nameFor = (id: string | null) => {
+      if (!id) return "";
+      const w = wallet.find((x) => x.cardId === id);
+      return w?.nickname || id;
+    };
+    const csv = toCsv(
+      ["Date", "Merchant", "Amount (INR)", "Category", "Card", "Source"],
+      txns.map((x) => [x.date, x.merchant, x.amount, x.category, nameFor(x.cardId), x.source]),
+    );
+    downloadCsv(`cardwiz-transactions-${new Date().toISOString().slice(0, 10)}.csv`, csv);
+  }
+
   const atFreeLimit = !isPremium && count >= freeLimit;
   const canAdd = !atFreeLimit;
 
@@ -286,7 +302,24 @@ export default function TransactionsPage() {
           </p>
         </div>
         {canAdd && !showForm && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            {isPro && txns.length > 0 && (
+              <button
+                onClick={exportCsv}
+                className="shrink-0 rounded-xl border border-border px-4 py-2 text-sm font-bold hover:border-accent"
+              >
+                {t("txn_export_csv")}
+              </button>
+            )}
+            {isPremium && !isPro && txns.length > 0 && (
+              <Link
+                href="/pricing"
+                title={t("txn_export_pro")}
+                className="shrink-0 rounded-xl border border-dashed border-border px-4 py-2 text-sm font-bold text-muted hover:border-accent"
+              >
+                {t("txn_export_csv")} · Pro
+              </Link>
+            )}
             {isPremium && (
               <Link href="/account/upload" className="shrink-0 rounded-xl border border-border px-4 py-2 text-sm font-bold hover:border-accent">
                 {t("txn_upload_pdf")}
