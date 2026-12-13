@@ -6,6 +6,7 @@ import { useLang } from "@/contexts/LangContext";
 import { track } from "@/lib/analytics";
 import { getCards, prettyCategory, type Card } from "@/lib/cards";
 import { previewStatementPdf, type StatementPreview } from "@/lib/upload-api";
+import { cardApplyUrl } from "@/lib/affiliate";
 
 const fmt = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 
@@ -106,6 +107,24 @@ export default function StatementCheck() {
                 <div className="text-xs text-subtle">
                   {fmt(best.monthlyReward)}/mo · {fmt(best.netYearly)}/yr {t("sc_res_net")}
                 </div>
+                {!optimal && best.bank && cardApplyUrl(best.bank, best.cardId) && (
+                  <a
+                    href={cardApplyUrl(best.bank, best.cardId)!}
+                    target="_blank"
+                    rel="noopener noreferrer sponsored"
+                    onClick={() =>
+                      track("affiliate_outbound_click", {
+                        partner: "inrdeals",
+                        placement: "statement_check_best",
+                        cardId: best.cardId,
+                        missedYearly: result.missedYearly ?? -1,
+                      })
+                    }
+                    className="mt-2 inline-block rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-onaccent hover:bg-blue"
+                  >
+                    {t("sc_apply")}
+                  </a>
+                )}
               </div>
             )}
           </div>
@@ -139,7 +158,7 @@ export default function StatementCheck() {
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-xs text-muted">{t("sc_res_note")}</p>
+            <p className="mt-3 text-xs text-muted">{t("sc_res_note")} {t("sc_apply_note")}</p>
           </div>
         )}
 
