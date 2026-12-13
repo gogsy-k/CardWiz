@@ -6,6 +6,7 @@ import {
   BEST_CARD_CATEGORIES,
   getBestCategory,
   rankCardsForCategory,
+  bestHeadline,
   latestVerified,
   TYPICAL_MONTHLY_SPEND,
   MAIN_LIST_MAX_FEE,
@@ -25,8 +26,7 @@ export async function generateMetadata(props: {
   const { category } = await props.params;
   const cat = getBestCategory(category);
   if (!cat) return { title: "Not found" };
-  const title =
-    cat.category === "lifetime_free" ? `Best Lifetime-Free Credit Cards in India (${YEAR})` : `Best Credit Cards for ${cat.label} (${YEAR})`;
+  const title = bestHeadline(cat, YEAR);
   const description =
     cat.category === "lifetime_free"
       ? `The best lifetime-free (₹0 annual fee) credit cards in India for ${YEAR}, ranked by reward rate, with each card's rule and fee.`
@@ -161,7 +161,7 @@ export default async function BestCardForCategory(props: {
       </nav>
 
       <h1 className="mt-4 text-3xl font-black sm:text-4xl">
-        {isLtf ? `Best Lifetime-Free Credit Cards in India (${YEAR})` : `Best Credit Cards for ${cat.label} (${YEAR})`}
+        {bestHeadline(cat, YEAR)}
       </h1>
       <p className="mt-3 max-w-2xl text-base leading-relaxed">{answer}</p>
       <p className="mt-2 max-w-2xl text-xs text-muted">
