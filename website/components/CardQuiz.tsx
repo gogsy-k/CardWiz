@@ -11,6 +11,7 @@ import {
   type Reason,
 } from "@/lib/quiz-engine";
 import { useLang } from "@/contexts/LangContext";
+import ShareResultBar from "@/components/ShareResultBar";
 
 type Field = keyof QuizAnswers;
 type Opt = { value: string; icon: string; key: string };
@@ -278,6 +279,15 @@ function Results({
           ))}
         </div>
       )}
+
+      <div className="mt-6">
+        <ShareResultBar
+          tool="quiz"
+          title="Share your card match"
+          path="/find-my-card"
+          text={`CardWiz matched me with ${hero.card.name} (${hero.card.bank}) as my #1 Indian credit card pick!`}
+        />
+      </div>
 
       {/* Disclaimers */}
       <div className="mt-10 space-y-1.5 rounded-2xl border border-border bg-surface2 p-5 text-[11px] leading-relaxed text-muted">

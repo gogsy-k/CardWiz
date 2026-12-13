@@ -6,6 +6,7 @@ import type { Card } from "@/lib/cards";
 import { rateForCategory } from "@/lib/best-cards";
 import { cardApplyUrl } from "@/lib/affiliate";
 import { track } from "@/lib/analytics";
+import ShareResultBar from "@/components/ShareResultBar";
 
 type Bucket = {
   key: string;
@@ -463,6 +464,20 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
             </div>
           </div>
         )}
+
+        {/* Share Audit Result */}
+        <div className="mt-6">
+          <ShareResultBar
+            tool="audit"
+            title="Compare rewards with friends"
+            path="/audit"
+            text={
+              audit.missedAnnual > 500
+                ? `Just audited my Indian credit cards on CardWiz — I'm leaving ${fmtINR(audit.missedAnnual)}/yr in cashback on the table${audit.topMissing ? ` (${audit.topMissing.card.name} fixes it)` : ""}.`
+                : `Just checked my Indian credit card setup on CardWiz — earning ${fmtINR(audit.currentAnnual)}/yr in rewards.`
+            }
+          />
+        </div>
 
         {/* Premium Statement Upsell */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface p-5">

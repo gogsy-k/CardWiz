@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { cardApplyUrl } from "@/lib/affiliate";
 import { track } from "@/lib/analytics";
+import ShareResultBar from "@/components/ShareResultBar";
 
 type LoungeRule = {
   id: string;
@@ -265,6 +266,13 @@ export default function LoungeCheckerClient() {
 
           <p className="mt-3 text-xs leading-relaxed text-subtle">{rule.notes}</p>
         </div>
+
+        <ShareResultBar
+          tool="lounge"
+          title="Warn friends before their flight"
+          path="/lounge-checker"
+          text={`Checked 2026 airport lounge rules on CardWiz: ${rule.name} (${rule.bank}) ${rule.quarterSpendReq > 0 && rule.quarterSpendReq < 9999999 ? `requires ${fmtINR(rule.quarterSpendReq)}/quarter spend` : rule.quarterSpendReq === 0 ? "has ₹0 spend lock" : "has no lounge access"}.`}
+        />
       </div>
 
       {/* Zero-spend / Easy-unlock Upgrade Cards */}
