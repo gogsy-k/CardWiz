@@ -10,7 +10,7 @@ const db = require('../db');
 
 const router = express.Router();
 
-const BOT_UA_RE = /HeadlessChrome|Playwright|Puppeteer|Selenium|PhantomJS|Lighthouse|curl|wget|python-requests/i;
+const BOT_UA_RE = /HeadlessChrome|Playwright|Puppeteer|Selenium|PhantomJS|Lighthouse|curl|wget|python-requests|Googlebot|Google-InspectionTool|GoogleOther|bingbot|Applebot|Bytespider|AhrefsBot|SemrushBot|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-User|PerplexityBot|Meta-ExternalAgent|facebookexternalhit|Twitterbot|WhatsApp|Slackbot|LinkedInBot|Discordbot/i;
 const VALID_EVENT_RE = /^[a-zA-Z0-9_.:-]{1,64}$/;
 
 router.post('/track', async (req, res) => {

@@ -602,10 +602,55 @@ function dbgSkip(msg) {
   if (msg !== lastSkipMsg) { lastSkipMsg = msg; dbg(msg); }
 }
 
+const SPA_MODAL_MERCHANTS = new Set(['Swiggy', 'Zomato', 'Blinkit', 'Zepto', 'Meesho', 'BookMyShow', 'District']);
+const MODAL_CTA_RE = /\b(proceed to pay|place order|pay now|make payment|proceed to checkout|review order|continue to pay)\b/i;
+const MODAL_TOTAL_RE = /(grand total|to pay|total payable|payable amount|bill summary|item total|amount payable)/i;
+
+// SPA-modal merchants (Swiggy/Zomato/Blinkit/Zepto/Meesho/BookMyShow/District) often open a
+// cart/checkout drawer without changing location.pathname. Detect a visible modal/drawer with
+// both a checkout CTA and a bill total label so normal browsing pages never trigger it.
+function hasOpenCheckoutModal(merchant) {
+  if (!SPA_MODAL_MERCHANTS.has(merchant) || typeof document === 'undefined') return false;
+  const containers = document.querySelectorAll(
+    '[role="dialog"], [aria-modal="true"], [class*="drawer" i], [class*="modal" i], [class*="cart" i], [class*="checkout" i]'
+  );
+  for (const el of containers) {
+    if (!el || el.id === WIDGET_HOST_ID) continue;
+    const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+    if (rect && (rect.width < 180 || rect.height < 140)) continue;
+    const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (txt.length < 20 || txt.length > 6000) continue;
+    if (MODAL_CTA_RE.test(txt) && MODAL_TOTAL_RE.test(txt)) return true;
+  }
+  return false;
+}
+
+const AD_FRAME_RE = /(doubleclick|googlesyndication|googleadservices|amazon-adsystem|criteo|taboola|outbrain|adservice|adnxs|pubmatic|rubiconproject)/i;
+
+// Sandboxed/srcdoc payment iframes (like Amazon apx) arrive with origin === 'null'.
+// Verify e.source is an actual DOM iframe that is not a known third-party ad frame.
+function isTrustedNullFrame(source) {
+  if (!source || typeof document === 'undefined') return false;
+  const frames = document.querySelectorAll('iframe');
+  for (const frame of frames) {
+    if (frame.contentWindow !== source) continue;
+    const src = String(frame.getAttribute('src') || '').trim();
+    const meta = `${frame.id || ''} ${frame.className || ''} ${frame.name || ''}`;
+    if (AD_FRAME_RE.test(src) || AD_FRAME_RE.test(meta)) return false;
+    if (!src || src === 'about:blank' || src.startsWith('blob:') || src.startsWith('data:')) return true;
+    try {
+      return !!detectSite(new URL(src, location.href).hostname);
+    } catch (_) {
+      return false;
+    }
+  }
+  return false;
+}
+
 async function evaluateAndRender() {
   const site = detectSite(location.hostname);
   if (!site) return;
-  if (!isCheckoutish(location.pathname + location.search, location.hostname)) {
+  if (!isCheckoutish(location.pathname + location.search, location.hostname) && !hasOpenCheckoutModal(site.merchant)) {
     removeWidget();
     dbgSkip('skip: URL checkout-jaisa nahi — ' + location.pathname);
     return;
@@ -1112,7 +1157,7 @@ function init() {
     const d = e.data;
     if (!d || d.type !== 'cardwiz-card-offers' || !Array.isArray(d.offers)) return;
     let fromMerchant = false;
-    if (e.origin === 'null') fromMerchant = true; // sandboxed/srcdoc secure frame (origin "null")
+    if (e.origin === 'null') fromMerchant = isTrustedNullFrame(e.source); // sandboxed/srcdoc secure frame (verified child iframe)
     else try { fromMerchant = !!detectSite(new URL(e.origin).hostname); } catch (_) { /* ignore */ }
     if (!fromMerchant) { dbg('frame-message reject (origin):', e.origin); return; }
     dbg('TOP ← FRAME message:', d.offers.length, 'offers | origin:', e.origin);
@@ -1161,6 +1206,8 @@ function init() {
     if (now !== lastPath) {
       lastPath = now;
       lastSignature = null;
+      frameOffers = [];
+      for (const k of Object.keys(pageActualCache)) delete pageActualCache[k];
       cwMinimized = false; // nayi page/section pe full widget wapas (chip stuck na rahe)
       tries = 0;
       setTimeout(retry, 600);
@@ -1180,7 +1227,9 @@ function init() {
   if (typeof MutationObserver !== 'undefined' && document.body) {
     let debounce = null;
     const obs = new MutationObserver(() => {
-      if (debounce || !isCheckoutish(location.pathname + location.search)) return;
+      const site = detectSite(location.hostname);
+      if (debounce || !site) return;
+      if (!isCheckoutish(location.pathname + location.search, location.hostname) && !hasOpenCheckoutModal(site.merchant)) return;
       debounce = setTimeout(() => {
         debounce = null;
         evaluateAndRender().catch(() => {});
@@ -1197,5 +1246,5 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
 
 // Node testing ke liye pure helpers export.
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { detectSite, isCheckoutish, parseRupee, matchCardOffer };
+  module.exports = { detectSite, isCheckoutish, parseRupee, matchCardOffer, hasOpenCheckoutModal, isTrustedNullFrame };
 }

@@ -2,7 +2,7 @@
  * content-detect.js ke pure helpers ke tests.  Chalao:  node content-detect.test.js
  */
 const assert = require('assert');
-const { detectSite, isCheckoutish, parseRupee } = require('./content-detect');
+const { detectSite, isCheckoutish, parseRupee, hasOpenCheckoutModal, isTrustedNullFrame } = require('./content-detect');
 
 let passed = 0;
 function test(name, fn) {
@@ -57,5 +57,59 @@ test('INR 599 -> 599', () => assert.strictEqual(parseRupee('INR 599'), 599));
 test('empty -> null', () => assert.strictEqual(parseRupee(''), null));
 test('no number -> null', () => assert.strictEqual(parseRupee('Free Delivery'), null));
 test('zero -> null (invalid amount)', () => assert.strictEqual(parseRupee('₹0'), null));
+
+// --- SPA modal checkout detection & iframe origin hardening ---
+test('hasOpenCheckoutModal: detects open cart modal on Swiggy with total + CTA', () => {
+  const prevDoc = global.document;
+  try {
+    global.document = {
+      querySelectorAll: () => [{
+        id: 'cart-drawer',
+        getBoundingClientRect: () => ({ width: 360, height: 420 }),
+        textContent: 'Bill Summary Item Total ₹450 To Pay ₹479 Proceed to Pay',
+      }],
+    };
+    assert.strictEqual(hasOpenCheckoutModal('Swiggy'), true);
+    assert.strictEqual(hasOpenCheckoutModal('Amazon'), false);
+  } finally {
+    global.document = prevDoc;
+  }
+});
+
+test('hasOpenCheckoutModal: ignores normal menu/browsing overlay without CTA+total', () => {
+  const prevDoc = global.document;
+  try {
+    global.document = {
+      querySelectorAll: () => [{
+        id: 'menu-modal',
+        getBoundingClientRect: () => ({ width: 360, height: 420 }),
+        textContent: 'Pizza Menu Margherita ₹299 Add item',
+      }],
+    };
+    assert.strictEqual(hasOpenCheckoutModal('Swiggy'), false);
+  } finally {
+    global.document = prevDoc;
+  }
+});
+
+test('isTrustedNullFrame: allows srcdoc child iframe, rejects ad iframe and unknown source', () => {
+  const prevDoc = global.document;
+  const apxWin = {};
+  const adWin = {};
+  const strWin = {};
+  try {
+    global.document = {
+      querySelectorAll: () => [
+        { contentWindow: apxWin, id: 'apx-secure', className: '', name: '', getAttribute: () => '' },
+        { contentWindow: adWin, id: 'google_ads_frame', className: '', name: '', getAttribute: () => 'https://googleads.g.doubleclick.net/ads' },
+      ],
+    };
+    assert.strictEqual(isTrustedNullFrame(apxWin), true);
+    assert.strictEqual(isTrustedNullFrame(adWin), false);
+    assert.strictEqual(isTrustedNullFrame(strWin), false);
+  } finally {
+    global.document = prevDoc;
+  }
+});
 
 console.log(`\n${passed} tests passed.`);

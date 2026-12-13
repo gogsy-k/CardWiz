@@ -1,5 +1,24 @@
-const BOT_UA_RE = /HeadlessChrome|Playwright|Puppeteer|Selenium|PhantomJS|Lighthouse|curl|wget|python-requests/i;
+const BOT_UA_RE = /HeadlessChrome|Playwright|Puppeteer|Selenium|PhantomJS|Lighthouse|curl|wget|python-requests|Googlebot|Google-InspectionTool|GoogleOther|bingbot|Applebot|Bytespider|AhrefsBot|SemrushBot|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-User|PerplexityBot|Meta-ExternalAgent|facebookexternalhit|Twitterbot|WhatsApp|Slackbot|LinkedInBot|Discordbot/i;
 const BACKEND_TRACK_URL = "https://cardwiz-backend.onrender.com/analytics/track";
+
+async function forwardWithRetry(payload, ua) {
+  const send = () =>
+    fetch(BACKEND_TRACK_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "User-Agent": ua || "CardWiz-Edge-Telemetry/1.0",
+      },
+      body: payload,
+      signal: AbortSignal.timeout(25000),
+    });
+  try {
+    const res = await send();
+    if (!res.ok && res.status >= 500) await send().catch(() => {});
+  } catch {
+    await send().catch(() => {});
+  }
+}
 
 export async function onRequestPost(context) {
   try {
@@ -45,15 +64,8 @@ export async function onRequestPost(context) {
     console.log("[CardWiz Telemetry]", JSON.stringify(entry));
 
     // Persist asynchronously in Render Postgres without slowing client beacon
-    const forward = fetch(BACKEND_TRACK_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "User-Agent": ua || "CardWiz-Edge-Telemetry/1.0",
-      },
-      body: JSON.stringify(entry),
-      signal: AbortSignal.timeout(4500),
-    }).catch(() => {});
+    // (25s timeout + 1 retry survives Render free-tier cold starts).
+    const forward = forwardWithRetry(JSON.stringify(entry), ua);
 
     if (typeof context.waitUntil === "function") {
       context.waitUntil(forward);

@@ -196,6 +196,7 @@ async function sendOfferAlert({ to, name, post, keyword }) {
 
 function buildLaunchConfirmHtml({ email }) {
   const unsub = `https://cardwiz.in/unsubscribe?email=${encodeURIComponent(email)}`;
+  const storeUrl = 'https://chromewebstore.google.com/detail/cfjgbjaaooalbpmmijiodfippkdpfbpn';
   return `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
@@ -205,23 +206,29 @@ function buildLaunchConfirmHtml({ email }) {
     <div style="background:#0C1018;border-radius:16px 16px 0 0;padding:28px 24px;text-align:center">
       <div style="font-size:32px">💳</div>
       <div style="color:#818CF8;font-size:22px;font-weight:900;margin-top:6px;letter-spacing:-0.5px">CardWiz</div>
-      <div style="color:#B7C0D4;font-size:13px;margin-top:4px">You're on the launch list</div>
+      <div style="color:#B7C0D4;font-size:13px;margin-top:4px">Your Desktop Chrome Extension Link</div>
     </div>
 
     <div style="background:#ffffff;padding:28px 24px;border-radius:0 0 16px 16px">
-      <p style="color:#0C1018;font-size:16px;margin:0 0 10px 0">Thanks for signing up! 🎉</p>
-      <p style="color:#64748B;font-size:14px;line-height:1.6;margin:0 0 16px 0">
-        CardWiz Chrome extension launch hote hi hum aapko sabse pehle email karenge. Tab tak
-        aap <a href="https://cardwiz.in" style="color:#6366F1;text-decoration:underline">cardwiz.in</a>
-        pe 195+ cards compare kar sakte ho, AI assistant try kar sakte ho, aur bank offers dekh sakte ho.
+      <p style="color:#0C1018;font-size:16px;margin:0 0 10px 0">CardWiz is live on the Chrome Web Store! 🎉</p>
+      <p style="color:#64748B;font-size:14px;line-height:1.6;margin:0 0 20px 0">
+        Open this email on desktop Chrome to install CardWiz in one click — it automatically picks your highest-reward card and detects bank offers at checkout across Amazon, Flipkart, Myntra, Swiggy, and 13+ Indian sites (without ever asking for card numbers or CVV).
       </p>
+
+      <div style="text-align:center;margin:24px 0">
+        <a href="${storeUrl}"
+           style="background:#6366F1;color:#ffffff;padding:14px 28px;border-radius:10px;text-decoration:none;font-weight:900;font-size:14px;display:inline-block">
+          Add CardWiz to Chrome →
+        </a>
+      </div>
+
       <p style="color:#64748B;font-size:13px;line-height:1.6;margin:0">
-        Hum sirf launch update ke liye email karenge — <strong>kabhi spam nahi</strong>.
+        On your phone right now? You can also run our free <a href="https://cardwiz.in/audit" style="color:#6366F1;text-decoration:underline">Portfolio Cashback Audit</a> or <a href="https://cardwiz.in/find-my-card" style="color:#6366F1;text-decoration:underline">Card Finder Quiz</a> directly on mobile.
       </p>
 
       <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
       <p style="font-size:11px;color:#aaa;text-align:center;line-height:1.7;margin:0">
-        Aapko ye isliye mila kyunki aapne cardwiz.in pe launch updates ke liye sign up kiya.<br>
+        Sent because you requested the CardWiz install link on cardwiz.in.<br>
         <a href="${unsub}" style="color:#aaa;text-decoration:underline">Unsubscribe</a>
         &nbsp;·&nbsp;
         <a href="https://cardwiz.in" style="color:#aaa;text-decoration:underline">CardWiz</a>
@@ -242,7 +249,7 @@ async function sendLaunchConfirm({ to }) {
   return client.emails.send({
     from: 'CardWiz <reports@cardwiz.in>',
     to,
-    subject: '💳 You’re on the CardWiz launch list',
+    subject: '💳 Your CardWiz Chrome Extension Install Link',
     html: buildLaunchConfirmHtml({ email: to }),
   });
 }

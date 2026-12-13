@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { track } from "@/lib/analytics";
 import { useLang } from "@/contexts/LangContext";
 import { subscribeLaunch } from "@/lib/launch-api";
@@ -25,6 +25,7 @@ export default function NotifyCTA({
   className?: string;
 }) {
   const { t } = useLang();
+  const [isMobile, setIsMobile] = useState(false);
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [touched, setTouched] = useState(false);
@@ -32,10 +33,22 @@ export default function NotifyCTA({
   const [errMsg, setErrMsg] = useState("");
   const [already, setAlready] = useState(false);
 
-  // Extension is live → skip the waitlist, link straight to the store.
-  if (EXTENSION_PUBLISHED) {
+  useEffect(() => {
+    const mobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+    setIsMobile(mobileUa || window.innerWidth < 768);
+  }, []);
+
+  // Desktop + published → link straight to the Chrome Web Store.
+  // Mobile visitors can't install Chrome extensions on phone → let them email the desktop link.
+  if (EXTENSION_PUBLISHED && !isMobile) {
     return (
-      <a href={CHROME_STORE_URL} target="_blank" rel="noopener" className={`${btnCls(variant)} ${className}`}>
+      <a
+        href={CHROME_STORE_URL}
+        target="_blank"
+        rel="noopener"
+        onClick={() => track("chrome_store_click", { location: "notify_cta" })}
+        className={`${btnCls(variant)} ${className}`}
+      >
         {t(INSTALL_CTA_KEY)}
       </a>
     );
@@ -72,8 +85,14 @@ export default function NotifyCTA({
   if (state === "done") {
     return (
       <div className={`rounded-xl border border-green/30 bg-green/5 px-4 py-3 text-sm ${className}`}>
-        <span className="font-bold text-green">✅ {already ? "Already on the list!" : "Done!"}</span>{" "}
-        <span className="text-subtle">We&apos;ll email you at launch.</span>
+        <span className="font-bold text-green">
+          ✅ {already ? "Link already sent earlier!" : "Sent!"}
+        </span>{" "}
+        <span className="text-subtle">
+          {EXTENSION_PUBLISHED
+            ? "Check your inbox on desktop Chrome to install CardWiz in 1 click."
+            : "We'll email you at launch."}
+        </span>
       </div>
     );
   }
@@ -83,11 +102,11 @@ export default function NotifyCTA({
       <button
         onClick={() => {
           setOpen(true);
-          track("notify_open", { variant });
+          track("notify_open", { variant, mobile: isMobile });
         }}
         className={`${btnCls(variant)} ${className}`}
       >
-        {t(INSTALL_CTA_KEY)}
+        {EXTENSION_PUBLISHED ? "Email Me Desktop Link" : t(INSTALL_CTA_KEY)}
       </button>
     );
   }
@@ -95,7 +114,9 @@ export default function NotifyCTA({
   return (
     <form onSubmit={submit} className={`w-full max-w-sm text-left ${className}`} noValidate>
       <label htmlFor="notify-email" className="mb-1 block text-xs font-semibold text-subtle">
-        Email for launch &amp; feature updates
+        {EXTENSION_PUBLISHED
+          ? "Chrome extensions work on desktop — get the 1-click install link:"
+          : "Email for launch & feature updates"}
       </label>
       <div className="flex gap-2">
         <input
@@ -117,13 +138,24 @@ export default function NotifyCTA({
           disabled={state === "loading"}
           className="rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-onaccent transition-colors hover:bg-blue disabled:opacity-50"
         >
-          {state === "loading" ? "…" : "Notify"}
+          {state === "loading" ? "…" : EXTENSION_PUBLISHED ? "Send Link" : "Notify"}
         </button>
       </div>
       {showError && <p className="mt-1 text-xs text-pink">Please enter a valid email address.</p>}
       {state === "error" && <p className="mt-1 text-xs text-pink">{errMsg}</p>}
       <p id="notify-consent" className="mt-1.5 text-xs text-subtle">
-        Only for updates. No spam — unsubscribe in one click.
+        No spam — one email with your desktop link.{" "}
+        {EXTENSION_PUBLISHED && (
+          <a
+            href={CHROME_STORE_URL}
+            target="_blank"
+            rel="noopener"
+            onClick={() => track("chrome_store_click", { location: "mobile_fallback" })}
+            className="font-semibold text-accent underline"
+          >
+            Open Chrome Store anyway ↗
+          </a>
+        )}
       </p>
     </form>
   );

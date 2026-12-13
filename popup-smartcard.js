@@ -73,7 +73,6 @@ const els = {
   formNickname: $('formNickname'), formLast4: $('formLast4'),
   formDueDay: $('formDueDay'), formRemindBefore: $('formRemindBefore'),
   formErr: $('formErr'), saveCardBtn: $('saveCardBtn'), cancelCardBtn: $('cancelCardBtn'),
-  billsList: $('billsList'),
   capsFoot: $('capsFoot'), capsPeriod: $('capsPeriod'), resetCapsBtn: $('resetCapsBtn'),
   premiumStatus: $('premiumStatus'), premiumToggle: $('premiumToggle'),
   analyticsBox: $('analyticsBox'), affDisclosure: $('affDisclosure'),
@@ -1330,64 +1329,6 @@ function deleteCard(id) {
   saveWallet();
   pushIfSyncing(); // Phase 10: cloud update
   renderMyCards();
-}
-
-// ---------- Bills dashboard (Phase 4) ----------
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-function renderBills() {
-  els.billsList.innerHTML = '';
-  const withDue = myCards.filter((c) => c.dueDay);
-
-  if (withDue.length === 0) {
-    els.billsList.innerHTML =
-      '<div class="empty">Kisi card pe due date set nahi.<br>"💼 Cards" mein card edit karke due date daalo.</div>';
-    return;
-  }
-
-  const today = new Date();
-  const R = window.CardWizReminders;
-
-  // Sabse pehle jo due ho, woh upar.
-  const rows = withDue
-    .map((mc) => ({ mc, status: R.dueStatus(mc.dueDay, mc.reminderDaysBefore, today) }))
-    .sort((a, b) => a.status.days - b.status.days);
-
-  for (const { mc, status } of rows) {
-    const cat = catalogCard(mc.cardId);
-    if (!cat) continue;
-    const name = mc.nickname || cat.name;
-
-    const row = document.createElement('div');
-    row.className = `bill-row ${status.level}`;
-
-    const left = document.createElement('div');
-    const bname = document.createElement('div');
-    bname.className = 'bname';
-    bname.textContent = name;
-    const bmeta = document.createElement('div');
-    bmeta.className = 'bmeta';
-    const dueStr = `${status.due.getDate()} ${MONTHS[status.due.getMonth()]}`;
-    bmeta.textContent = `Due ${dueStr}${mc.last4 ? ' · •••• ' + mc.last4 : ''}`;
-    left.appendChild(bname);
-    left.appendChild(bmeta);
-
-    const right = document.createElement('div');
-    right.className = 'bill-right';
-    const bdays = document.createElement('div');
-    bdays.className = 'bdays';
-    bdays.textContent = status.days <= 0 ? 'Aaj due!' : status.days === 1 ? 'Kal due' : `${status.days} din`;
-    const pay = document.createElement('button');
-    pay.className = 'pay';
-    pay.textContent = 'Pay Now ↗';
-    pay.addEventListener('click', () => payNow(cat.bank));
-    right.appendChild(bdays);
-    right.appendChild(pay);
-
-    row.appendChild(left);
-    row.appendChild(right);
-    els.billsList.appendChild(row);
-  }
 }
 
 // Hum payment NAHI karte — bank/CRED ka bill-pay page kholte hain.

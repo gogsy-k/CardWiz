@@ -25,6 +25,7 @@ export default function AnalyticsTracker() {
   const startRef = useRef<number>(0);
   const maxScrollRef = useRef<number>(0);
   const milestonesRef = useRef<Set<number>>(new Set());
+  const leftRef = useRef<boolean>(false);
 
   useEffect(() => {
     warmBackendOnce();
@@ -39,6 +40,7 @@ export default function AnalyticsTracker() {
     startRef.current = Date.now();
     maxScrollRef.current = 0;
     milestonesRef.current = new Set();
+    leftRef.current = false;
 
     track("page_view", {
       title: typeof document !== "undefined" ? document.title : "",
@@ -59,8 +61,10 @@ export default function AnalyticsTracker() {
     }
 
     function sendLeave() {
+      if (leftRef.current) return;
       const sec = Math.round((Date.now() - startRef.current) / 1000);
       if (sec > 1) {
+        leftRef.current = true;
         track("page_leave", {
           seconds: sec,
           maxScroll: maxScrollRef.current,
@@ -71,6 +75,7 @@ export default function AnalyticsTracker() {
 
     function onVisibility() {
       if (document.visibilityState === "hidden") sendLeave();
+      else if (document.visibilityState === "visible") leftRef.current = false;
     }
 
     window.addEventListener("scroll", onScroll, { passive: true });
