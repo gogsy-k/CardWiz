@@ -18,6 +18,7 @@ import JsonLd from "@/components/JsonLd";
 import TrackedLink from "@/components/TrackedLink";
 import { cardApplyUrl } from "@/lib/affiliate";
 import { COMPARE_PAIRS, pairToSlug } from "@/lib/compare";
+import { cardSummary, cardRanks, cardTitle } from "@/lib/card-answers";
 
 export async function generateStaticParams() {
   const cards = await getCards();
@@ -28,8 +29,7 @@ export async function generateMetadata(props: PageProps<"/cards/[id]">): Promise
   const { id } = await props.params;
   const card = await getCard(id);
   if (!card) return { title: "Card not found" };
-  const longTitle = `${card.name} — Rewards & Fees (2026)`;
-  const title = longTitle.length <= 50 ? longTitle : `${card.name} (${TYPE_LABEL[card.type]})`;
+  const title = cardTitle(card);
   return {
     title,
     description: `Full details for ${card.name} (${card.bank}) — up to ${topRate(card)}% reward rate, annual fee ${formatFee(card)}, ${TYPE_LABEL[card.type]}. Compare reward categories and rates on CardWiz.`,
@@ -60,6 +60,9 @@ export default async function CardDetail(props: PageProps<"/cards/[id]">) {
     .filter((v, i, a) => a.indexOf(v) === i)
     .slice(0, 4);
 
+  const summary = cardSummary(card);
+  const ranks = cardRanks(card, all);
+
   const cardFaqs = [
     {
       q: `What is the annual fee and waiver spend for ${card.name}?`,
@@ -84,6 +87,19 @@ export default async function CardDetail(props: PageProps<"/cards/[id]">) {
           ? `Rewards generally exclude ${card.exclusions.map((e) => prettyCategory(e)).join(", ")}. Check category caps before large payments.`
           : `Standard bank exclusions (such as cash advances, EMI conversion fees, and wallet loads where applicable) follow ${card.bank} policy.`,
     },
+    ...(summary.worth ? [{ q: `Is ${card.name} worth it?`, a: summary.worth }] : []),
+    ...(summary.caps ? [{ q: `Is there a monthly cap on ${card.name} rewards?`, a: summary.caps }] : []),
+    ...(ranks.length > 0
+      ? [
+          {
+            q: `Where does ${card.name} rank among Indian credit cards?`,
+            a: `On CardWiz's spend-category rankings (credit cards with an annual fee up to ₹10,000, ranked by rewards earned on ₹5,000 a month after caps), ${card.name} is ${ranks
+              .slice(0, 4)
+              .map((r) => `#${r.position} for ${r.label}`)
+              .join(", ")}.`,
+          },
+        ]
+      : []),
   ];
 
   const stats = [
@@ -145,6 +161,37 @@ export default async function CardDetail(props: PageProps<"/cards/[id]">) {
         stats={stats}
         feeWaiverSpend={card.feeWaiverSpend}
       />
+
+      {/* Answer-first summary: the short answer search engines and AI answers quote. */}
+      <section aria-label={`${card.name} in short`} className="mt-6 rounded-2xl border border-border bg-surface2 p-5">
+        <h2 className="text-sm font-bold uppercase tracking-wide text-muted">{card.name} in short</h2>
+        <p className="mt-2 text-sm leading-relaxed text-fg">{summary.answer}</p>
+        {summary.bestFor.length > 0 && (
+          <p className="mt-2 text-sm text-subtle">
+            <span className="font-semibold text-fg">Best for:</span> {summary.bestFor.join(", ")}
+          </p>
+        )}
+      </section>
+
+      {ranks.length > 0 && (
+        <section className="mt-6">
+          <h2 className="text-xl font-extrabold">Where {card.name} ranks</h2>
+          <p className="mt-1 text-sm text-muted">
+            Position among credit cards up to ₹10,000 a year, ranked by rewards on ₹5,000 a month after caps.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {ranks.map((r) => (
+              <Link
+                key={r.slug}
+                href={`/best-card-for/${r.slug}`}
+                className="rounded-full border border-border bg-surface2 px-4 py-2 text-xs font-medium text-subtle transition-colors hover:border-accent hover:text-fg"
+              >
+                #{r.position} for {r.label} →
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Apply CTA — links to the bank's official page; affiliate-tracked once a
           network link-wrap base is configured in lib/affiliate.ts. */}
