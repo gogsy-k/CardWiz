@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Suspense } from "react";
-import { Plus_Jakarta_Sans, Fraunces, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -59,23 +59,30 @@ const SITE_LD = {
   ],
 };
 
-const jakarta = Plus_Jakarta_Sans({
+// Fonts are self-hosted (variable woff2, latin subset, SIL OFL 1.1, from Fontsource)
+// so the build never has to download them from Google Fonts. Cloudflare's builder
+// failed intermittently on that download.
+const jakarta = localFont({
+  src: "./fonts/plus-jakarta-sans-latin-wght-normal.woff2",
   variable: "--font-jakarta",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: "200 800",
+  display: "swap",
 });
 
-const fraunces = Fraunces({
+const fraunces = localFont({
+  src: [
+    { path: "./fonts/fraunces-latin-wght-normal.woff2", style: "normal", weight: "100 900" },
+    { path: "./fonts/fraunces-latin-wght-italic.woff2", style: "italic", weight: "100 900" },
+  ],
   variable: "--font-fraunces",
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  style: ["normal", "italic"],
+  display: "swap",
 });
 
-const jetbrains = JetBrains_Mono({
+const jetbrains = localFont({
+  src: "./fonts/jetbrains-mono-latin-wght-normal.woff2",
   variable: "--font-jetbrains",
-  subsets: ["latin"],
-  weight: ["500", "700"],
+  weight: "100 800",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
