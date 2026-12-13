@@ -31,6 +31,16 @@ export const BEST_CARD_CATEGORIES: BestCategory[] = [
   { slug: "uber",           category: "uber",            label: "Uber & Cab Rides", blurb: "Uber rides and daily cab commutes" },
   { slug: "upi",            category: "upi",             label: "RuPay UPI Payments", blurb: "UPI QR scan and merchant payments" },
   { slug: "lifetime-free",  category: "lifetime_free",   label: "Lifetime Free",   blurb: "₹0 annual fee credit cards" },
+  { slug: "swiggy",         category: "food_delivery",   label: "Swiggy",          blurb: "Swiggy food delivery & Instamart orders" },
+  { slug: "zomato",         category: "food_delivery",   label: "Zomato",          blurb: "Zomato food delivery & dining orders" },
+  { slug: "blinkit",        category: "grocery",         label: "Blinkit",         blurb: "Blinkit 10-minute grocery deliveries" },
+  { slug: "zepto",          category: "grocery",         label: "Zepto",           blurb: "Zepto quick-commerce & groceries" },
+  { slug: "bigbasket",      category: "grocery",         label: "BigBasket",       blurb: "BigBasket & BBNow grocery spends" },
+  { slug: "nykaa",          category: "online_shopping", label: "Nykaa",           blurb: "Nykaa beauty & skincare shopping" },
+  { slug: "ajio",           category: "online_shopping", label: "Ajio",            blurb: "Ajio fashion & lifestyle shopping" },
+  { slug: "bookmyshow",     category: "entertainment",   label: "BookMyShow",      blurb: "BookMyShow movie tickets & events" },
+  { slug: "makemytrip",     category: "travel",          label: "MakeMyTrip",      blurb: "MakeMyTrip flights, hotels & holidays" },
+  { slug: "irctc",          category: "travel",          label: "IRCTC",           blurb: "IRCTC train tickets & railway bookings" },
 ];
 
 export function getBestCategory(slug: string): BestCategory | undefined {

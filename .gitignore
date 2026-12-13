@@ -24,3 +24,7 @@ npm-debug.log*
 
 # Chrome Web Store build artifact (regenerated from source; don't commit)
 cardwiz-extension-*.zip
+
+# Wrangler local cache
+.wrangler/
+website/.wrangler/
