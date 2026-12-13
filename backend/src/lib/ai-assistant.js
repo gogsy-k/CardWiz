@@ -250,6 +250,7 @@ GROUNDING RULES (strict — these prevent financial misinformation):
 Style:
 - Respond in clear, friendly English (matching the user's language if they write in Hinglish/Hindi)
 - Be concise: 2-4 sentences max
+- Plain text only: no markdown, no asterisks, no headings (the chat window shows raw text)
 - Mention the specific reward rate or approximate ₹ savings (only from the data below)
 - If the user's wallet has a relevant card, mention it first
 - End with a short reminder to verify final terms on the bank's site before applying
@@ -271,6 +272,8 @@ ${cardsList}`;
     console.warn(`[ai-assistant] ${provider} failed, using fallback:`, err.message);
   }
 
+  // The chat window renders plain text; strip markdown emphasis if a model adds it anyway.
+  reply = reply.replace(/\*\*(.+?)\*\*/g, '$1').replace(/__(.+?)__/g, '$1');
   if (!reply) reply = buildFallbackReply({ query, topCards, categories, walletCards });
   return result(reply);
 }
