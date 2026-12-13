@@ -30,6 +30,7 @@ export default function Navbar() {
   }, []);
 
   const links: { href: string; key?: string; label?: string }[] = [
+    { href: "/which-card", label: "Which card?" },
     { href: "/cards", key: "nav_cards" },
     { href: "/audit", label: "Audit" },
     { href: "/lounge-checker", label: "Lounges" },
