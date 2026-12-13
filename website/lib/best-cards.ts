@@ -43,6 +43,19 @@ export const BEST_CARD_CATEGORIES: BestCategory[] = [
   { slug: "irctc",          category: "travel",          label: "IRCTC",           blurb: "IRCTC train tickets & railway bookings" },
 ];
 
+/** Page title and H1, worded the way people search ("best fuel credit cards in india") where that differs from the default. */
+const HEADLINE: Record<string, string> = {
+  "lifetime-free": "Best Lifetime-Free Credit Cards in India",
+  fuel: "Best Fuel Credit Cards in India",
+  travel: "Best Travel Credit Cards in India",
+  "online-shopping": "Best Credit Cards for Online Shopping in India",
+  grocery: "Best Credit Cards for Grocery in India",
+};
+
+export function bestHeadline(cat: BestCategory, year: number | string): string {
+  return `${HEADLINE[cat.slug] ?? `Best Credit Cards for ${cat.label}`} (${year})`;
+}
+
 export function getBestCategory(slug: string): BestCategory | undefined {
   return BEST_CARD_CATEGORIES.find((c) => c.slug === slug);
 }
