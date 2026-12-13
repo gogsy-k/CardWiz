@@ -1,7 +1,7 @@
 /*
- * AI Card Assistant — pre-filter + Claude Haiku.
+ * AI Card Assistant — pre-filter + Gemini Flash-Lite (or Claude Haiku).
  * Rule-based engine finds top cards first → Claude explains (doesn't rank).
- * ANTHROPIC_API_KEY missing → throws; caller handles 503.
+ * No GEMINI_API_KEY / ANTHROPIC_API_KEY → rule-based fallback reply.
  */
 'use strict';
 
@@ -178,23 +178,66 @@ function buildFallbackReply({ query, topCards, categories, walletCards }) {
   return `Best cards for ${what}:\n${lines.join('\n')}\n\nCaps and exclusions change, so check the bank's page before you apply.`;
 }
 
-async function chat({ query, walletCards = [], catalogCards = [] }) {
-  const { topCards, categories } = preFilter(query, catalogCards);
-  if (!process.env.ANTHROPIC_API_KEY) {
-    return {
-      reply: buildFallbackReply({ query, topCards, categories, walletCards }),
-      topCards: topCards.map((c) => ({ id: c.id, name: c.name, bank: c.bank, baseRate: c.baseRate })),
-      categories,
-    };
-  }
+// Gemini via REST (no SDK). Model is configurable; a Flash-Lite model keeps
+// cost low for short, grounded answers.
+const GEMINI_DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 
+async function askGemini(systemPrompt, query) {
+  const model = process.env.GEMINI_MODEL || GEMINI_DEFAULT_MODEL;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: 'user', parts: [{ text: query }] }],
+          generationConfig: { maxOutputTokens: 400, temperature: 0.3 },
+        }),
+        signal: controller.signal,
+      },
+    );
+    if (!res.ok) throw new Error(`Gemini ${res.status}`);
+    const data = await res.json();
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    return parts.map((p) => p.text || '').join('').trim();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function askClaude(systemPrompt, query) {
   const Anthropic = require('@anthropic-ai/sdk');
   const client = new Anthropic.Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+  const response = await client.messages.create({
+    model: 'claude-haiku-4-5-20251001',
+    max_tokens: 350,
+    system: systemPrompt,
+    messages: [{ role: 'user', content: query }],
+  });
+  return response.content[0]?.type === 'text' ? response.content[0].text : '';
+}
 
+async function chat({ query, walletCards = [], catalogCards = [] }) {
+  const { topCards, categories } = preFilter(query, catalogCards);
+  const result = (reply) => ({
+    reply,
+    topCards: topCards.map((c) => ({ id: c.id, name: c.name, bank: c.bank, baseRate: c.baseRate })),
+    categories,
+  });
+
+  // Provider order: Gemini (GEMINI_API_KEY) → Claude (ANTHROPIC_API_KEY) → rule-based fallback.
+  const provider = process.env.GEMINI_API_KEY ? 'gemini' : process.env.ANTHROPIC_API_KEY ? 'claude' : null;
+  if (!provider) return result(buildFallbackReply({ query, topCards, categories, walletCards }));
+
+  const amount = parseAmount(query);
   const walletNames = walletCards.length
     ? walletCards.map((c) => c.name || c.cardId).join(', ')
     : 'No cards in wallet yet';
-  const cardsList = topCards.map((c) => cardLine(c, categories)).join('\n');
+  const cardsList = topCards.map((c) => fallbackLine(c, categories, amount)).join('\n');
 
   const systemPrompt = `You are CardWiz — a friendly Indian credit card advisor.
 Your job is to explain which card to use for a purchase and WHY — not to discover the top cards (they are already pre-ranked below).
@@ -223,26 +266,13 @@ ${cardsList}`;
 
   let reply = '';
   try {
-    const response = await client.messages.create({
-      model: 'claude-haiku-4-5-20251001',
-      max_tokens: 350,
-      system: systemPrompt,
-      messages: [{ role: 'user', content: query }],
-    });
-    reply = response.content[0]?.type === 'text' ? response.content[0].text : '';
+    reply = provider === 'gemini' ? await askGemini(systemPrompt, query) : await askClaude(systemPrompt, query);
   } catch (err) {
-    console.warn('[ai-assistant] Claude fallback:', err.message);
+    console.warn(`[ai-assistant] ${provider} failed, using fallback:`, err.message);
   }
 
-  if (!reply) {
-    reply = buildFallbackReply({ query, topCards, categories, walletCards });
-  }
-
-  return {
-    reply,
-    topCards: topCards.map((c) => ({ id: c.id, name: c.name, bank: c.bank, baseRate: c.baseRate })),
-    categories,
-  };
+  if (!reply) reply = buildFallbackReply({ query, topCards, categories, walletCards });
+  return result(reply);
 }
 
 // In-memory rate limit (resets on server restart — fine for daily Render redeploys).

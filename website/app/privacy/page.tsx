@@ -50,7 +50,7 @@ export default function Privacy() {
       <h2>5. AI Chat (optional)</h2>
       <p>
         When you use <b>CardWiz AI</b> (cardwiz.in/ai), your prompt is processed by our backend and{" "}
-        <b>Anthropic (Claude)</b> to generate recommendations. When signed in, only the card{" "}
+        an AI provider (<b>Google Gemini</b>, or <b>Anthropic Claude</b> as a backup) to generate recommendations. When signed in, only the card{" "}
         <i>names</i> in your wallet may be passed as context — <b>never full card numbers, CVV, or payment details</b>.
         Please avoid typing sensitive credentials into chat. AI outputs may contain errors; verify
         terms with your card issuer before applying.
