@@ -8,6 +8,7 @@ import { useLang } from "@/contexts/LangContext";
 import { authedFetch, isPaid } from "@/lib/auth";
 import { uploadStatement, bulkImport, type ParsedTransaction } from "@/lib/upload-api";
 import { CATEGORY_LABEL } from "@/lib/cards";
+import StatementCheck from "@/components/StatementCheck";
 
 const CATEGORIES = Object.entries(CATEGORY_LABEL).sort((a, b) => a[1].localeCompare(b[1]));
 
@@ -215,13 +216,14 @@ export default function UploadPage() {
           <Link href="/account" className="text-xs text-muted hover:text-subtle">← Account</Link>
           <h1 className="mt-1 text-2xl font-black">{t("acc_feat_upload_t")}</h1>
         </div>
-        <div className="rounded-2xl border border-accent/30 bg-accent/5 p-8 text-center">
-          <div className="text-4xl mb-3">💎</div>
-          <div className="text-lg font-black mb-2">{t("up_premium_h")}</div>
-          <p className="text-sm text-muted mb-5 max-w-sm mx-auto leading-relaxed">
-            {t("up_premium_p")}
-          </p>
-          <Link href="/pricing" className="inline-block rounded-xl bg-accent px-6 py-2.5 text-sm font-bold text-onaccent">
+        {/* Free users: one-statement check first, so they see the ₹ before paying */}
+        <StatementCheck />
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface2 p-5">
+          <div className="max-w-md">
+            <div className="text-sm font-black">💎 {t("up_premium_h")}</div>
+            <p className="mt-1 text-xs text-muted leading-relaxed">{t("up_premium_p")}</p>
+          </div>
+          <Link href="/pricing" className="rounded-xl border border-accent px-5 py-2 text-sm font-bold text-accent hover:bg-accent hover:text-onaccent">
             {t("sav_gate_cta")}
           </Link>
         </div>

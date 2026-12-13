@@ -545,17 +545,17 @@ export default function PortfolioAuditClient({ cards }: { cards: Card[] }) {
         {/* Premium Statement Upsell */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface p-5">
           <div>
-            <div className="text-sm font-extrabold">Want an audit of your ACTUAL last 3 months bank statements?</div>
+            <div className="text-sm font-extrabold">Check your real spends: upload one statement PDF free</div>
             <p className="mt-1 text-xs text-subtle">
-              Upload HDFC / SBI / ICICI / Axis CSV or PDF — CardWiz checks every merchant transaction, cap limit &amp; hidden exclusion automatically.
+              Password-protected PDFs work too. See what your card earned, the best single card for those exact spends, and how much you&apos;re missing a year. Sign in with Google; your PDF is never stored.
             </p>
           </div>
           <Link
-            href="/pricing"
-            onClick={() => track("audit_pro_upsell_click", { missedAnnual: Math.round(audit.missedAnnual) })}
+            href="/account/upload"
+            onClick={() => track("audit_pro_upsell_click", { missedAnnual: Math.round(audit.missedAnnual), target: "statement_check" })}
             className="shrink-0 rounded-xl border border-accent bg-accent/15 px-4 py-2.5 text-xs font-bold text-accent transition-colors hover:bg-accent hover:text-onaccent"
           >
-            Unlock Statement Audit (₹49/mo) →
+            Check a statement free →
           </Link>
         </div>
       </section>
