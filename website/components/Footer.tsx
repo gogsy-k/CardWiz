@@ -42,6 +42,9 @@ export default function Footer() {
           <h3 className="text-xs font-bold uppercase tracking-wider text-muted">Best Cards By Category</h3>
           <ul className="mt-3 space-y-2 text-sm">
             <li><Link href="/best-card-for/online-shopping" className="text-subtle hover:text-fg">Best Online Shopping Cards</Link></li>
+            <li><Link href="/best-card-for/amazon" className="text-subtle hover:text-fg">Best Cards for Amazon</Link></li>
+            <li><Link href="/best-card-for/flipkart" className="text-subtle hover:text-fg">Best Cards for Flipkart</Link></li>
+            <li><Link href="/best-card-for/swiggy" className="text-subtle hover:text-fg">Best Cards for Swiggy &amp; Zomato</Link></li>
             <li><Link href="/best-card-for/upi" className="text-subtle hover:text-fg">Best RuPay UPI Credit Cards</Link></li>
             <li><Link href="/best-card-for/lifetime-free" className="text-subtle hover:text-fg">Best Lifetime-Free Cards</Link></li>
             <li><Link href="/best-card-for/travel" className="text-subtle hover:text-fg">Best Travel &amp; Flight Cards</Link></li>

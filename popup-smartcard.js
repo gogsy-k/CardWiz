@@ -1100,10 +1100,16 @@ function openCardDetailModal(mc, cat) {
   info.appendChild(title);
   info.appendChild(sub);
 
+  const closeDetail = () => {
+    overlay.hidden = true;
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
+  };
+
   const closeBtn = document.createElement('button');
   closeBtn.className = 'cd-close';
   closeBtn.textContent = '✕';
-  closeBtn.addEventListener('click', () => { overlay.hidden = true; });
+  closeBtn.addEventListener('click', closeDetail);
 
   hd.appendChild(emojiEl);
   hd.appendChild(info);
@@ -1117,7 +1123,9 @@ function openCardDetailModal(mc, cat) {
   content.appendChild(body);
 
   overlay.hidden = false;
-  overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.hidden = true; }, { once: false });
+  document.documentElement.style.overflow = 'hidden';
+  document.body.style.overflow = 'hidden';
+  overlay.onclick = (e) => { if (e.target === overlay) closeDetail(); };
 }
 
 // Wallet-card row — redesigned to match bestcard visual quality.
@@ -1644,6 +1652,7 @@ function setLanguage(code) {
   applyExtTitle();                    // icon tooltip
   renderBestCards();                  // dynamic (JS-generated) strings
   renderMyCards();
+  if (typeof lastRanked !== 'undefined' && Array.isArray(lastRanked) && lastRanked.length) renderResults(lastRanked);
   renderMore();                       // account/sync/premium/analytics dynamic strings
   renderOnboard();                    // re-translate the guide if it's open
 }

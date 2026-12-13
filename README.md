@@ -1,10 +1,10 @@
-# 💳 RewardXtra
+# 💳 CardWiz
 
-> India ka **privacy-first** browser extension — checkout pe sabse zyada bachat dene wala
-> credit card bataye, aur bill due-dates yaad rakhe. **Bina** card number/CVV ya bank login ke.
+> India's **privacy-first** Chrome extension & web platform ([cardwiz.in](https://cardwiz.in)) — compares **197+ Indian credit & debit cards**, recommends the highest-reward card at checkout across 17+ Indian merchants, checks 2026 airport lounge spend rules, audits missed cashback, and sends bill due-date reminders — **without** ever storing card numbers, CVV, or bank logins.
 
-[![tests](https://img.shields.io/badge/tests-87%20passing-success)](#testing)
+[![tests](https://img.shields.io/badge/tests-212%20passing-success)](#testing)
 [![privacy](https://img.shields.io/badge/privacy-on--device-blue)](PRIVACY.md)
+[![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Live-blue)](https://chromewebstore.google.com/detail/cfjgbjaaooalbpmmijiodfippkdpfbpn)
 
 ---
 
