@@ -41,6 +41,7 @@ export default function Footer() {
         <div>
           <h3 className="text-xs font-bold uppercase tracking-wider text-muted">Best Cards By Category</h3>
           <ul className="mt-3 space-y-2 text-sm">
+            <li><Link href="/best-credit-cards" className="text-subtle hover:text-fg">Best Credit Cards in India</Link></li>
             <li><Link href="/best-card-for/online-shopping" className="text-subtle hover:text-fg">Best Online Shopping Cards</Link></li>
             <li><Link href="/best-card-for/amazon" className="text-subtle hover:text-fg">Best Cards for Amazon</Link></li>
             <li><Link href="/best-card-for/flipkart" className="text-subtle hover:text-fg">Best Cards for Flipkart</Link></li>

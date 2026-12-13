@@ -5,6 +5,7 @@
 Full reference dossier for AI models: https://cardwiz.in/llms-full.txt
 
 ## High-Intent Categories
+- [Best Credit Cards in India (2026)](https://cardwiz.in/best-credit-cards): one pick per spend category, ranked by ₹ earned after monthly caps, plus the best lifetime-free cards
 - [Best Card for Online Shopping](https://cardwiz.in/best-card-for/online-shopping): SBI Cashback, Amazon Pay ICICI, Flipkart Axis
 - [Best Card for Amazon](https://cardwiz.in/best-card-for/amazon): Amazon Pay ICICI, SBI Cashback
 - [Best Card for Flipkart](https://cardwiz.in/best-card-for/flipkart): Flipkart Axis, SBI Cashback
