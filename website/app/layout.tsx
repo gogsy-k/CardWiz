@@ -98,7 +98,6 @@ export const metadata: Metadata = {
     title: "CardWiz — India's Smart Credit & Debit Card Reward Engine",
     description:
       "Compare 195+ Indian credit and debit cards, audit missed cashback, and pick the highest-reward card at checkout.",
-    url: "https://cardwiz.in",
     siteName: "CardWiz",
     locale: "en_IN",
     type: "website",
@@ -109,7 +108,9 @@ export const metadata: Metadata = {
     description:
       "Compare 195+ Indian credit and debit cards and pick the highest-reward card at checkout. Privacy-first & free.",
   },
-  alternates: { canonical: "/" },
+  // No site-wide canonical or og:url here: inherited by every page, they told
+  // search engines and link previews that each page was the homepage.
+  // Each page sets its own canonical; the homepage's is in app/page.tsx.
   robots: { index: true, follow: true },
 };
 

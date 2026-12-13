@@ -1,8 +1,13 @@
+import type { Metadata } from "next";
 import { getCards, type Card } from "@/lib/cards";
 import { getPosts } from "@/lib/posts";
 import HomeContent from "@/components/HomeContent";
 import ShopAndEarn from "@/components/ShopAndEarn";
 import JsonLd from "@/components/JsonLd";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 // Popular cards powering the homepage Savings Calculator (kept small — not all 195).
 const CALC_CARD_IDS = [
