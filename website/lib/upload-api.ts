@@ -74,13 +74,14 @@ export type StatementPreview = {
   cardAnnualFee: number | null;
   actualMonthly: number | null;
   actualNetYearly: number | null;
-  topCards: { cardId: string; cardName: string; annualFee: number; monthlyReward: number; netYearly: number }[];
+  topCards: { cardId: string; cardName: string; bank: string | null; annualFee: number; monthlyReward: number; netYearly: number }[];
   missedYearly: number | null;
   categories: {
     category: string;
     monthlySpend: number;
     bestCardId: string | null;
     bestCardName: string | null;
+    bestCardBank: string | null;
     bestMonthlyReward: number;
     actualMonthlyReward: number | null;
   }[];

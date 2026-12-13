@@ -25,7 +25,7 @@ export default async function PortfolioAuditPage() {
     },
     {
       q: "How can I audit my actual past bank statements?",
-      a: "If you want to upload PDF or CSV statements from HDFC, SBI, ICICI, or Axis to detect missed rewards transaction by transaction, upgrade to CardWiz Premium (₹49/mo).",
+      a: "Sign in with Google and upload one credit card statement PDF (password-protected PDFs work) for a free check: what your card earned, the best single card for those exact spends, and your missed rewards per year. CardWiz Premium (₹399/year) imports every statement and tracks missed savings each month.",
     },
   ];
 

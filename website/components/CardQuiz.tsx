@@ -12,6 +12,8 @@ import {
 } from "@/lib/quiz-engine";
 import { useLang } from "@/contexts/LangContext";
 import ShareResultBar from "@/components/ShareResultBar";
+import { cardApplyUrl } from "@/lib/affiliate";
+import { track } from "@/lib/analytics";
 
 type Field = keyof QuizAnswers;
 type Opt = { value: string; icon: string; key: string };
@@ -373,10 +375,18 @@ function RecCard({ rec, hero = false }: { rec: CardRec; hero?: boolean }) {
 
       {/* CTAs */}
       <div className="mt-5 flex items-center gap-2">
+        {/* Real earning apply link when one exists; otherwise the card's own page. */}
         <a
-          href={`/go/${c.id}`}
+          href={cardApplyUrl(c.bank, c.id) ?? `/cards/${c.id}`}
           target="_blank"
-          rel="noopener"
+          rel="noopener sponsored"
+          onClick={() =>
+            track("affiliate_outbound_click", {
+              partner: cardApplyUrl(c.bank, c.id) ? "inrdeals" : "none",
+              placement: "quiz_result",
+              cardId: c.id,
+            })
+          }
           className="flex-1 rounded-xl bg-accent px-4 py-2.5 text-center text-sm font-bold text-onaccent transition-colors hover:bg-blue"
         >
           {t("quiz_apply")}

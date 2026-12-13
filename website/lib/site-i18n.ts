@@ -374,6 +374,8 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     sc_cta_p: "Import every statement, see missed savings by card and category each month, and get the monthly report. ₹399/year.",
     sc_cta_btn: "Get Premium",
     sc_again: "Check another statement",
+    sc_apply: "Apply ↗",
+    sc_apply_note: "Apply links may earn CardWiz a commission at no cost to you.",
     // Card Reviews
     rev_h: "User Reviews",
     rev_ago_today: "Today",
@@ -998,6 +1000,8 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     sc_cta_p: "Har statement import karo, har mahine card aur category wise missed savings dekho, aur monthly report pao. ₹399/saal.",
     sc_cta_btn: "Premium lo",
     sc_again: "Doosra statement check karo",
+    sc_apply: "Apply ↗",
+    sc_apply_note: "Apply links se CardWiz ko commission mil sakta hai, tumhe koi extra cost nahi.",
     // Card Reviews
     rev_h: "User Reviews",
     rev_ago_today: "Aaj",
@@ -1622,6 +1626,8 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     sc_cta_p: "हर statement import करो, हर महीने card और category wise missed savings देखो, और monthly report पाओ। ₹399/साल।",
     sc_cta_btn: "Premium लो",
     sc_again: "दूसरा statement check करो",
+    sc_apply: "Apply ↗",
+    sc_apply_note: "Apply links से CardWiz को commission मिल सकता है, आपको कोई extra cost नहीं।",
     // Card Reviews
     rev_h: "User Reviews",
     rev_ago_today: "आज",

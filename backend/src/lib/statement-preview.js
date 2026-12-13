@@ -131,6 +131,7 @@ function previewStatement(transactions, catalogCards, usedCardId) {
       monthlySpend: round(spend),
       bestCardId: best ? best.id : null,
       bestCardName: best ? best.name : null,
+      bestCardBank: best ? best.bank || null : null,
       bestMonthlyReward: round(bestReward),
       actualMonthlyReward: actualReward === null ? null : round(actualReward),
     };
@@ -146,6 +147,7 @@ function previewStatement(transactions, catalogCards, usedCardId) {
   const topCards = ranked.slice(0, 3).map((r) => ({
     cardId: r.card.id,
     cardName: r.card.name,
+    bank: r.card.bank || null,
     annualFee: r.card.annualFee || 0,
     monthlyReward: round(r.monthlyReward),
     netYearly: round(r.netYearly),
