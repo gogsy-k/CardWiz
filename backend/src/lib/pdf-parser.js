@@ -13,8 +13,42 @@
 'use strict';
 
 // pdf-parse is an optional dep (only needed for statement upload feature).
-let pdfParse;
-try { pdfParse = require('pdf-parse'); } catch { pdfParse = null; }
+// v2 exports a PDFParse class (v1 exported a function). Support both so a
+// version bump can't silently break every upload again.
+let pdfLib;
+try { pdfLib = require('pdf-parse'); } catch { pdfLib = null; }
+
+class StatementPasswordError extends Error {
+  constructor(code) {
+    super(code);
+    this.code = code; // 'password_required' | 'password_incorrect'
+  }
+}
+
+/** Extract plain text from a PDF buffer. Throws StatementPasswordError for locked PDFs. */
+async function extractText(buffer, password) {
+  if (!pdfLib) throw new Error('pdf-parse package not installed');
+  if (typeof pdfLib === 'function') {
+    // pdf-parse v1 API (no password support)
+    const data = await pdfLib(buffer);
+    return data.text || '';
+  }
+  const { PDFParse, PasswordException } = pdfLib;
+  const opts = { data: new Uint8Array(buffer) };
+  if (password) opts.password = String(password);
+  const parser = new PDFParse(opts);
+  try {
+    const result = await parser.getText();
+    return result.text || '';
+  } catch (err) {
+    const isPw = (PasswordException && err instanceof PasswordException) ||
+      err?.name === 'PasswordException' || /password/i.test(err?.message || '');
+    if (isPw) throw new StatementPasswordError(password ? 'password_incorrect' : 'password_required');
+    throw err;
+  } finally {
+    await parser.destroy().catch(() => {});
+  }
+}
 
 // ── Merchant → category map ──────────────────────────────────────────────────
 // Order matters: first match wins. More specific entries must come before generic.
@@ -203,11 +237,9 @@ function parseAmount(s) { return parseFloat(s.replace(/,/g, '')); }
 
 // ── Core parser ──────────────────────────────────────────────────────────────
 
-async function parseStatement(buffer) {
-  if (!pdfParse) throw new Error('pdf-parse package not installed');
-
-  const data = await pdfParse(buffer);
-  const lines = data.text
+async function parseStatement(buffer, { password } = {}) {
+  const text = await extractText(buffer, password);
+  const lines = text
     .split('\n')
     .map((l) => l.trim())
     .filter((l) => l.length > 8);
@@ -284,4 +316,4 @@ async function parseStatement(buffer) {
   });
 }
 
-module.exports = { parseStatement, classifyMerchant };
+module.exports = { parseStatement, classifyMerchant, StatementPasswordError };

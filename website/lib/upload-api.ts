@@ -15,12 +15,13 @@ export type ParseResponse = {
 };
 
 // File upload — can't use authedFetch (needs multipart not JSON)
-export async function uploadStatement(file: File): Promise<ParseResponse> {
+export async function uploadStatement(file: File, password?: string): Promise<ParseResponse> {
   const token = getToken();
   if (!token) throw new Error("Not signed in");
 
   const form = new FormData();
   form.append("statement", file);
+  if (password) form.append("password", password);
 
   const res = await fetch(`${BACKEND_URL}/statements/upload`, {
     method: "POST",
@@ -34,6 +35,8 @@ export async function uploadStatement(file: File): Promise<ParseResponse> {
   }
   if (!res.ok) {
     const err = await res.json().catch(() => ({})) as { error?: string; detail?: string };
+    // Locked PDFs: surface the code so the page can ask for the password.
+    if (err.error === "password_required" || err.error === "password_incorrect") throw new Error(err.error);
     throw new Error(err.detail || err.error || `HTTP ${res.status}`);
   }
   return res.json() as Promise<ParseResponse>;

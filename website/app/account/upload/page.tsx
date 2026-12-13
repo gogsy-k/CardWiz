@@ -137,6 +137,10 @@ export default function UploadPage() {
   const [cardId, setCardId] = useState("");
   const [error, setError] = useState("");
   const [importedCount, setImportedCount] = useState(0);
+  // Password-protected statements: keep the file and ask for its PDF password.
+  const [lockedFile, setLockedFile] = useState<File | null>(null);
+  const [pdfPassword, setPdfPassword] = useState("");
+  const [pwWrong, setPwWrong] = useState(false);
 
   const loadWallet = useCallback(async () => {
     try {
@@ -145,19 +149,27 @@ export default function UploadPage() {
     } catch { /* ignore */ }
   }, []);
 
-  async function handleFile(file: File) {
+  async function handleFile(file: File, password?: string) {
     setError("");
     setStage("parsing");
     await loadWallet();
     try {
-      const { parsed, warnings: w } = await uploadStatement(file);
+      const { parsed, warnings: w } = await uploadStatement(file, password);
+      setLockedFile(null);
+      setPdfPassword("");
+      setPwWrong(false);
       setWarnings(w);
       setRows(
         parsed.map((t, i) => ({ ...t, selected: true, idx: i }))
       );
       setStage("review");
     } catch (err) {
-      if (err instanceof Error && err.message === "premium_required") {
+      if (err instanceof Error && (err.message === "password_required" || err.message === "password_incorrect")) {
+        setLockedFile(file);
+        setPwWrong(err.message === "password_incorrect");
+        setPdfPassword("");
+        setStage("pick");
+      } else if (err instanceof Error && err.message === "premium_required") {
         setStage("pick");
         setError("premium_required");
       } else {
@@ -262,8 +274,50 @@ export default function UploadPage() {
       )}
 
       {/* File pick */}
-      {(stage === "pick" || stage === "parsing") && stage !== "parsing" && (
-        <DropZone onFile={handleFile} />
+      {stage === "pick" && !lockedFile && (
+        <DropZone onFile={(f) => handleFile(f)} />
+      )}
+
+      {/* Password-protected PDF */}
+      {stage === "pick" && lockedFile && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (pdfPassword) void handleFile(lockedFile, pdfPassword);
+          }}
+          className="rounded-2xl border border-accent/30 bg-accent/5 p-6"
+        >
+          <div className="text-lg font-black">🔒 {t("up_pw_h")}</div>
+          <p className="mt-1 text-sm leading-relaxed text-muted">{t("up_pw_p")}</p>
+          <div className="mt-1 truncate text-xs text-muted">{lockedFile.name}</div>
+          <label className="mt-4 block text-sm font-bold" htmlFor="pdf-password">{t("up_pw_label")}</label>
+          <input
+            id="pdf-password"
+            type="password"
+            autoComplete="off"
+            autoFocus
+            value={pdfPassword}
+            onChange={(e) => { setPdfPassword(e.target.value); setPwWrong(false); }}
+            className="mt-1.5 w-full max-w-xs rounded-lg border border-border bg-bg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-accent"
+          />
+          {pwWrong && <p className="mt-2 text-sm text-pink">{t("up_pw_wrong")}</p>}
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              disabled={!pdfPassword}
+              className="rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-onaccent disabled:opacity-50"
+            >
+              {t("up_pw_open")}
+            </button>
+            <button
+              type="button"
+              onClick={() => { setLockedFile(null); setPdfPassword(""); setPwWrong(false); }}
+              className="text-sm text-muted hover:underline"
+            >
+              {t("up_pw_cancel")}
+            </button>
+          </div>
+        </form>
       )}
 
       {/* Error */}
