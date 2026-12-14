@@ -514,8 +514,10 @@ function T(key, vars) {
 
 // Rupee/percent display: round to 2 decimals, drop trailing .00 (no float noise like 32.6500006).
 function money(n) {
-  const r = Math.round((Number(n) || 0) * 100) / 100;
-  return Number.isInteger(r) ? String(r) : r.toFixed(2);
+  // Whole rupees with Indian grouping (₹1,165), except tiny amounts that would round to 0.
+  const v = Number(n) || 0;
+  if (v > 0 && v < 1) return v.toFixed(2);
+  return Math.round(v).toLocaleString('en-IN');
 }
 
 // 🔧 TODO(PUBLISH): publish se pehle false karo. Merchant page ke DevTools Console me
