@@ -1,5 +1,10 @@
 "use client";
 
+import { Star, ReceiptText, Tag } from "lucide-react";
+
+import IconTile from "@/components/IconTile";
+import { Flame } from "lucide-react";
+
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
@@ -10,9 +15,9 @@ import {
 } from "@/lib/rewards-api";
 
 const EARN = [
-  { icon: "⭐", key: "rw_earn_review", reason: "review", href: "/cards" },
-  { icon: "🧾", key: "rw_earn_txn", reason: "transaction", href: "/account/transactions" },
-  { icon: "🏷️", key: "rw_earn_offer", reason: "offer", href: "/offers" },
+  { icon: Star, key: "rw_earn_review", reason: "review", href: "/cards" },
+  { icon: ReceiptText, key: "rw_earn_txn", reason: "transaction", href: "/account/transactions" },
+  { icon: Tag, key: "rw_earn_offer", reason: "offer", href: "/offers" },
 ] as const;
 
 export default function RewardsPage() {
@@ -43,7 +48,7 @@ export default function RewardsPage() {
       const fresh = await getRewards();
       setData(fresh);
     } catch {
-      setToast({ text: "⚠️", ok: false });
+      setToast({ text: "Something went wrong. Try again.", ok: false });
     } finally {
       setBusy(null);
     }
@@ -59,7 +64,7 @@ export default function RewardsPage() {
       setData(fresh);
     } catch (e) {
       const code = e instanceof Error ? e.message : "";
-      setToast({ text: code === "active_plan" ? t("rw_redeem_active") : "⚠️", ok: false });
+      setToast({ text: code === "active_plan" ? t("rw_redeem_active") : "Something went wrong. Try again.", ok: false });
     } finally {
       setBusy(null);
     }
@@ -85,7 +90,7 @@ export default function RewardsPage() {
       {/* Header */}
       <div>
         <Link href="/account" className="text-xs text-muted hover:text-subtle">← Account</Link>
-        <h1 className="mt-1 text-2xl font-black">🪙 {t("rw_h")}</h1>
+        <h1 className="mt-1 text-2xl font-black">{t("rw_h")}</h1>
         <p className="mt-0.5 text-sm text-muted">{t("rw_sub")}</p>
       </div>
 
@@ -115,7 +120,7 @@ export default function RewardsPage() {
 
       {/* Daily check-in + streak */}
       <div className="flex items-center gap-4 rounded-2xl border border-border bg-surface2 p-4">
-        <div className="text-4xl">🔥</div>
+        <IconTile icon={Flame} size="lg" className="mx-auto" />
         <div className="min-w-0 flex-1">
           <div className="text-base font-black">
             {data && data.streak > 0 ? t("rw_streak", { n: data.streak }) : t("rw_streak0")}
@@ -194,7 +199,7 @@ export default function RewardsPage() {
                 return (
                   <div key={row.id} className={`flex items-center gap-3 px-4 py-2.5 ${isMe ? "bg-accent/10" : ""}`}>
                     <span className={`w-6 shrink-0 text-center text-sm font-black tabular-nums ${i < 3 ? "text-accent" : "text-muted"}`}>
-                      {i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1}
+                      {i + 1}
                     </span>
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent/20 text-xs font-bold text-accent">
                       {row.picture ? (
@@ -230,7 +235,7 @@ export default function RewardsPage() {
               href={e.href}
               className="flex items-center gap-3 rounded-xl border border-border bg-surface2 p-4 transition-colors hover:border-accent"
             >
-              <span className="text-2xl">{e.icon}</span>
+              <IconTile icon={e.icon} size="sm" />
               <span className="flex-1 text-sm font-semibold">{t(e.key)}</span>
               <span className="shrink-0 rounded-full bg-green/15 px-2.5 py-0.5 text-xs font-bold tabular-nums text-green">
                 {t("rw_pts", { n: data?.earnRates?.[e.reason] ?? 0 })}

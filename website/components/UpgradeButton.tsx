@@ -126,7 +126,7 @@ export default function UpgradeButton({
     return (
       <div className={className}>
         <div className={`${base} border border-green/40 bg-green/10 text-green`}>
-          🎉 {t("pay_done")}{" "}
+          {t("pay_done")}{" "}
           <button onClick={() => window.location.reload()} className="underline">
             {t("pay_refresh")}
           </button>
@@ -136,7 +136,7 @@ export default function UpgradeButton({
           onClick={() => track("install_click", { location: "payment_success" })}
           className={`${base} mt-2 bg-accent text-onaccent hover:bg-blue`}
         >
-          📥 {t(INSTALL_CTA_KEY)}
+          {t(INSTALL_CTA_KEY)}
         </Link>
         <p className="mt-1.5 text-center text-xs text-muted">{t("pay_install_hint")}</p>
       </div>

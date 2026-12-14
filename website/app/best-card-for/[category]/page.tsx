@@ -1,3 +1,5 @@
+import IconTile from "@/components/IconTile";
+import { Bot, Target } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -279,7 +281,7 @@ export default async function BestCardForCategory(props: {
           href="/ai"
           className="rounded-2xl border border-accent bg-surface2 p-5 transition-colors hover:bg-surface"
         >
-          <div className="text-2xl">🤖</div>
+          <IconTile icon={Bot} size="sm" className="" />
           <div className="mt-2 font-bold">Unsure? Ask CardWiz AI</div>
           <p className="mt-1 text-xs text-subtle">
             Share your exact spending mix and get the top card recommendation for {cat.label}.
@@ -289,7 +291,7 @@ export default async function BestCardForCategory(props: {
           href="/find-my-card"
           className="rounded-2xl border border-border bg-surface2 p-5 transition-colors hover:border-accent"
         >
-          <div className="text-2xl">🎯</div>
+          <IconTile icon={Target} size="sm" className="" />
           <div className="mt-2 font-bold">Best Card Finder</div>
           <p className="mt-1 text-xs text-subtle">Answer 8 quick questions to find your ideal card.</p>
         </Link>

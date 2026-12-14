@@ -61,7 +61,7 @@ export default function SavingsCalculator({ cards }: { cards: Card[] }) {
       <div className="flex items-center justify-between border-b border-border pb-3.5">
         <div>
           <span className="text-[11px] font-bold uppercase tracking-wider text-muted">Instant Estimator</span>
-          <h2 className="text-base font-extrabold text-fg">{t("sc_h").replace("💳 ", "")}</h2>
+          <h2 className="text-base font-extrabold text-fg">{t("sc_h")}</h2>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-green/25 bg-green/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-green">
           <span className="h-1.5 w-1.5 rounded-full bg-green animate-pulse motion-reduce:animate-none" />

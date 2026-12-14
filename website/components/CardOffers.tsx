@@ -42,10 +42,10 @@ export default function CardOffers({ cardId, bank }: { cardId: string; bank?: st
               <div className="text-sm font-semibold text-fg">{o.title}</div>
               <div className="mt-0.5 text-xs font-bold text-green">{o.discountText}</div>
               <div className="flex gap-3 mt-1 text-xs text-muted">
-                <span>🏪 {o.merchant}</span>
+                <span>{o.merchant}</span>
                 {o.validUntil && (
                   <span className={expired ? "text-pink font-semibold" : ""}>
-                    📅 {expired ? "Expired" : `Till ${fmtDate(o.validUntil)}`}
+                    {expired ? "Expired" : `Till ${fmtDate(o.validUntil)}`}
                   </span>
                 )}
               </div>

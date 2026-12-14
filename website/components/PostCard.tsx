@@ -30,7 +30,7 @@ export default function PostCard({ post }: { post: Post }) {
               {post.category}
             </span>
           )}
-          {post.lang && (
+          {post.lang && post.lang !== "en" && (
             <span className="rounded-full border border-border bg-bg px-2.5 py-0.5 text-[10px] font-semibold text-subtle">
               {LANG_LABEL[post.lang]}
             </span>

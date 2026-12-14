@@ -86,7 +86,7 @@ export default function NotifyCTA({
     return (
       <div className={`rounded-xl border border-green/30 bg-green/5 px-4 py-3 text-sm ${className}`}>
         <span className="font-bold text-green">
-          ✅ {already ? "Link already sent earlier!" : "Sent!"}
+          {already ? "Link already sent earlier!" : "Sent!"}
         </span>{" "}
         <span className="text-subtle">
           {EXTENSION_PUBLISHED

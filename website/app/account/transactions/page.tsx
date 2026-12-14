@@ -1,5 +1,8 @@
 "use client";
 
+import IconTile from "@/components/IconTile";
+import { Gem, ListChecks, Wallet } from "lucide-react";
+
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
@@ -338,7 +341,7 @@ export default function TransactionsPage() {
       {/* Free limit wall */}
       {atFreeLimit && (
         <div className="rounded-2xl border border-accent/30 bg-accent/5 p-6 text-center">
-          <div className="text-3xl mb-2">💎</div>
+          <IconTile icon={Gem} size="md" className="mb-2 mx-auto" />
           <div className="font-bold mb-1">{t("txn_wall_h")}</div>
           <p className="text-sm text-muted mb-5 max-w-sm mx-auto leading-relaxed">
             {t("txn_wall_p", { max: freeLimit })}
@@ -366,7 +369,7 @@ export default function TransactionsPage() {
         <div className="py-12 text-center text-sm text-muted animate-pulse">{t("txn_loading")}</div>
       ) : txns.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border p-10 text-center text-muted">
-          <div className="text-4xl mb-3">📋</div>
+          <IconTile icon={ListChecks} size="lg" className="mb-3 mx-auto" />
           <div className="text-sm">{t("txn_empty")}</div>
           {canAdd && (
             <button
@@ -392,7 +395,7 @@ export default function TransactionsPage() {
 
       {/* Missed Savings link */}
       <div className="rounded-2xl border border-border bg-surface2 p-5 flex items-center gap-4">
-        <span className="text-3xl shrink-0">💸</span>
+        <IconTile icon={Wallet} size="md" className="shrink-0 mx-auto" />
         <div className="min-w-0 flex-1">
           <div className="text-sm font-bold">{t("txn_ms_h")}</div>
           <p className="text-xs text-muted mt-0.5 leading-relaxed">

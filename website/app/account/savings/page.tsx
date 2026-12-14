@@ -1,5 +1,8 @@
 "use client";
 
+import IconTile from "@/components/IconTile";
+import { ChartColumn, Gem, Lightbulb } from "lucide-react";
+
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
@@ -166,7 +169,7 @@ export default function SavingsPage() {
       {/* Empty state */}
       {!loading && !error && report?.empty && (
         <div className="rounded-2xl border border-dashed border-border p-10 text-center">
-          <div className="text-4xl mb-3">📊</div>
+          <IconTile icon={ChartColumn} size="lg" className="mb-3 mx-auto" />
           {report.emptyReason === "no_transactions" ? (
             <>
               <div className="font-bold">{t("sav_empty_notxn_h")}</div>
@@ -243,7 +246,7 @@ export default function SavingsPage() {
           {/* Premium gate overlay for free users */}
           {blurDetails && report.missed > 0 && (
             <div className="relative rounded-2xl border border-accent/30 bg-accent/5 p-6 text-center">
-              <div className="text-4xl mb-2">💎</div>
+              <IconTile icon={Gem} size="lg" className="mb-2 mx-auto" />
               <div className="font-bold text-lg mb-1">
                 {t("sav_gate_h", { amt: fmtINR(report.missed) })}
               </div>
@@ -327,7 +330,7 @@ export default function SavingsPage() {
           {/* Add more transactions CTA */}
           {report.transactionCount < 5 && (
             <div className="rounded-xl border border-border bg-surface2 p-4 flex items-center gap-4">
-              <span className="text-2xl shrink-0">💡</span>
+              <IconTile icon={Lightbulb} size="sm" className="shrink-0 mx-auto" />
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-bold">{t("sav_addmore_h")}</div>
                 <p className="text-xs text-muted mt-0.5">

@@ -43,7 +43,7 @@ export default function ScorecardShare({
         await nav.share({
           files: [file],
           title: "My CardWiz Savings Scorecard",
-          text: `${period}: ₹${Math.round(earned).toLocaleString("en-IN")} earned in card rewards 💳`,
+          text: `${period}: ₹${Math.round(earned).toLocaleString("en-IN")} earned in card rewards`,
         });
         return;
       }
@@ -71,7 +71,7 @@ export default function ScorecardShare({
           disabled={busy}
           className="shrink-0 rounded-xl bg-accent px-4 py-2 text-sm font-bold text-onaccent transition-colors hover:bg-blue disabled:opacity-50"
         >
-          {busy ? "…" : "📤 Share"}
+          {busy ? "…" : "Share"}
         </button>
       </div>
     </div>

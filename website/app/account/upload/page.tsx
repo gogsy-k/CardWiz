@@ -1,5 +1,10 @@
 "use client";
 
+import { Lock } from "lucide-react";
+
+import IconTile from "@/components/IconTile";
+import { CircleCheck, FileText, Search } from "lucide-react";
+
 import { useState, useRef, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -41,7 +46,7 @@ function DropZone({ onFile }: { onFile: (f: File) => void }) {
         dragging ? "border-accent bg-accent/5" : "border-border hover:border-accent/60"
       }`}
     >
-      <div className="text-4xl mb-3">📄</div>
+      <IconTile icon={FileText} size="lg" className="mb-3 mx-auto" />
       <div className="font-bold mb-1">{t("up_drop")}</div>
       <p className="text-sm text-muted mb-4">{t("up_drop_sub")}</p>
       <span className="inline-block rounded-lg border border-border px-4 py-2 text-sm font-bold hover:border-accent">
@@ -220,7 +225,7 @@ export default function UploadPage() {
         <StatementCheck />
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface2 p-5">
           <div className="max-w-md">
-            <div className="text-sm font-black">💎 {t("up_premium_h")}</div>
+            <div className="text-sm font-black">{t("up_premium_h")}</div>
             <p className="mt-1 text-xs text-muted leading-relaxed">{t("up_premium_p")}</p>
           </div>
           <Link href="/pricing" className="rounded-xl border border-accent px-5 py-2 text-sm font-bold text-accent hover:bg-accent hover:text-onaccent">
@@ -246,7 +251,7 @@ export default function UploadPage() {
       {/* Done */}
       {stage === "done" && (
         <div className="rounded-2xl border border-green/30 bg-green/10 p-8 text-center">
-          <div className="text-4xl mb-3">✅</div>
+          <IconTile icon={CircleCheck} size="lg" className="mb-3 mx-auto" />
           <div className="text-lg font-bold mb-1">{t("up_done", { n: importedCount })}</div>
           <p className="text-sm text-muted mb-5">{t("up_done_p")}</p>
           <div className="flex flex-wrap justify-center gap-3">
@@ -289,7 +294,7 @@ export default function UploadPage() {
           }}
           className="rounded-2xl border border-accent/30 bg-accent/5 p-6"
         >
-          <div className="text-lg font-black">🔒 {t("up_pw_h")}</div>
+          <div className="flex items-center gap-2 text-lg font-black"><Lock className="h-5 w-5 text-accent" aria-hidden />{t("up_pw_h")}</div>
           <p className="mt-1 text-sm leading-relaxed text-muted">{t("up_pw_p")}</p>
           <div className="mt-1 truncate text-xs text-muted">{lockedFile.name}</div>
           <label className="mt-4 block text-sm font-bold" htmlFor="pdf-password">{t("up_pw_label")}</label>
@@ -334,7 +339,7 @@ export default function UploadPage() {
         <div className="space-y-2">
           {warnings.map((w, i) => (
             <div key={i} className="rounded-xl border border-yellow/30 bg-yellow/10 px-4 py-2.5 text-sm text-yellow">
-              ⚠️ {w}
+              {w}
             </div>
           ))}
         </div>
@@ -386,7 +391,7 @@ export default function UploadPage() {
 
       {stage === "review" && rows.length === 0 && (
         <div className="rounded-2xl border border-dashed border-border p-10 text-center">
-          <div className="text-4xl mb-3">🔍</div>
+          <IconTile icon={Search} size="lg" className="mb-3 mx-auto" />
           <div className="font-bold">{t("up_none_h")}</div>
           <p className="text-sm text-muted mt-1 mb-4">{t("up_none_p")}</p>
           <div className="flex flex-wrap justify-center gap-3">

@@ -1,5 +1,8 @@
 "use client";
 
+import IconTile from "@/components/IconTile";
+import { Search } from "lucide-react";
+
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { Card, cardCategories, topRate, prettyCategory } from "@/lib/cards";
@@ -155,7 +158,7 @@ export default function CardFinder({ cards }: { cards: Card[] }) {
       {/* Grid */}
       {filtered.length === 0 ? (
         <div className="mt-10 flex flex-col items-center rounded-2xl border border-dashed border-border py-16 text-center">
-          <div className="text-4xl">🔍</div>
+          <IconTile icon={Search} size="lg" className="mx-auto" />
           <p className="mt-3 text-sm text-subtle">
             {filtersActive ? t("cf_empty_filtered") : t("cf_empty_none")}
           </p>

@@ -1,5 +1,7 @@
 "use client";
 
+import { Trophy } from "lucide-react";
+
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { track } from "@/lib/analytics";
@@ -55,7 +57,7 @@ export default function PortfolioScoreWidget({ isPremium }: { isPremium: boolean
     return (
       <div className="rounded-2xl border border-border bg-surface2 p-6">
         <div className="flex items-center gap-2 mb-1">
-          <span className="text-xl">🏆</span>
+          <Trophy className="h-5 w-5 text-accent" aria-hidden />
           <span className="font-black">{t("ps_h")}</span>
         </div>
         <p className="text-sm text-muted mt-2">
@@ -81,7 +83,7 @@ export default function PortfolioScoreWidget({ isPremium }: { isPremium: boolean
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-xl">🏆</span>
+            <Trophy className="h-5 w-5 text-accent" aria-hidden />
             <span className="font-black text-base">{t("ps_h")}</span>
           </div>
           <p className="text-xs text-muted">{scoreLabel(score)}</p>
@@ -110,7 +112,7 @@ export default function PortfolioScoreWidget({ isPremium }: { isPremium: boolean
                 : "bg-pink/10 text-pink border border-pink/25"
             }`}
           >
-            <span>{d.emoji}</span>
+            
             <span>{d.label}</span>
             <span>{d.covered ? "✓" : "✗"}</span>
           </span>
