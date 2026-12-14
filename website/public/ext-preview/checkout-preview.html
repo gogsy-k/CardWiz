@@ -29,7 +29,7 @@ try{ evaluateAndRender=function(){return Promise.resolve();}; }catch(e){}
 window.onerror=function(m){document.body.insertAdjacentHTML('beforeend','<pre>'+m+'</pre>');};
 var __t=new URLSearchParams(location.search).get('theme'); if(__t){ try{ cwThemePref=__t; }catch(e){} if(__t==='dark'){document.documentElement.style.background='#0b0f17';} }
 setTimeout(function(){
-  var site={merchant:'amazon',category:'amazon',name:'Amazon'};
+  var site={merchant:'Amazon',category:'amazon',name:'Amazon'};
   var owned=[
     {id:'hdfc-infinia',name:'HDFC Infinia Credit Card (Metal)',bank:'HDFC',type:'points',savings:665,total:665,rate:3.3,offerValue:500},
     {id:'axis-atlas',name:'Axis Bank Atlas Credit Card',bank:'Axis',type:'miles',savings:100,total:100,rate:2}
