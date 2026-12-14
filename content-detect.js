@@ -1000,7 +1000,7 @@ function renderWidget(site, amount, ownedRanked, otherOffers, myCards, notOwned,
     : `<div class="cwempty">${T('cw_all_empty')}</div>`;
 
   const headline = hasAmount
-    ? T('cw_headline_amount', { amt: amount, merchant: site.merchant })
+    ? T('cw_headline_amount', { amt: money(amount), merchant: site.merchant })
     : T('cw_headline_noamount', { merchant: site.merchant });
 
   const upgradeHtml = (!isPremium && notOwned.length)
@@ -1065,9 +1065,10 @@ function renderWidget(site, amount, ownedRanked, otherOffers, myCards, notOwned,
       .whydiff { font-size:8px; font-weight:700; color:var(--cw-green); margin-top:2px; display:block; }
       .offers { font-size:9px; color:var(--cw-accent); margin-top:2px; line-height:1.4; }
       .buy {
-        width:100%; margin-top:8px; background:var(--cw-yellow-bg); color:var(--cw-on); border:none;
-        border-radius:8px; padding:8px; font-size:11px; font-weight:700; cursor:pointer;
+        width:100%; margin-top:8px; background:transparent; color:var(--cw-subtle); border:1px solid var(--cw-border);
+        border-radius:8px; padding:7px; font-size:10.5px; font-weight:600; cursor:pointer; font-family:inherit;
       }
+      .buy:hover { color:var(--cw-fg); border-color:var(--cw-accent); }
       .buy:hover { background:var(--cw-yellow-deep); }
       .disc { font-size:8px; color:var(--cw-muted); margin-top:3px; line-height:1.4; }
       .ft { font-size:9px; color:var(--cw-muted); margin-top:6px; line-height:1.4; }
