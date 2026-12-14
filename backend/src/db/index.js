@@ -34,6 +34,12 @@ const users = {
 const cards = {
   list: (...a) => driver.listCards(...a),
   replace: (...a) => driver.replaceCards(...a),
+  holders: (...a) => driver.listUserIdsWithCard(...a),
+};
+
+const cardChanges = {
+  add:  (...a) => driver.addCardChange(...a),
+  list: (...a) => driver.listCardChanges(...a),
 };
 
 const payments = {
@@ -131,4 +137,4 @@ const analytics = {
   record: (...a) => driver.recordAnalyticsEvent(...a),
 };
 
-module.exports = { init, users, cards, payments, subscriptions, catalog, posts, admins, reviews, points, transactions, offers, watchlist, notifications, launch, stats, analytics, get kind() { return driver && driver.kind; } };
+module.exports = { init, users, cards, cardChanges, payments, subscriptions, catalog, posts, admins, reviews, points, transactions, offers, watchlist, notifications, launch, stats, analytics, get kind() { return driver && driver.kind; } };

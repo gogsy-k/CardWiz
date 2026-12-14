@@ -251,6 +251,20 @@ async function init(databaseUrl) {
     CREATE INDEX IF NOT EXISTS notifs_user_idx ON notifications (user_id, read, created_at DESC);
   `);
 
+  // Card rule changes (devaluations, cap cuts, fee changes) found when cards.json is re-verified.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS card_changes (
+      id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      card_id    TEXT NOT NULL,
+      card_name  TEXT NOT NULL,
+      summary    TEXT NOT NULL,
+      has_cut    BOOLEAN NOT NULL DEFAULT false,
+      verified   TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS card_changes_created_idx ON card_changes (created_at DESC);
+  `);
+
   // Launch waitlist — emails captured by the "notify me at launch" CTA (extension not live yet).
   await pool.query(`
     CREATE TABLE IF NOT EXISTS launch_subscribers (
@@ -941,6 +955,29 @@ async function markAllNotificationsRead(userId) {
   await pool.query('UPDATE notifications SET read=true WHERE user_id=$1 AND read=false', [userId]);
 }
 
+// ---- Card holders + card changes ----
+async function listUserIdsWithCard(cardId) {
+  const res = await pool.query('SELECT DISTINCT user_id FROM cards WHERE card_id = $1', [cardId]);
+  return res.rows.map((r) => r.user_id);
+}
+
+function rowToCardChange(r) {
+  return { id: r.id, cardId: r.card_id, cardName: r.card_name, summary: r.summary, hasCut: !!r.has_cut, verified: r.verified || null, createdAt: r.created_at };
+}
+
+async function addCardChange({ cardId, cardName, summary, hasCut, verified }) {
+  const res = await pool.query(
+    'INSERT INTO card_changes (card_id, card_name, summary, has_cut, verified) VALUES ($1,$2,$3,$4,$5) RETURNING *',
+    [cardId, cardName, summary, !!hasCut, verified || null]
+  );
+  return rowToCardChange(res.rows[0]);
+}
+
+async function listCardChanges(limit = 50) {
+  const res = await pool.query('SELECT * FROM card_changes ORDER BY created_at DESC LIMIT $1', [limit]);
+  return res.rows.map(rowToCardChange);
+}
+
 // ---- Launch waitlist ----
 async function addLaunchSubscriber(email) {
   const res = await pool.query(
@@ -1337,5 +1374,6 @@ module.exports = {
   createOffer, listOffers, updateOfferStatus, updateOfferContent, countOffersByUser,
   addWatchword, removeWatchword, listWatchwords, countWatchwords, listAllWatchwords,
   createNotification, listNotifications, markAllNotificationsRead,
+  listUserIdsWithCard, addCardChange, listCardChanges,
   addLaunchSubscriber, countLaunchSubscribers, recordAnalyticsEvent, getAdminStats,
 };
