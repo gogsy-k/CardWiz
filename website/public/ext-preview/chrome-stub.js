@@ -6,7 +6,7 @@
       { id: 'a2', cardId: 'amazon-pay-icici', nickname: 'Amazon Pay', last4: '3003', dueDay: 5, reminderDaysBefore: 3 },
       { id: 'a3', cardId: 'axis-atlas', nickname: 'Atlas', last4: '1234', dueDay: 27, reminderDaysBefore: 3 }
     ],
-    cwLang: 'en', lang: 'en', onboardingDone: true, cwOnboarded: true, onbDone: true
+    cwLang: 'en', lang: 'en', onboardingDone: true, cwOnboarded: true, onbDone: true, cwOnboardedV1: !location.search.includes('tour')
   };
   function pick(keys) {
     var out = {};
