@@ -173,6 +173,19 @@ async function init() {
   });
   syncLangButtons();
 
+  // Appearance buttons (System / Light / Dark)
+  const syncThemeButtons = () => {
+    const cur = window.CardWizTheme ? window.CardWizTheme.get() : 'system';
+    document.querySelectorAll('#themeBtns button').forEach((b) => b.classList.toggle('active', b.dataset.themeOpt === cur));
+  };
+  document.querySelectorAll('#themeBtns button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (window.CardWizTheme) window.CardWizTheme.set(btn.dataset.themeOpt);
+      syncThemeButtons();
+    });
+  });
+  syncThemeButtons();
+
   els.goBtn.addEventListener('click', runRecommendation);
   els.onlyMine.addEventListener('change', runRecommendation);
   els.resetCapsBtn.addEventListener('click', resetCaps);
@@ -573,13 +586,13 @@ function renderWatchlistChips(keywords) {
   const chips = $('watchlistChips');
   if (!chips) return;
   if (!keywords.length) {
-    chips.innerHTML = `<span style="font-size:10px;color:#8A93AC;">${CardWizI18n.t('watchlist_empty')}</span>`;
+    chips.innerHTML = `<span style="font-size:10px;color:var(--cw-muted);">${CardWizI18n.t('watchlist_empty')}</span>`;
     return;
   }
   chips.innerHTML = keywords.map((kw) =>
-    `<span style="display:inline-flex;align-items:center;gap:4px;background:#222C42;border:1px solid #2A3450;border-radius:20px;padding:3px 8px;font-size:10px;color:#E8ECF4;">
+    `<span style="display:inline-flex;align-items:center;gap:4px;background:var(--cw-surface2);border:1px solid var(--cw-border);border-radius:20px;padding:3px 8px;font-size:10px;color:var(--cw-fg);">
       ${escapeHtml(kw)}
-      <button data-kw="${escapeHtml(kw)}" style="background:none;border:none;color:#FB7185;cursor:pointer;font-size:11px;padding:0;line-height:1;" class="wl-remove">×</button>
+      <button data-kw="${escapeHtml(kw)}" style="background:none;border:none;color:var(--cw-pink);cursor:pointer;font-size:11px;padding:0;line-height:1;" class="wl-remove">×</button>
     </span>`
   ).join('');
   chips.querySelectorAll('.wl-remove').forEach((btn) => {
@@ -825,22 +838,24 @@ function buildPortfolioScoreWidget() {
 function fmtINR(n) { return Number(n).toLocaleString('en-IN'); }
 
 function bankAccentColor(bank) {
-  if (!bank) return '#6366F1';
+  // Bank brand colours, toned so they read on both light and dark cards.
+  if (!bank) return 'var(--cw-accent)';
   const b = bank.toLowerCase();
-  if (b.includes('hdfc'))    return '#FBBF24';
-  if (b.includes('sbi'))     return '#818CF8';
-  if (b.includes('axis'))    return '#6366F1';
-  if (b.includes('icici'))   return '#fab387';
-  if (b.includes('kotak'))   return '#FBBF24';
-  if (b.includes('indusind'))return '#FB7185';
-  if (b.includes('yes'))     return '#818CF8';
-  if (b.includes('idfc'))    return '#818CF8';
-  if (b.includes('au ') || b === 'au') return '#818CF8';
-  if (b.includes('hsbc'))    return '#FB7185';
-  if (b.includes('amex') || b.includes('american express')) return '#34D399';
-  if (b.includes('standard chartered')) return '#34D399';
-  if (b.includes('rbl'))     return '#fab387';
-  return '#6366F1';
+  if (b.includes('hdfc'))    return '#1F5FA8';
+  if (b.includes('sbi'))     return '#2B7BD4';
+  if (b.includes('axis'))    return '#A3245C';
+  if (b.includes('icici'))   return '#E0702A';
+  if (b.includes('kotak'))   return '#D6343B';
+  if (b.includes('indusind'))return '#A8363A';
+  if (b.includes('yes'))     return '#2C74C2';
+  if (b.includes('idfc'))    return '#A8323C';
+  if (b.includes('au ') || b === 'au') return '#E2762E';
+  if (b.includes('hsbc'))    return '#D33A3A';
+  if (b.includes('amex') || b.includes('american express')) return '#2F7FC1';
+  if (b.includes('standard chartered')) return '#1E9E6A';
+  if (b.includes('rbl'))     return '#2E6DB4';
+  if (b.includes('onecard') || b.includes('one card')) return '#4B5563';
+  return 'var(--cw-accent)';
 }
 
 function bankCardGradient(bank) {
@@ -965,7 +980,7 @@ function makeCardDetail(mc, cat) {
     const wbPctClass = pct >= 100 ? 'tracker-pct full' : pct === 0 ? 'tracker-pct zero' : 'tracker-pct';
     block.innerHTML =
       `<div class="tracker-label">Welcome Bonus Tracker</div>` +
-      `<div class="tracker-subtext" style="font-weight:800;color:#E8ECF4;font-size:12px">${escapeHtml(wb.rewardText)}</div>` +
+      `<div class="tracker-subtext" style="font-weight:800;color:var(--cw-fg);font-size:12px">${escapeHtml(wb.rewardText)}</div>` +
       `<div class="tracker-subtext">Worth <strong>₹${fmtINR(wb.estimatedValue)}</strong> · Spend <strong>₹${fmtINR(target)}</strong> in ${periodDays} days</div>` +
       statusHtml +
       `<div class="tracker-bar-row"><div class="tracker-bar"><div class="tracker-fill" style="width:${pct}%"></div></div><span class="${wbPctClass}">${pct}%</span></div>` +
@@ -1083,8 +1098,8 @@ function openCardDetailModal(mc, cat) {
 
   const emojiEl = document.createElement('span');
   emojiEl.className = 'cd-emoji';
-  emojiEl.style.background = accent + '22';   // faint bank tint (identity, not garish)
-  emojiEl.style.borderColor = accent + '66';
+  emojiEl.style.background = `color-mix(in srgb, ${accent} 13%, transparent)`;   // faint bank tint (identity, not garish)
+  emojiEl.style.borderColor = `color-mix(in srgb, ${accent} 40%, transparent)`;
   emojiEl.textContent = (cat.bank || '?').replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
   emojiEl.style.color = accent;
 

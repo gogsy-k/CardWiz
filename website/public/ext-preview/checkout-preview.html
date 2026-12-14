@@ -27,6 +27,7 @@ h1{font-size:22px;margin:0 0 16px}.item{display:flex;gap:16px;align-items:center
 <script>
 try{ evaluateAndRender=function(){return Promise.resolve();}; }catch(e){}
 window.onerror=function(m){document.body.insertAdjacentHTML('beforeend','<pre>'+m+'</pre>');};
+var __t=new URLSearchParams(location.search).get('theme'); if(__t){ try{ cwThemePref=__t; }catch(e){} if(__t==='dark'){document.documentElement.style.background='#0b0f17';} }
 setTimeout(function(){
   var site={merchant:'amazon',category:'amazon',name:'Amazon'};
   var owned=[
