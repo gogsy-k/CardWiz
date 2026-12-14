@@ -64,8 +64,22 @@ export default function PricingPlans() {
   const { t } = useLang();
   const maxSaving = Math.max(...PLANS.map(yearlySaving));
 
+  const [resumePlan, setResumePlan] = useState<string | null>(null);
+
   useEffect(() => {
     track("pricing_view", { period });
+    // Back from sign-in with ?plan=&period= → same billing period, scroll to that plan.
+    const q = new URLSearchParams(window.location.search);
+    const plan = q.get("plan");
+    const p = q.get("period");
+    if (plan === "premium" || plan === "pro") {
+      /* eslint-disable react-hooks/set-state-in-effect -- one-time read of the URL on mount */
+      if (p === "yearly" || p === "monthly") setPeriod(p);
+      setResumePlan(plan);
+      /* eslint-enable react-hooks/set-state-in-effect */
+      track("pricing_resume_after_signin", { plan, period: p || "monthly" });
+      setTimeout(() => document.getElementById(`plan-${plan}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -111,9 +125,10 @@ export default function PricingPlans() {
           const isFree = plan.monthly === 0;
 
           return (
-            <Reveal key={plan.id} delay={i * 0.08} className="h-full">
+            <Reveal key={plan.id} delay={i * 0.08} className={`h-full ${plan.highlighted ? "order-first lg:order-none" : ""}`}>
             <div
-              className={`relative flex h-full flex-col rounded-3xl p-7 ${
+              id={`plan-${plan.id}`}
+              className={`relative flex h-full flex-col rounded-3xl p-7 ${resumePlan === plan.id ? "ring-4 ring-green/40 " : ""}${
                 plan.highlighted
                   ? "border-2 border-obsidian bg-surface shadow-2xl lg:-mt-3 lg:mb-3"
                   : "cw-card"
