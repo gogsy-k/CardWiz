@@ -113,11 +113,11 @@ export default function UpgradeButton({
   if (!loading && !user) {
     return (
       <Link
-        href="/sign-in?next=/pricing"
+        href={`/sign-in?next=${encodeURIComponent(`/pricing?plan=${tier}&period=${period}`)}`}
         onClick={() => track("payment_signin_gate", { period, tier })}
         className={`${base} bg-accent text-onaccent hover:bg-blue ${className}`}
       >
-        {t("pay_signin")}
+        {period === "monthly" ? t("pay_signin_trial") : t("pay_signin")}
       </Link>
     );
   }
