@@ -1246,8 +1246,8 @@ function openForm(editId = null) {
     if (window.CardWizPremium.cardLimitReached(myCards.length, isPremium)) {
       const max = window.CardWizPremium.FREE_LIMITS.maxCards;
       els.cardsList.insertAdjacentHTML('afterend',
-        `<div class="upgrade-note" id="limitNote">Free tier mein ${max} cards tak. Unlimited ke liye Premium.
-         <button id="limitUpgrade">1st mahina FREE — Premium on karo</button></div>`);
+        `<div class="upgrade-note" id="limitNote">The free plan holds up to ${max} cards. Premium removes the limit.
+         <button id="limitUpgrade">Try Premium free for 1 month</button></div>`);
       const b = $('limitUpgrade');
       if (b) b.addEventListener('click', () => { switchView('more'); const n = $('limitNote'); if (n) n.remove(); });
       void uniqueCount;
@@ -1293,7 +1293,7 @@ function saveCard() {
 
   // Validation: last4 optional, par agar diya to exactly 4 digits.
   if (last4 && !/^\d{4}$/.test(last4)) {
-    els.formErr.textContent = 'Last 4 digits exactly 4 ank hone chahiye (ya khaali chhodo).';
+    els.formErr.textContent = 'Last 4 digits must be exactly 4 numbers (or leave it empty).';
     return;
   }
   // dueDay optional, par agar diya to 1-31.
@@ -1534,7 +1534,7 @@ function renderFeatured() {
        <div class="featured-name">${escapeHtml(cat.name)}</div>
        <div class="featured-blurb">${escapeHtml(feat.blurb)}</div>
        <button class="featured-apply" id="featuredApply">Apply ↗</button>
-       <div class="featured-note">Referral — apply/approve pe hame commission, aapko extra cost nahi.</div>
+       <div class="featured-note">Referral link. We may earn a commission if you are approved, at no extra cost to you.</div>
      </div>`;
   const b = $('featuredApply');
   if (b) b.addEventListener('click', () => {

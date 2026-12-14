@@ -1070,7 +1070,7 @@ function renderWidget(site, amount, ownedRanked, otherOffers, myCards, notOwned,
   // jagah banane ke liye). Position is tab-session me yaad rehti hai — re-render pe bhi.
   const hd = shadow.querySelector('.hd');
   hd.style.cursor = 'grab';
-  hd.title = '↔ Drag karke move karo';
+  hd.title = 'Drag to move';
   const savedPos = (() => {
     try { return JSON.parse(sessionStorage.getItem('cw-widget-pos') || 'null'); } catch (_) { return null; }
   })();
