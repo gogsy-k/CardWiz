@@ -28,11 +28,14 @@ BEST CARD AT CHECKOUT
 • It reads the bank offer shown on the page (for example "10% instant discount on HDFC cards") and adds it to the reward, so the ranking is the real saving.
 • Monthly caps and exclusions are counted. If your 5% card has already hit its cap this month, CardWiz tells you to use the next card.
 
-195+ INDIAN CREDIT AND DEBIT CARDS
+197 INDIAN CREDIT AND DEBIT CARDS
 • HDFC, SBI, ICICI, Axis, Amex, IDFC FIRST, Kotak, AU, IndusInd, HSBC, Federal, OneCard, Scapia, Jupiter and more.
 • Top Cards: a list ranked by real value after fees.
 • Suggest: pick a category and an amount, get the best card in a second.
 • Portfolio score: see which spends your cards cover well and which they miss.
+
+LIGHT AND DARK
+• Follows your computer's light or dark setting, or pick one in More.
 
 BILL REMINDERS
 • Add your card's due date and get a Chrome notification before it, so you never pay a late fee.
