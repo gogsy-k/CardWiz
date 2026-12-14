@@ -160,6 +160,8 @@ export default async function CardDetail(props: PageProps<"/cards/[id]">) {
         name={card.name}
         stats={stats}
         feeWaiverSpend={card.feeWaiverSpend}
+        cardId={card.id}
+        applyHref={applyHref}
       />
 
       {/* Answer-first summary: the short answer search engines and AI answers quote. */}

@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import CountUp from "@/components/motion/CountUp";
 import BankLogo from "@/components/BankLogo";
 import VisualCreditCard from "@/components/VisualCreditCard";
+import { track } from "@/lib/analytics";
 
 type Stat = { value: string; label: string; countTo?: number; suffix?: string };
 
@@ -21,6 +22,8 @@ export default function CardDetailHeader({
   name,
   stats,
   feeWaiverSpend,
+  cardId,
+  applyHref,
 }: {
   cardType: string;
   bank: string;
@@ -28,6 +31,8 @@ export default function CardDetailHeader({
   name: string;
   stats: Stat[];
   feeWaiverSpend: number;
+  cardId?: string;
+  applyHref?: string | null;
 }) {
   const reduce = useReducedMotion();
   return (
@@ -94,6 +99,23 @@ export default function CardDetailHeader({
               className="mt-4 inline-flex items-center gap-2 rounded-full border border-green/25 bg-green/10 px-3.5 py-1.5 text-xs font-semibold text-green"
             >
               Annual fee waived on ₹{feeWaiverSpend.toLocaleString("en-IN")}/year spend
+            </motion.div>
+          )}
+
+          {applyHref && (
+            <motion.div variants={item} className="mt-5 flex flex-wrap items-center gap-3">
+              <a
+                href={applyHref}
+                target="_blank"
+                rel="sponsored noopener noreferrer"
+                onClick={() => track("card_apply_click", { cardId, bank, placement: "card_header" })}
+                className="inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-bold text-onaccent transition-colors hover:bg-blue"
+              >
+                Apply on {bank}&apos;s site ↗
+              </a>
+              <a href="/statement-check" className="text-sm font-semibold text-subtle underline-offset-4 hover:text-fg hover:underline">
+                Is it right for my spends?
+              </a>
             </motion.div>
           )}
         </div>
