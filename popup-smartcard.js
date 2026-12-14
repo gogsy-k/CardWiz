@@ -173,6 +173,19 @@ async function init() {
   });
   syncLangButtons();
 
+  // Appearance buttons (System / Light / Dark)
+  const syncThemeButtons = () => {
+    const cur = window.CardWizTheme ? window.CardWizTheme.get() : 'system';
+    document.querySelectorAll('#themeBtns button').forEach((b) => b.classList.toggle('active', b.dataset.themeOpt === cur));
+  };
+  document.querySelectorAll('#themeBtns button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (window.CardWizTheme) window.CardWizTheme.set(btn.dataset.themeOpt);
+      syncThemeButtons();
+    });
+  });
+  syncThemeButtons();
+
   els.goBtn.addEventListener('click', runRecommendation);
   els.onlyMine.addEventListener('change', runRecommendation);
   els.resetCapsBtn.addEventListener('click', resetCaps);
@@ -573,13 +586,13 @@ function renderWatchlistChips(keywords) {
   const chips = $('watchlistChips');
   if (!chips) return;
   if (!keywords.length) {
-    chips.innerHTML = `<span style="font-size:10px;color:#8A93AC;">${CardWizI18n.t('watchlist_empty')}</span>`;
+    chips.innerHTML = `<span style="font-size:10px;color:var(--cw-muted);">${CardWizI18n.t('watchlist_empty')}</span>`;
     return;
   }
   chips.innerHTML = keywords.map((kw) =>
-    `<span style="display:inline-flex;align-items:center;gap:4px;background:#222C42;border:1px solid #2A3450;border-radius:20px;padding:3px 8px;font-size:10px;color:#E8ECF4;">
+    `<span style="display:inline-flex;align-items:center;gap:4px;background:var(--cw-surface2);border:1px solid var(--cw-border);border-radius:20px;padding:3px 8px;font-size:10px;color:var(--cw-fg);">
       ${escapeHtml(kw)}
-      <button data-kw="${escapeHtml(kw)}" style="background:none;border:none;color:#FB7185;cursor:pointer;font-size:11px;padding:0;line-height:1;" class="wl-remove">×</button>
+      <button data-kw="${escapeHtml(kw)}" style="background:none;border:none;color:var(--cw-pink);cursor:pointer;font-size:11px;padding:0;line-height:1;" class="wl-remove">×</button>
     </span>`
   ).join('');
   chips.querySelectorAll('.wl-remove').forEach((btn) => {
@@ -781,7 +794,7 @@ function buildPortfolioScoreWidget() {
   hdr.className = 'ps-header';
   const titleEl = document.createElement('span');
   titleEl.className = 'ps-title';
-  titleEl.textContent = '🏆 Portfolio Score';
+  titleEl.textContent = 'Portfolio Score';
   const scoreEl = document.createElement('span');
   scoreEl.className = `ps-score ${colorClass}`;
   scoreEl.textContent = String(score);
@@ -806,7 +819,7 @@ function buildPortfolioScoreWidget() {
   for (const d of details) {
     const pill = document.createElement('span');
     pill.className = `ps-cat ${d.covered ? 'ok' : 'gap'}`;
-    pill.textContent = `${d.emoji} ${d.label}`;
+    pill.textContent = d.label;
     catsRow.appendChild(pill);
   }
   widget.appendChild(catsRow);
@@ -815,7 +828,7 @@ function buildPortfolioScoreWidget() {
   if (gaps.length > 0) {
     const gapNote = document.createElement('div');
     gapNote.className = 'ps-gap-note';
-    gapNote.textContent = `⚠️ Missing: ${gaps.map((g) => g.label).join(', ')}`;
+    gapNote.textContent = `Missing: ${gaps.map((g) => g.label).join(', ')}`;
     widget.appendChild(gapNote);
   }
 
@@ -825,22 +838,24 @@ function buildPortfolioScoreWidget() {
 function fmtINR(n) { return Number(n).toLocaleString('en-IN'); }
 
 function bankAccentColor(bank) {
-  if (!bank) return '#6366F1';
+  // Bank brand colours, toned so they read on both light and dark cards.
+  if (!bank) return 'var(--cw-accent)';
   const b = bank.toLowerCase();
-  if (b.includes('hdfc'))    return '#FBBF24';
-  if (b.includes('sbi'))     return '#818CF8';
-  if (b.includes('axis'))    return '#6366F1';
-  if (b.includes('icici'))   return '#fab387';
-  if (b.includes('kotak'))   return '#FBBF24';
-  if (b.includes('indusind'))return '#FB7185';
-  if (b.includes('yes'))     return '#818CF8';
-  if (b.includes('idfc'))    return '#818CF8';
-  if (b.includes('au ') || b === 'au') return '#818CF8';
-  if (b.includes('hsbc'))    return '#FB7185';
-  if (b.includes('amex') || b.includes('american express')) return '#34D399';
-  if (b.includes('standard chartered')) return '#34D399';
-  if (b.includes('rbl'))     return '#fab387';
-  return '#6366F1';
+  if (b.includes('hdfc'))    return '#1F5FA8';
+  if (b.includes('sbi'))     return '#2B7BD4';
+  if (b.includes('axis'))    return '#A3245C';
+  if (b.includes('icici'))   return '#E0702A';
+  if (b.includes('kotak'))   return '#D6343B';
+  if (b.includes('indusind'))return '#A8363A';
+  if (b.includes('yes'))     return '#2C74C2';
+  if (b.includes('idfc'))    return '#A8323C';
+  if (b.includes('au ') || b === 'au') return '#E2762E';
+  if (b.includes('hsbc'))    return '#D33A3A';
+  if (b.includes('amex') || b.includes('american express')) return '#2F7FC1';
+  if (b.includes('standard chartered')) return '#1E9E6A';
+  if (b.includes('rbl'))     return '#2E6DB4';
+  if (b.includes('onecard') || b.includes('one card')) return '#4B5563';
+  return 'var(--cw-accent)';
 }
 
 function bankCardGradient(bank) {
@@ -863,20 +878,20 @@ function bankCardGradient(bank) {
 
 function bankEmoji(bank) {
   const b = (bank || '').toLowerCase();
-  if (b.includes('hdfc'))     return '🔷';
-  if (b.includes('sbi'))      return '🏛️';
-  if (b.includes('axis'))     return '💜';
-  if (b.includes('icici'))    return '🔴';
-  if (b.includes('kotak'))    return '🌟';
-  if (b.includes('amex') || b.includes('american express')) return '🎩';
-  if (b.includes('indusind')) return '💎';
-  if (b.includes('idfc'))     return '🌊';
-  if (b.includes('yes'))      return '✨';
-  if (b.includes('au ') || b === 'au') return '🌅';
-  if (b.includes('hsbc'))     return '🦁';
-  if (b.includes('standard chartered')) return '🌿';
-  if (b.includes('rbl'))      return '🔶';
-  return '💳';
+  if (b.includes('hdfc'))     return '';
+  if (b.includes('sbi'))      return '';
+  if (b.includes('axis'))     return '';
+  if (b.includes('icici'))    return '';
+  if (b.includes('kotak'))    return '';
+  if (b.includes('amex') || b.includes('american express')) return '';
+  if (b.includes('indusind')) return '';
+  if (b.includes('idfc'))     return '';
+  if (b.includes('yes'))      return '';
+  if (b.includes('au ') || b === 'au') return '';
+  if (b.includes('hsbc'))     return '';
+  if (b.includes('standard chartered')) return '';
+  if (b.includes('rbl'))      return '';
+  return '';
 }
 
 function hasAnyTrackerData(cat) {
@@ -910,13 +925,13 @@ function makeCardDetail(mc, cat) {
     block.className = 'tracker-block';
     const remaining = Math.max(0, target - effective);
     const pctClass = pct >= 100 ? 'tracker-pct full' : pct === 0 ? 'tracker-pct zero' : 'tracker-pct';
-    const remainMsg = pct >= 100 ? '✅ Fee waiver achieved!' : `₹${fmtINR(remaining)} more to spend`;
+    const remainMsg = pct >= 100 ? 'Fee waiver achieved!' : `₹${fmtINR(remaining)} more to spend`;
     block.innerHTML =
-      `<div class="tracker-label">🏷️ Fee Waiver Tracker</div>` +
+      `<div class="tracker-label">Fee Waiver Tracker</div>` +
       `<div class="tracker-subtext">Spend <strong>₹${fmtINR(target)}</strong> this year → <strong>₹${fmtINR(cat.annualFee)}</strong> annual fee waived</div>` +
       `<div class="tracker-bar-row"><div class="tracker-bar"><div class="${fillClass}" style="width:${pct}%"></div></div><span class="${pctClass}">${pct}%</span></div>` +
       `<div class="tracker-remaining">${remainMsg}</div>` +
-      `<div class="tracker-tracked">📍 Tracked via CardWiz: ₹${fmtINR(tracked)} (estimate only)</div>`;
+      `<div class="tracker-tracked">Tracked via CardWiz: ₹${fmtINR(tracked)} (estimate only)</div>`;
 
     const manualRow = document.createElement('div');
     manualRow.className = 'tracker-manual-row';
@@ -964,13 +979,13 @@ function makeCardDetail(mc, cat) {
     const wbRemaining = Math.max(0, target - effective);
     const wbPctClass = pct >= 100 ? 'tracker-pct full' : pct === 0 ? 'tracker-pct zero' : 'tracker-pct';
     block.innerHTML =
-      `<div class="tracker-label">🎁 Welcome Bonus Tracker</div>` +
-      `<div class="tracker-subtext" style="font-weight:800;color:#E8ECF4;font-size:12px">${escapeHtml(wb.rewardText)}</div>` +
+      `<div class="tracker-label">Welcome Bonus Tracker</div>` +
+      `<div class="tracker-subtext" style="font-weight:800;color:var(--cw-fg);font-size:12px">${escapeHtml(wb.rewardText)}</div>` +
       `<div class="tracker-subtext">Worth <strong>₹${fmtINR(wb.estimatedValue)}</strong> · Spend <strong>₹${fmtINR(target)}</strong> in ${periodDays} days</div>` +
       statusHtml +
       `<div class="tracker-bar-row"><div class="tracker-bar"><div class="tracker-fill" style="width:${pct}%"></div></div><span class="${wbPctClass}">${pct}%</span></div>` +
       (achieved ? '' : `<div class="tracker-remaining">₹${fmtINR(wbRemaining)} more to spend</div>`) +
-      `<div class="tracker-tracked">📍 Tracked via CardWiz: ₹${fmtINR(tracked)} (estimate only)</div>`;
+      `<div class="tracker-tracked">Tracked via CardWiz: ₹${fmtINR(tracked)} (estimate only)</div>`;
 
     const manualRow = document.createElement('div');
     manualRow.className = 'tracker-manual-row';
@@ -1002,7 +1017,7 @@ function makeCardDetail(mc, cat) {
       block.className = 'tracker-block';
       const lbl = document.createElement('div');
       lbl.className = 'tracker-label';
-      lbl.textContent = '✨ Card Benefits';
+      lbl.textContent = 'Card Benefits';
       block.appendChild(lbl);
 
       if (hasLounge) {
@@ -1020,7 +1035,7 @@ function makeCardDetail(mc, cat) {
           const nd = makeCardDetail(mc, cat); nd.hidden = detail.hidden;
           detail.parentNode && detail.parentNode.replaceChild(nd, detail);
         });
-        const edit = document.createElement('button'); edit.className = 'ben-btn'; edit.textContent = '✏️'; edit.title = CardWizI18n.t('tr_edit_count');
+        const edit = document.createElement('button'); edit.className = 'ben-btn'; edit.textContent = ''; edit.title = CardWizI18n.t('tr_edit_count');
         edit.addEventListener('click', () => {
           const v = prompt(CardWizI18n.t('tr_edit_count') + ':', used); if (v === null) return;
           const n = parseInt(v, 10); if (!isNaN(n) && n >= 0) { benefitsUsed[key] = n; saveBenefitsUsed(); }
@@ -1045,7 +1060,7 @@ function makeCardDetail(mc, cat) {
           const nd = makeCardDetail(mc, cat); nd.hidden = detail.hidden;
           detail.parentNode && detail.parentNode.replaceChild(nd, detail);
         });
-        const edit = document.createElement('button'); edit.className = 'ben-btn'; edit.textContent = '✏️'; edit.title = CardWizI18n.t('tr_edit_count');
+        const edit = document.createElement('button'); edit.className = 'ben-btn'; edit.textContent = ''; edit.title = CardWizI18n.t('tr_edit_count');
         edit.addEventListener('click', () => {
           const v = prompt(CardWizI18n.t('tr_edit_count') + ':', used); if (v === null) return;
           const n = parseInt(v, 10); if (!isNaN(n) && n >= 0) { benefitsUsed[key] = n; saveBenefitsUsed(); }
@@ -1083,9 +1098,10 @@ function openCardDetailModal(mc, cat) {
 
   const emojiEl = document.createElement('span');
   emojiEl.className = 'cd-emoji';
-  emojiEl.style.background = accent + '22';   // faint bank tint (identity, not garish)
-  emojiEl.style.borderColor = accent + '66';
-  emojiEl.textContent = bankEmoji(cat.bank);
+  emojiEl.style.background = `color-mix(in srgb, ${accent} 13%, transparent)`;   // faint bank tint (identity, not garish)
+  emojiEl.style.borderColor = `color-mix(in srgb, ${accent} 40%, transparent)`;
+  emojiEl.textContent = (cat.bank || '?').replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
+  emojiEl.style.color = accent;
 
   const info = document.createElement('div');
   info.className = 'cd-card-info';
@@ -1178,12 +1194,12 @@ function makeCardRow(mc, cat) {
     duePill.className = 'mycard-due';
     if (window.CardWizReminders) {
       const st = window.CardWizReminders.dueStatus(mc.dueDay, mc.reminderDaysBefore, new Date());
-      if (st.days <= 0)     { duePill.className += ' urgent'; duePill.textContent = '🔔 Due today!'; }
-      else if (st.days <= (mc.reminderDaysBefore || 3)) { duePill.className += ' soon'; duePill.textContent = `🔔 Due in ${st.days} day${st.days > 1 ? 's' : ''}`; }
-      else                  { duePill.className += ' ok';     duePill.textContent = `🔔 Due ${mc.dueDay}th`; }
+      if (st.days <= 0)     { duePill.className += ' urgent'; duePill.textContent = 'Due today!'; }
+      else if (st.days <= (mc.reminderDaysBefore || 3)) { duePill.className += ' soon'; duePill.textContent = `Due in ${st.days} day${st.days > 1 ? 's' : ''}`; }
+      else                  { duePill.className += ' ok';     duePill.textContent = `Due ${mc.dueDay}th`; }
     } else {
       duePill.className += ' ok';
-      duePill.textContent = `🔔 Due ${mc.dueDay}th`;
+      duePill.textContent = `Due ${mc.dueDay}th`;
     }
     info.appendChild(duePill);
   }
@@ -1245,8 +1261,8 @@ function openForm(editId = null) {
     if (window.CardWizPremium.cardLimitReached(myCards.length, isPremium)) {
       const max = window.CardWizPremium.FREE_LIMITS.maxCards;
       els.cardsList.insertAdjacentHTML('afterend',
-        `<div class="upgrade-note" id="limitNote">🔒 Free tier mein ${max} cards tak. Unlimited ke liye Premium.
-         <button id="limitUpgrade">⭐ 1st mahina FREE — Premium on karo</button></div>`);
+        `<div class="upgrade-note" id="limitNote">The free plan holds up to ${max} cards. Premium removes the limit.
+         <button id="limitUpgrade">Try Premium free for 1 month</button></div>`);
       const b = $('limitUpgrade');
       if (b) b.addEventListener('click', () => { switchView('more'); const n = $('limitNote'); if (n) n.remove(); });
       void uniqueCount;
@@ -1292,7 +1308,7 @@ function saveCard() {
 
   // Validation: last4 optional, par agar diya to exactly 4 digits.
   if (last4 && !/^\d{4}$/.test(last4)) {
-    els.formErr.textContent = 'Last 4 digits exactly 4 ank hone chahiye (ya khaali chhodo).';
+    els.formErr.textContent = 'Last 4 digits must be exactly 4 numbers (or leave it empty).';
     return;
   }
   // dueDay optional, par agar diya to 1-31.
@@ -1373,7 +1389,7 @@ function runRecommendation() {
   renderResults(ranked);
 
   // Caps footer: current period + reset.
-  els.capsPeriod.textContent = `📅 Caps period: ${capUsage.period}`;
+  els.capsPeriod.textContent = `Caps period: ${capUsage.period}`;
   els.capsFoot.hidden = false;
 }
 
@@ -1428,7 +1444,7 @@ function renderResults(ranked) {
     const name = document.createElement('div');
     name.className = 'name';
     const nick = nicknameFor(r.id);
-    const star = i === 0 && r.savings > 0 ? '⭐ ' : '';
+    const star = i === 0 && r.savings > 0 ? '' : '';
     name.textContent = star + (nick ? `${nick}` : r.name);
     // Debit card ho to chhota DEBIT tag (payment ke time clarity ke liye).
     if (cardTypeOf(catalogCard(r.id)) === 'debit') {
@@ -1533,7 +1549,7 @@ function renderFeatured() {
        <div class="featured-name">${escapeHtml(cat.name)}</div>
        <div class="featured-blurb">${escapeHtml(feat.blurb)}</div>
        <button class="featured-apply" id="featuredApply">Apply ↗</button>
-       <div class="featured-note">Referral — apply/approve pe hame commission, aapko extra cost nahi.</div>
+       <div class="featured-note">Referral link. We may earn a commission if you are approved, at no extra cost to you.</div>
      </div>`;
   const b = $('featuredApply');
   if (b) b.addEventListener('click', () => {
@@ -1559,8 +1575,8 @@ function renderBestCards() {
     const el = document.createElement('div');
     el.className = `bestcard lvl-${card.tier}`;
     el.innerHTML =
-      `<div class="bc-name">${escapeHtml(card.name)} <span class="bc-tier-icon" title="${escapeHtml(tm.label || '')}">${tm.icon}</span></div>
-       <div class="bc-badges">${card.badges.map((bd) => `<span class="bc-badge">${(BADGE_ICONS[bd] || '🏷️')} ${escapeHtml(CardWizI18n.tBadge(bd))}</span>`).join('')}</div>
+      `<div class="bc-name">${escapeHtml(card.name)} <span class="tier ${tm.cls}">${escapeHtml(tm.label || '')}</span></div>
+       <div class="bc-badges">${card.badges.map((bd) => `<span class="bc-badge">${escapeHtml(CardWizI18n.tBadge(bd))}</span>`).join('')}</div>
        <div class="bc-actions">
          <button class="bc-info">${escapeHtml(CardWizI18n.t('act_info'))}</button>
          <button class="bc-apply">${escapeHtml(CardWizI18n.t('act_apply'))}</button>
@@ -1592,7 +1608,7 @@ function openCardInfo(card) {
   const li = (arr) => (arr || []).map((x) => `<li>${escapeHtml(x)}</li>`).join('');
   box.innerHTML =
     `<div class="m-hd">
-       <div class="m-name">${escapeHtml(card.name)} <span class="bc-tier-icon" title="${escapeHtml(tm.label || '')}">${tm.icon}</span></div>
+       <div class="m-name">${escapeHtml(card.name)} <span class="tier ${tm.cls}">${escapeHtml(tm.label || '')}</span></div>
        <button class="m-x" id="cardInfoClose">✕</button>
      </div>
      <div class="m-sec feat"><h4>${escapeHtml(CardWizI18n.t('md_features'))}</h4><ul>${li(cardField(card, 'features'))}</ul></div>

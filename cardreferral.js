@@ -9,7 +9,7 @@
  *
  * Pure logic, koi DOM nahi — Node mein testable.
  *
- * ⚠️ Neeche sab PLACEHOLDER hain. Real referral URLs / network IDs baad mein daalo:
+ * Neeche sab PLACEHOLDER hain. Real referral URLs / network IDs baad mein daalo:
  *    India networks: Cuelinks, INRDeals, CardExpert — ya direct bank affiliate program.
  */
 
@@ -39,14 +39,14 @@ const REFERRAL_CONFIG = {
 //    YA cardId ko null kar do taaki koi sponsored banner na dikhe.
 const FEATURED = {
   cardId: 'hdfc-millennia',
-  blurb: 'Lifetime free · online shopping pe top cashback',
+  blurb: 'Lifetime free · top cashback on online shopping',
   applyUrl: '', // sponsored apply link (placeholder). Khaali = APPLY_URLS/fallback use hoga.
 };
 
 // NOTE: unique naam — affiliate.js mein bhi `DISCLOSURE` hai; popup mein dono classic
 // scripts ek hi global scope share karte hain, to const naam collide nahi hona chahiye.
 const REFERRAL_DISCLOSURE =
-  '💡 Kuch "Apply"/Sponsored links referral hain — aap apply/approve hote ho to hame commission milta hai, aapko koi extra cost nahi.';
+  'Some "Apply" and Sponsored links are referrals. If you are approved, we may earn a commission at no extra cost to you.';
 
 // Card apply ka referral URL. Explicit URL > nahi to Google-search fallback
 // (safe + useful: card ke official apply page tak pahunchata hai). card = {id, name}.
