@@ -122,7 +122,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F8F7F4",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F8F7F4" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B0F17" },
+  ],
 };
 
 export default function RootLayout({
@@ -134,8 +137,13 @@ export default function RootLayout({
   const clarityId = process.env.NEXT_PUBLIC_CLARITY_ID;
 
   return (
-    <html lang="en-IN" className={`${jakarta.variable} ${fraunces.variable} ${jetbrains.variable} h-full antialiased`}>
+    <html lang="en-IN" suppressHydrationWarning className={`${jakarta.variable} ${fraunces.variable} ${jetbrains.variable} h-full antialiased`}>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("cw_theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){}})();`,
+          }}
+        />
         {(gaId || clarityId) && (
           <script
             dangerouslySetInnerHTML={{
