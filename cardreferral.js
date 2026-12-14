@@ -9,7 +9,7 @@
  *
  * Pure logic, koi DOM nahi — Node mein testable.
  *
- * ⚠️ Neeche sab PLACEHOLDER hain. Real referral URLs / network IDs baad mein daalo:
+ * Neeche sab PLACEHOLDER hain. Real referral URLs / network IDs baad mein daalo:
  *    India networks: Cuelinks, INRDeals, CardExpert — ya direct bank affiliate program.
  */
 
@@ -46,7 +46,7 @@ const FEATURED = {
 // NOTE: unique naam — affiliate.js mein bhi `DISCLOSURE` hai; popup mein dono classic
 // scripts ek hi global scope share karte hain, to const naam collide nahi hona chahiye.
 const REFERRAL_DISCLOSURE =
-  '💡 Kuch "Apply"/Sponsored links referral hain — aap apply/approve hote ho to hame commission milta hai, aapko koi extra cost nahi.';
+  'Kuch "Apply"/Sponsored links referral hain — aap apply/approve hote ho to hame commission milta hai, aapko koi extra cost nahi.';
 
 // Card apply ka referral URL. Explicit URL > nahi to Google-search fallback
 // (safe + useful: card ke official apply page tak pahunchata hai). card = {id, name}.

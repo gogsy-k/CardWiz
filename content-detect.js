@@ -884,12 +884,12 @@ function renderMinChip() {
     <style>
       :host { all: initial; }
       * { -webkit-user-select: none; user-select: none; } /* no text copy from the widget */
-      .chip { width:46px; height:46px; border-radius:50%; background:#0C1018; color:#E8ECF4;
-              border:1px solid #2A3450; box-shadow:0 6px 20px rgba(0,0,0,.4); cursor:pointer;
+      .chip { width:46px; height:46px; border-radius:50%; background:#F8F7F4; color:#0F172A;
+              border:1px solid #E2DDD3; box-shadow: 0 6px 20px rgba(15,23,42,0.08); cursor:pointer;
               display:flex; align-items:center; justify-content:center; font-size:20px; }
-      .chip:hover { border-color:#6366F1; }
+      .chip:hover { border-color:#1E40AF; }
     </style>
-    <button class="chip" title="CardWiz kholo">💳</button>`;
+    <button class="chip" title="CardWiz kholo">CW</button>`;
   shadow.querySelector('.chip').addEventListener('click', () => {
     cwMinimized = false;
     lastSignature = null;
@@ -912,7 +912,7 @@ function renderWidget(site, amount, ownedRanked, otherOffers, myCards, notOwned,
   // Ek card row — dono tabs (owned / all) isi se. blur = reward chhupa (premium gate);
   // apply = not-owned card pe Apply button.
   function buildRow(r, i, list, blur, apply) {
-    const star = i === 0 ? '⭐ ' : '';
+    const star = '';
     const isCash = r.type === 'cashback';
     const typeLabel = isCash ? T('cw_type_cashback') : r.type === 'miles' ? T('cw_type_miles') : T('cw_type_points');
     const typeClass = isCash ? 'tag-cash' : r.type === 'miles' ? 'tag-miles' : 'tag-pts';
@@ -969,7 +969,7 @@ function renderWidget(site, amount, ownedRanked, otherOffers, myCards, notOwned,
 
   // Jo offers kisi DB-card se match nahi (Kotak etc.) — chhoti info line.
   const otherOffersHtml = (otherOffers && otherOffers.length)
-    ? `<div class="offers">💡 ${T('cw_more_offers')}: ${escapeHtml(otherOffers.join(', '))}</div>`
+    ? `<div class="offers">${T('cw_more_offers')}: ${escapeHtml(otherOffers.join(', '))}</div>`
     : '';
 
   // Phase 6: affiliate "Buy via our link" (no extra cost) + disclosure.
@@ -988,64 +988,64 @@ function renderWidget(site, amount, ownedRanked, otherOffers, myCards, notOwned,
       input, textarea { -webkit-user-select: text; user-select: text; }
       @keyframes cwSlideIn { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
       .box {
-        font-family: 'Segoe UI', system-ui, sans-serif;
-        width: 280px; background: #0C1018; color: #E8ECF4;
-        border: 1px solid #2A3450; border-radius: 14px; padding: 14px;
-        box-shadow: 0 8px 30px rgba(0,0,0,.45);
+        font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+        width: 280px; background: #F8F7F4; color: #0F172A;
+        border: 1px solid #E2DDD3; border-radius: 14px; padding: 14px;
+        box-shadow: 0 8px 30px rgba(15,23,42,0.09);
         animation: cwSlideIn .26s cubic-bezier(.16, 1, .3, 1) both;
       }
       .hd { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
-      .title { font-size:13px; font-weight:700; color:#6366F1; }
-      .x { cursor:pointer; color:#8A93AC; font-size:14px; line-height:1; background:none; border:none; padding:2px 4px; }
-      .x:hover { color:#FB7185; }
-      .headline { font-size:11px; color:#B7C0D4; margin-bottom:8px; }
+      .title { font-size:13px; font-weight:700; color:#1E40AF; }
+      .x { cursor:pointer; color:#64748B; font-size:14px; line-height:1; background:none; border:none; padding:2px 4px; }
+      .x:hover { color:#BE123C; }
+      .headline { font-size:11px; color:#475569; margin-bottom:8px; }
       .cwlist { max-height:264px; overflow-y:auto; margin:0 -2px; padding:0 2px; }
       .cwlist::-webkit-scrollbar { width:6px; }
-      .cwlist::-webkit-scrollbar-thumb { background:#2A3450; border-radius:3px; }
+      .cwlist::-webkit-scrollbar-thumb { background:#F0EDE6; border-radius:3px; }
       .cwlist::-webkit-scrollbar-track { background:transparent; }
       .row { display:flex; justify-content:space-between; align-items:center;
-             background:#222C42; border:1px solid #2A3450; border-radius:8px;
+             background:#FFFFFF; border:1px solid #E2DDD3; border-radius:8px;
              padding:8px 10px; margin-bottom:6px; gap:8px; }
-      .row.best { border-color:#34D399; background:#123528; }
-      .row.exhausted { border-color:#FB7185; opacity:.85; }
+      .row.best { border-color:#047857; background:#ECFDF5; }
+      .row.exhausted { border-color:#BE123C; opacity:.85; }
       .cleft { display:flex; flex-direction:column; min-width:0; }
       .cname { font-size:11px; font-weight:600; }
-      .csub { font-size:9px; color:#8A93AC; margin-top:2px; }
+      .csub { font-size:9px; color:#64748B; margin-top:2px; }
       .csave { display:flex; flex-direction:column; align-items:flex-end; gap:5px; white-space:nowrap; flex-shrink:0; }
       .csave .rewardrow { display:flex; align-items:center; gap:6px; }
-      .csave .reward { font-size:14px; font-weight:800; color:#34D399; line-height:1; }
-      .csave .offer { font-size:11px; font-weight:800; color:#0C1018; background:#818CF8;
+      .csave .reward { font-size:14px; font-weight:800; color:#047857; line-height:1; }
+      .csave .offer { font-size:11px; font-weight:800; color:#FFFFFF; background:#1E40AF;
                       padding:2px 7px; border-radius:5px; line-height:1.3; }
-      .csave .capnote { font-size:8px; background:#FBBF24; color:#0C1018; padding:2px 7px; border-radius:4px; font-weight:700; line-height:1.3; }
-      .csave .capnote.khatam { background:#FB7185; }
+      .csave .capnote { font-size:8px; background:#B45309; color:#FFFFFF; padding:2px 7px; border-radius:4px; font-weight:700; line-height:1.3; }
+      .csave .capnote.khatam { background:#BE123C; }
       .csave .pill { font-size:8px; padding:2px 7px; border-radius:4px; font-weight:700; letter-spacing:.2px; line-height:1.3; }
-      .tag-cash { background:#34D399; color:#0C1018; }
-      .tag-pts  { background:#818CF8; color:#0C1018; }
-      .tag-miles { background:#FBBF24; color:#0C1018; }
-      .whydiff { font-size:8px; font-weight:700; color:#34D399; margin-top:2px; display:block; }
-      .offers { font-size:9px; color:#818CF8; margin-top:2px; line-height:1.4; }
+      .tag-cash { background:#047857; color:#FFFFFF; }
+      .tag-pts  { background:#1E40AF; color:#FFFFFF; }
+      .tag-miles { background:#B45309; color:#FFFFFF; }
+      .whydiff { font-size:8px; font-weight:700; color:#047857; margin-top:2px; display:block; }
+      .offers { font-size:9px; color:#1D4ED8; margin-top:2px; line-height:1.4; }
       .buy {
-        width:100%; margin-top:8px; background:#FBBF24; color:#0C1018; border:none;
+        width:100%; margin-top:8px; background:#B45309; color:#FFFFFF; border:none;
         border-radius:8px; padding:8px; font-size:11px; font-weight:700; cursor:pointer;
       }
-      .buy:hover { background:#FCD34D; }
-      .disc { font-size:8px; color:#8A93AC; margin-top:3px; line-height:1.4; }
-      .ft { font-size:9px; color:#8A93AC; margin-top:6px; line-height:1.4; }
-      .ft b { color:#B7C0D4; }
+      .buy:hover { background:#92400E; }
+      .disc { font-size:8px; color:#64748B; margin-top:3px; line-height:1.4; }
+      .ft { font-size:9px; color:#64748B; margin-top:6px; line-height:1.4; }
+      .ft b { color:#475569; }
       .csave .reward, .csave .offer, .whydiff, .pill { font-variant-numeric: tabular-nums; }
-      .tabs { display:flex; gap:4px; margin-bottom:8px; background:#161C2D; border:1px solid #2A3450; border-radius:9px; padding:3px; }
-      .tab { flex:1; background:none; border:none; color:#8A93AC; font-size:10px; font-weight:700; padding:6px 4px; border-radius:6px; cursor:pointer; font-family:inherit; }
-      .tab.active { background:#6366F1; color:#fff; }
+      .tabs { display:flex; gap:4px; margin-bottom:8px; background:#FFFFFF; border:1px solid #E2DDD3; border-radius:9px; padding:3px; }
+      .tab { flex:1; background:none; border:none; color:#64748B; font-size:10px; font-weight:700; padding:6px 4px; border-radius:6px; cursor:pointer; font-family:inherit; }
+      .tab.active { background:#1E40AF; color:#fff; }
       .reward.blurred { filter:blur(5px); -webkit-filter:blur(5px); user-select:none; }
-      .apply { display:inline-block; margin-top:5px; background:#6366F1; color:#fff; font-size:9px; font-weight:700; padding:3px 9px; border-radius:5px; cursor:pointer; text-decoration:none; }
-      .apply:hover { background:#818CF8; }
-      .upgrade { width:100%; margin-bottom:8px; background:linear-gradient(90deg,#6366F1,#818CF8); color:#fff; border:none; border-radius:8px; padding:8px; font-size:10px; font-weight:800; cursor:pointer; font-family:inherit; }
-      .cwempty { font-size:10px; color:#8A93AC; text-align:center; padding:18px 8px; }
+      .apply { display:inline-block; margin-top:5px; background:#1E40AF; color:#fff; font-size:9px; font-weight:700; padding:3px 9px; border-radius:5px; cursor:pointer; text-decoration:none; }
+      .apply:hover { background:#1E40AF; }
+      .upgrade { width:100%; margin-bottom:8px; background: #1E40AF; color:#fff; border:none; border-radius:8px; padding:8px; font-size:10px; font-weight:800; cursor:pointer; font-family:inherit; }
+      .cwempty { font-size:10px; color:#64748B; text-align:center; padding:18px 8px; }
       @media (prefers-reduced-motion: reduce) { .box { animation: none !important; } }
     </style>
     <div class="box">
       <div class="hd">
-        <span class="title">💳 CardWiz</span>
+        <span class="title">CardWiz</span>
         <button class="x" title="${T('cw_close')}">✕</button>
       </div>
       <div class="headline">${escapeHtml(headline)}</div>

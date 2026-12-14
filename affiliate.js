@@ -9,7 +9,7 @@
  *
  * Pure logic, koi DOM nahi — Node mein testable.
  *
- * ⚠️ Neeche ke IDs PLACEHOLDER hain. Networks pe sign-up karke real IDs daalo:
+ * Neeche ke IDs PLACEHOLDER hain. Networks pe sign-up karke real IDs daalo:
  *    - Amazon Associates: https://affiliate-program.amazon.in
  *    - Flipkart Affiliate / via Cuelinks/INRDeals (India)
  */
@@ -24,7 +24,7 @@ const DEFAULT_AFFILIATE_CONFIG = {
 };
 
 const DISCLOSURE =
-  '💡 Hum affiliate link se chhota commission kamaate hain — aapko koi extra cost nahi.';
+  'Hum affiliate link se chhota commission kamaate hain — aapko koi extra cost nahi.';
 
 // URL pe ek query param safely set karo (existing params todhe bina).
 function setParam(url, key, value) {

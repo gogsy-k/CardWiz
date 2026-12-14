@@ -63,7 +63,7 @@ async function checkBills() {
     chrome.notifications.create(`bill-${mc.id}-${todayKey}`, {
       type: 'basic',
       iconUrl: 'icon128.png',
-      title: '💳 CardWiz — Bill Reminder',
+      title: 'CardWiz — Bill Reminder',
       message: R.reminderMessage(name, days),
       priority: 2,
     });
@@ -99,7 +99,7 @@ async function checkOfferNotifications() {
       chrome.notifications.create(`offer-${n.id}`, {
         type: 'basic',
         iconUrl: 'icon128.png',
-        title: '🏷️ CardWiz — New Offer',
+        title: 'CardWiz — New Offer',
         message: n.message,
         priority: 1,
       });

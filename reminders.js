@@ -67,7 +67,7 @@ function dueStatus(dueDay, reminderDaysBefore, today) {
 
 /** UI/notification ke liye Hinglish message. */
 function reminderMessage(name, days) {
-  if (days <= 0) return `Aaj ${name} ka bill due hai! 💳`;
+  if (days <= 0) return `Aaj ${name} ka bill due hai!`;
   if (days === 1) return `${name} ka bill kal due hai`;
   return `${name} ka bill ${days} din mein due hai`;
 }
