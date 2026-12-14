@@ -978,7 +978,7 @@ function renderWidget(site, amount, ownedRanked, otherOffers, myCards, notOwned,
     : { affiliated: false };
   const affHtml = aff.affiliated
     ? `<button class="buy" data-url="${escapeHtml(aff.url)}">${T('cw_buy_link')}</button>
-       <div class="disc">${T('cw_disc_pre')} <b>${T('cw_donate')}</b> ${T('cw_disc_post')}</div>`
+       <div class="disc">${T('cw_disc_pre')} ${T('cw_disc_post')}</div>`
     : '';
 
   shadow.innerHTML = `

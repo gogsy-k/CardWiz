@@ -82,7 +82,7 @@ const els = {
 let DB = null;        // cards.json
 let myCards = [];     // wallet: [{id, cardId, nickname, last4, dueDay, reminderDaysBefore}]
 let capUsage = null;  // { period, used } — Phase 5 monthly cap tracking
-let isPremium = false;// Phase 6 premium flag (dev toggle / backend-synced)
+let isPremium = false;// Phase 6 premium flag (backend plan, cached in storage)
 let currentUser = null;// Phase 8: signed-in Google user, ya null
 let syncEnabled = true;// Phase 10: cloud sync (default ON; signed-in pe hi active)
 let editingId = null; // agar edit ho raha hai to uska wallet-entry id
@@ -335,16 +335,13 @@ function loadPremium() {
 }
 
 function togglePremium() {
-  // Signed in & not premium: pricing website pe bhejo (payment ab extension mein direct nahi).
+  // Premium sirf backend plan se aata hai. Signed in & free -> pricing; signed out -> pehle sign in.
   if (currentUser) {
     if (!isPremium) openPricing();
     return;
   }
-  // Signed out: dev toggle (local testing ke liye).
-  isPremium = !isPremium;
-  if (typeof chrome !== 'undefined' && chrome.storage) chrome.storage.local.set({ isPremium });
-  renderMore();
-  renderMyCards(); // card-limit gating refresh
+  if (typeof CardWizAuth !== 'undefined') doSignIn();
+  else openPricing();
 }
 
 // Subscribe ab direct pay nahi karta — cardwiz.in/pricing kholta hai (3 plans wahan).
@@ -386,10 +383,10 @@ function loadAuth() {
     if (typeof CardWizAuth === 'undefined') return resolve();
     try {
       currentUser = await CardWizAuth.fetchMe(); // null = signed out / token expired
+      applyAuthToPremium();
     } catch {
-      currentUser = null;
+      currentUser = null; // offline: last cached plan flag stays till next check
     }
-    applyAuthToPremium();
     resolve();
   });
 }
@@ -397,9 +394,11 @@ function loadAuth() {
 // Pro includes Premium — dono paid features unlock karte hain.
 function isPaidPlan(plan) { return plan === 'premium' || plan === 'pro'; }
 
-// Signed in -> plan backend se authoritative. Signed out -> local dev flag chalta hai.
+// Premium sirf backend plan se: signed in -> plan; signed out -> free.
+// Cached flag storage me bhi likhte hain taaki checkout widget (content script) same dekhe.
 function applyAuthToPremium() {
-  if (currentUser) isPremium = isPaidPlan(currentUser.plan);
+  isPremium = !!currentUser && isPaidPlan(currentUser.plan);
+  if (typeof chrome !== 'undefined' && chrome.storage) chrome.storage.local.set({ isPremium });
 }
 
 function renderAccount() {
@@ -456,7 +455,7 @@ async function doSignIn() {
 async function doSignOut() {
   if (typeof CardWizAuth !== 'undefined') await CardWizAuth.signOut();
   currentUser = null;
-  await loadPremium();   // signed out -> wapas local dev premium flag pe
+  applyAuthToPremium(); // signed out -> free
   renderMore();
   renderMyCards();
 }
@@ -656,7 +655,7 @@ function renderMore() {
       : CardWizI18n.t('prem_note_upgrade');
   } else {
     btn.hidden = false;
-    btn.textContent = isPremium ? CardWizI18n.t('prem_dev_off') : CardWizI18n.t('prem_dev_on');
+    btn.textContent = CardWizI18n.t('prem_upgrade');
     if (devNote) devNote.textContent = CardWizI18n.t('prem_note_out');
   }
 
