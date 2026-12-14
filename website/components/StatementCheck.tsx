@@ -9,6 +9,7 @@ import { track } from "@/lib/analytics";
 import { getCards, prettyCategory, type Card } from "@/lib/cards";
 import { previewStatementPdf, type StatementPreview } from "@/lib/upload-api";
 import { cardApplyUrl } from "@/lib/affiliate";
+import ApplyLink from "@/components/ApplyLink";
 
 const fmt = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 
@@ -131,7 +132,7 @@ export default function StatementCheck() {
             )}
           </div>
 
-          <div className="mt-5 rounded-xl bg-surface2 px-4 py-3 text-sm font-bold">
+          <div className="mt-5 rounded-xl bg-surface2 px-4 py-3 text-base font-extrabold">
             {result.missedYearly === null
               ? t("sc_res_pick_card")
               : optimal || result.missedYearly === 0
@@ -139,6 +140,39 @@ export default function StatementCheck() {
                 : <span className="text-pink">{t("sc_res_missed", { amt: fmt(result.missedYearly) })}</span>}
           </div>
         </div>
+
+        {result.topCards.length > 1 && (
+          <div className="rounded-2xl border border-border bg-surface p-6">
+            <div className="text-sm font-extrabold">Cards that would pay you the most</div>
+            <p className="mt-0.5 text-xs text-muted">Same spends, after reward caps and annual fee.</p>
+            <div className="mt-3 divide-y divide-border">
+              {result.topCards.slice(0, 3).map((c, i) => (
+                <div key={c.cardId} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <div className="min-w-0">
+                    <Link href={`/cards/${c.cardId}`} className="font-bold hover:text-accent hover:underline">
+                      <span className="mr-1.5 font-mono text-xs text-muted">{i + 1}</span>
+                      {c.cardName}
+                    </Link>
+                    <div className="text-xs text-subtle">
+                      {fmt(c.monthlyReward)}/mo back · {c.annualFee > 0 ? `fee ${fmt(c.annualFee)}/yr` : "no annual fee"} ·{" "}
+                      <span className="font-bold text-green">{fmt(c.netYearly)}/yr net</span>
+                    </div>
+                  </div>
+                  {c.cardId !== result.cardId && c.bank && (
+                    <ApplyLink
+                      bank={c.bank}
+                      cardId={c.cardId}
+                      placement={`statement_check_top${i + 1}`}
+                      className="rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-onaccent hover:bg-blue"
+                    >
+                      Apply ↗
+                    </ApplyLink>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {result.categories.length > 0 && (
           <div className="rounded-2xl border border-border bg-surface p-6">

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { track } from "@/lib/analytics";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Menu, X, ArrowUpRight, ChevronDown } from "lucide-react";
 import BrandMark from "@/components/BrandMark";
 import { useLang } from "@/contexts/LangContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -30,17 +30,26 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Primary menu: the money path (statement check -> best card -> Apply) first.
   const links: { href: string; key?: string; label?: string }[] = [
-    { href: "/which-card", label: "Which card?" },
+    { href: "/statement-check", label: "Statement check" },
+    { href: "/best-credit-cards", label: "Best cards" },
     { href: "/cards", key: "nav_cards" },
-    { href: "/audit", label: "Audit" },
-    { href: "/lounge-checker", label: "Lounges" },
     { href: "/compare", label: "Compare" },
-    { href: "/find-my-card", label: "Card Finder" },
-    { href: "/ai", key: "nav_ai" },
-    { href: "/offers", key: "nav_offers" },
-    { href: "/pricing", key: "nav_pricing" },
   ];
+  // Everything else lives under Tools.
+  const tools: { href: string; label: string; sub: string }[] = [
+    { href: "/which-card", label: "Which card should I use?", sub: "Pick the shop and amount" },
+    { href: "/find-my-card", label: "Card finder quiz", sub: "8 questions, 2 minutes" },
+    { href: "/audit", label: "Wallet audit", sub: "Type your spends, see missed ₹" },
+    { href: "/lounge-checker", label: "Lounge checker", sub: "Spend rules for 2026" },
+    { href: "/points-calculator", label: "Points to ₹ calculator", sub: "What your points are worth" },
+    { href: "/offers", label: "Bank offers", sub: "Live instant discounts" },
+    { href: "/card-changes", label: "Card changes", sub: "Devaluations and new rules" },
+    { href: "/ai", label: "Ask CardWiz AI", sub: "Any card question" },
+  ];
+  const mobileLinks = [...links, { href: "/pricing", key: "nav_pricing" }];
+  const [toolsOpen, setToolsOpen] = useState(false);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
@@ -84,6 +93,52 @@ export default function Navbar() {
               </Link>
             );
           })}
+          <div
+            className="relative"
+            onMouseEnter={() => setToolsOpen(true)}
+            onMouseLeave={() => setToolsOpen(false)}
+          >
+            <button
+              type="button"
+              onClick={() => setToolsOpen((v) => !v)}
+              aria-expanded={toolsOpen}
+              className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] transition-colors ${
+                tools.some((x) => isActive(x.href))
+                  ? "bg-surface font-bold text-fg shadow-xs ring-1 ring-border"
+                  : "font-medium text-subtle hover:bg-surface2/80 hover:text-fg"
+              }`}
+            >
+              Tools <ChevronDown className={`h-3.5 w-3.5 transition-transform ${toolsOpen ? "rotate-180" : ""}`} />
+            </button>
+            {toolsOpen && (
+              <div className="absolute left-1/2 top-full z-50 w-[30rem] -translate-x-1/2 pt-2">
+                <div className="grid grid-cols-2 gap-1 rounded-2xl border border-border bg-surface p-2 shadow-xl">
+                  {tools.map((x) => (
+                    <Link
+                      key={x.href}
+                      href={x.href}
+                      onClick={() => setToolsOpen(false)}
+                      className={`rounded-xl px-3 py-2.5 transition-colors hover:bg-surface2 ${isActive(x.href) ? "bg-surface2" : ""}`}
+                    >
+                      <div className="text-[13px] font-bold text-fg">{x.label}</div>
+                      <div className="text-[11px] text-muted">{x.sub}</div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+          <Link
+            href="/pricing"
+            aria-current={isActive("/pricing") ? "page" : undefined}
+            className={`rounded-full px-3 py-1.5 text-[13px] transition-colors ${
+              isActive("/pricing")
+                ? "bg-surface font-bold text-fg shadow-xs ring-1 ring-border"
+                : "font-medium text-subtle hover:bg-surface2/80 hover:text-fg"
+            }`}
+          >
+            {t("nav_pricing")}
+          </Link>
         </div>
 
         {/* Right Actions */}
@@ -122,7 +177,7 @@ export default function Navbar() {
       {open && (
         <div className="flex flex-col gap-1 border-t border-border bg-surface px-5 py-4 lg:hidden">
           <div className="grid grid-cols-2 gap-1.5">
-            {links.map((l) => (
+            {mobileLinks.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
@@ -135,6 +190,24 @@ export default function Navbar() {
                 }`}
               >
                 {l.key ? t(l.key) : l.label}
+              </Link>
+            ))}
+          </div>
+          <div className="mt-3 text-[11px] font-bold uppercase tracking-wide text-muted">Tools</div>
+          <div className="grid grid-cols-2 gap-1.5">
+            {tools.map((x) => (
+              <Link
+                key={x.href}
+                href={x.href}
+                onClick={() => setOpen(false)}
+                aria-current={isActive(x.href) ? "page" : undefined}
+                className={`rounded-xl px-3 py-2 text-[13px] transition-colors ${
+                  isActive(x.href)
+                    ? "bg-obsidian font-bold text-white"
+                    : "border border-border/70 bg-bg font-medium text-fg hover:border-fg/30"
+                }`}
+              >
+                {x.label}
               </Link>
             ))}
           </div>

@@ -61,23 +61,24 @@ export default function HomeContent({
           <div className="min-w-0 lg:col-span-6 text-left">
             <div className="cw-rise inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-subtle shadow-2xs">
               <span className="h-2 w-2 rounded-full bg-green" />
-              <span>India&apos;s privacy-first card engine · {total} verified cards</span>
+              <span>{total} Indian cards · rewards worked out after caps and fees</span>
             </div>
 
             <h1
               className="cw-rise mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-fg sm:text-5xl lg:text-[3.4rem]"
               style={{ animationDelay: "0.06s" }}
             >
-              Every swipe,{" "}
-              <span className="font-editorial italic font-semibold text-accent">maximum</span>{" "}
-              rewards.
+              Stop paying with the{" "}
+              <span className="font-editorial italic font-semibold text-accent">wrong</span>{" "}
+              card.
             </h1>
 
             <p
               className="cw-rise mt-5 max-w-xl text-base leading-relaxed text-subtle sm:text-lg"
               style={{ animationDelay: "0.11s" }}
             >
-              {t("home_sub")}
+              CardWiz reads how you actually spend and shows which credit card pays you the most: at every
+              checkout, and for the next card you get.
             </p>
 
             {/* Primary Dual CTAs */}
@@ -86,8 +87,8 @@ export default function HomeContent({
               className="cw-rise mt-8 flex flex-wrap items-center gap-3"
               style={{ animationDelay: "0.16s" }}
             >
-              <Link href="/audit" className="cw-btn-primary px-6 py-3.5 text-sm">
-                <span>Audit Your Cards Free</span>
+              <Link href="/statement-check" className="cw-btn-primary px-6 py-3.5 text-sm">
+                <span>Check my statement free</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <NotifyCTA variant="secondary" />
@@ -109,12 +110,12 @@ export default function HomeContent({
                 <ArrowRight className="h-4 w-4 shrink-0 text-accent transition-transform group-hover:translate-x-0.5" />
               </Link>
               <Link
-                href="/account/upload"
+                href="/find-my-card"
                 className="group flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3 transition-colors hover:border-fg/30"
               >
                 <span>
-                  <span className="block text-sm font-bold text-fg">Check a statement free</span>
-                  <span className="block text-xs text-subtle">See the ₹ your card missed last month</span>
+                  <span className="block text-sm font-bold text-fg">Find my next card</span>
+                  <span className="block text-xs text-subtle">8 questions, matched to how you spend</span>
                 </span>
                 <ArrowRight className="h-4 w-4 shrink-0 text-accent transition-transform group-hover:translate-x-0.5" />
               </Link>
@@ -495,8 +496,8 @@ export default function HomeContent({
             {t("home_cta_sub", { credit, total })}
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Link href="/audit" className="cw-btn-primary px-6 py-3.5 text-sm">
-              Audit Your Wallet Free →
+            <Link href="/statement-check" className="cw-btn-primary px-6 py-3.5 text-sm">
+              Check my statement free →
             </Link>
             <NotifyCTA variant="secondary" />
           </div>
