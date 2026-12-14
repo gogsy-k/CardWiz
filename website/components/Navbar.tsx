@@ -36,7 +36,6 @@ export default function Navbar() {
     { href: "/best-credit-cards", label: "Best cards" },
     { href: "/cards", key: "nav_cards" },
     { href: "/compare", label: "Compare" },
-    { href: "/pricing", key: "nav_pricing" },
   ];
   // Everything else lives under Tools.
   const tools: { href: string; label: string; sub: string }[] = [
@@ -49,6 +48,7 @@ export default function Navbar() {
     { href: "/card-changes", label: "Card changes", sub: "Devaluations and new rules" },
     { href: "/ai", label: "Ask CardWiz AI", sub: "Any card question" },
   ];
+  const mobileLinks = [...links, { href: "/pricing", key: "nav_pricing" }];
   const [toolsOpen, setToolsOpen] = useState(false);
 
   const isActive = (href: string) =>
@@ -128,6 +128,17 @@ export default function Navbar() {
               </div>
             )}
           </div>
+          <Link
+            href="/pricing"
+            aria-current={isActive("/pricing") ? "page" : undefined}
+            className={`rounded-full px-3 py-1.5 text-[13px] transition-colors ${
+              isActive("/pricing")
+                ? "bg-surface font-bold text-fg shadow-xs ring-1 ring-border"
+                : "font-medium text-subtle hover:bg-surface2/80 hover:text-fg"
+            }`}
+          >
+            {t("nav_pricing")}
+          </Link>
         </div>
 
         {/* Right Actions */}
@@ -166,7 +177,7 @@ export default function Navbar() {
       {open && (
         <div className="flex flex-col gap-1 border-t border-border bg-surface px-5 py-4 lg:hidden">
           <div className="grid grid-cols-2 gap-1.5">
-            {links.map((l) => (
+            {mobileLinks.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
