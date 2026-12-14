@@ -105,24 +105,51 @@ export default function HomeContent({
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <NotifyCTA variant="secondary" />
+            </div>
+
+            {/* Quick tools: phone-friendly, no install needed */}
+            <div
+              className="cw-rise mt-4 grid gap-2 sm:grid-cols-2"
+              style={{ animationDelay: "0.18s" }}
+            >
               <Link
-                href="/cards"
-                className="inline-flex items-center gap-1 px-2 py-2 text-sm font-semibold text-subtle underline-offset-4 hover:text-fg hover:underline"
+                href="/which-card"
+                className="group flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3 transition-colors hover:border-fg/30"
               >
-                {t("home_browse", { n: total })}
+                <span>
+                  <span className="block text-sm font-bold text-fg">Which card should I use?</span>
+                  <span className="block text-xs text-subtle">Pick the shop and amount, get the answer</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-accent transition-transform group-hover:translate-x-0.5" />
+              </Link>
+              <Link
+                href="/account/upload"
+                className="group flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3 transition-colors hover:border-fg/30"
+              >
+                <span>
+                  <span className="block text-sm font-bold text-fg">Check a statement free</span>
+                  <span className="block text-xs text-subtle">See the ₹ your card missed last month</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-accent transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
+            <Link
+              href="/cards"
+              className="mt-2 inline-flex items-center gap-1 px-1 py-2 text-sm font-semibold text-subtle underline-offset-4 hover:text-fg hover:underline"
+            >
+              {t("home_browse", { n: total })}
+            </Link>
 
             {/* Trust Micro-Badges */}
             <div
-              className="cw-rise mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border/80 pt-5 text-xs font-medium text-muted"
+              className="cw-rise mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border/80 pt-5 text-xs font-medium text-muted"
               style={{ animationDelay: "0.21s" }}
             >
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4 text-green" /> Zero Card Numbers Stored
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Lock className="h-4 w-4 text-accent" /> RBI-Safe Read-Only
+                <Lock className="h-4 w-4 text-accent" /> Read-Only, No Bank Login
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Sparkles className="h-4 w-4 text-yellow" /> 44+ Indian Banks

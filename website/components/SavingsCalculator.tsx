@@ -1,24 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { track } from "@/lib/analytics";
-import { type Card, TYPE_LABEL } from "@/lib/cards";
-import { rateForCategory } from "@/lib/best-cards";
+import { type Card, TYPE_LABEL, getCards } from "@/lib/cards";
+import { MERCHANTS, rewardFor, isEverydayCard } from "@/lib/which-card";
 import { useLang } from "@/contexts/LangContext";
 import AnimatedNumber from "@/components/motion/AnimatedNumber";
 import BankLogo from "@/components/BankLogo";
-import { ShoppingBag, Utensils, Fuel, Plane, Globe, ArrowRight } from "lucide-react";
+import { ShoppingBag, Utensils, Fuel, Train, Globe, ShoppingBasket, ArrowRight } from "lucide-react";
 
-const PLATFORMS: { category: string; label: string; Icon: React.ComponentType<{ className?: string }> }[] = [
-  { category: "amazon", label: "Amazon", Icon: ShoppingBag },
-  { category: "flipkart", label: "Flipkart", Icon: ShoppingBag },
-  { category: "food_delivery", label: "Swiggy / Zomato", Icon: Utensils },
-  { category: "dining", label: "Dining", Icon: Utensils },
-  { category: "fuel", label: "Fuel", Icon: Fuel },
-  { category: "travel", label: "Travel", Icon: Plane },
-  { category: "online_shopping", label: "Online", Icon: Globe },
+// Merchant pills: ids from lib/which-card's MERCHANTS (brand-aware rates).
+const PLATFORMS: { id: string; label: string; Icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: "amazon", label: "Amazon", Icon: ShoppingBag },
+  { id: "flipkart", label: "Flipkart", Icon: ShoppingBag },
+  { id: "swiggy", label: "Swiggy", Icon: Utensils },
+  { id: "zomato", label: "Zomato", Icon: Utensils },
+  { id: "blinkit", label: "Blinkit", Icon: ShoppingBasket },
+  { id: "fuel", label: "Fuel", Icon: Fuel },
+  { id: "irctc", label: "IRCTC", Icon: Train },
+  { id: "online", label: "Online", Icon: Globe },
 ];
 
 const MIN = 500;
@@ -29,15 +31,24 @@ const shortCardName = (name: string) =>
 
 export default function SavingsCalculator({ cards }: { cards: Card[] }) {
   const { t } = useLang();
-  const [category, setCategory] = useState("amazon");
+  const [merchantId, setMerchantId] = useState("amazon");
   const [amount, setAmount] = useState(10000);
+  // Start with the curated cards baked into the page, then rank the whole
+  // catalog once it loads in the browser.
+  const [catalog, setCatalog] = useState<Card[]>([]);
+  useEffect(() => {
+    getCards().then(setCatalog).catch(() => {});
+  }, []);
 
-  const ranked = cards
+  const merchant = MERCHANTS.find((m) => m.id === merchantId) ?? MERCHANTS[0];
+  const pool = useMemo(() => (catalog.length ? catalog : cards).filter(isEverydayCard), [catalog, cards]);
+
+  const ranked = pool
     .map((c) => {
-      const rate = rateForCategory(c, category);
-      return { card: c, rate, reward: (amount * rate) / 100 };
+      const r = rewardFor(c, merchant, amount);
+      return { card: c, rate: r.rate, reward: r.reward, capped: r.capped };
     })
-    .sort((a, b) => b.reward - a.reward)
+    .sort((a, b) => b.reward - a.reward || (a.card.annualFee ?? 0) - (b.card.annualFee ?? 0))
     .slice(0, 4);
 
   const top = ranked[0];
@@ -59,15 +70,15 @@ export default function SavingsCalculator({ cards }: { cards: Card[] }) {
 
       {/* Platform pills */}
       <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label="Platform">
-        {PLATFORMS.map(({ category: cat, label, Icon }) => {
-          const active = category === cat;
+        {PLATFORMS.map(({ id, label, Icon }) => {
+          const active = merchantId === id;
           return (
             <button
-              key={cat}
+              key={id}
               type="button"
               onClick={() => {
-                setCategory(cat);
-                track("calc_platform", { platform: cat });
+                setMerchantId(id);
+                track("calc_platform", { platform: id });
               }}
               aria-pressed={active}
               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
@@ -134,6 +145,8 @@ export default function SavingsCalculator({ cards }: { cards: Card[] }) {
                   </div>
                   <div className="mt-0.5 text-[11px] text-muted">
                     {r.rate}% · {TYPE_LABEL[r.card.type]}
+                    {r.capped ? " · capped" : ""}
+                    {(r.card.annualFee ?? 0) > 0 ? ` · fee ₹${r.card.annualFee.toLocaleString("en-IN")}/yr` : " · no annual fee"}
                   </div>
                 </div>
               </div>
@@ -160,10 +173,11 @@ export default function SavingsCalculator({ cards }: { cards: Card[] }) {
       <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-3.5">
         <p className="text-[11px] text-muted">{t("sc_estimate")}</p>
         <Link
-          href="/cards"
+          href="/which-card"
+          onClick={() => track("calc_to_which_card", { merchant: merchantId })}
           className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-accent hover:underline"
         >
-          <span>All {cards.length > 0 ? "195+" : ""} cards</span>
+          <span>{t("sc_mine")}</span>
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
