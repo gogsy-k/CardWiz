@@ -9,6 +9,7 @@ import BrandMark from "@/components/BrandMark";
 import { useLang } from "@/contexts/LangContext";
 import { useAuth } from "@/contexts/AuthContext";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import ThemeToggle from "@/components/ThemeToggle";
 import AuthButton from "@/components/AuthButton";
 import NotificationBell from "@/components/NotificationBell";
 import { EXTENSION_PUBLISHED, CHROME_STORE_URL, INSTALL_CTA_KEY } from "@/lib/constants";
@@ -88,6 +89,7 @@ export default function Navbar() {
         {/* Right Actions */}
         <div className="hidden shrink-0 items-center gap-2 lg:flex">
           <LanguageSwitcher compact />
+          <ThemeToggle />
           <NotificationBell />
           <AuthButton />
           <Link
@@ -157,6 +159,7 @@ export default function Navbar() {
           <div className="mt-3 flex flex-col gap-3 border-t border-border pt-3">
             <div className="flex items-center justify-between">
               <LanguageSwitcher />
+              <ThemeToggle />
             </div>
             <Link
               href={NAV_CTA_HREF}

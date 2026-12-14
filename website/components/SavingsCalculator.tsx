@@ -112,7 +112,7 @@ export default function SavingsCalculator({ cards }: { cards: Card[] }) {
           value={amount}
           onChange={(e) => setAmount(Number(e.target.value))}
           aria-valuetext={fmt(amount)}
-          className="mt-2.5 w-full cursor-pointer accent-[#0B0F17]"
+          className="mt-2.5 w-full cursor-pointer accent-[var(--color-fg)]"
         />
       </div>
 
