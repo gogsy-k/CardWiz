@@ -1,5 +1,6 @@
 "use client";
 
+import { BadgeCheck, Banknote, Brain, Building2, ChartColumn, CircleHelp, Clapperboard, Coins, CreditCard, Crown, Fuel, Gem, Gift, Globe, Landmark, Layers, Lightbulb, Lock, MapPin, Plane, Rocket, ShoppingCart, Sparkles, TrendingDown, TrendingUp, TriangleAlert, UtensilsCrossed, Wallet, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { getCards, prettyCategory, type Card } from "@/lib/cards";
@@ -16,19 +17,19 @@ import { cardApplyUrl } from "@/lib/affiliate";
 import { track } from "@/lib/analytics";
 
 type Field = keyof QuizAnswers;
-type Opt = { value: string; icon: string; key: string };
+type Opt = { value: string; icon: LucideIcon; key: string };
 type Question = { field: Field; titleKey: string; opts: Opt[] };
 
 // Shared category list — used for BOTH the primary (#1) and secondary (#2) spend
 // questions so every category is selectable in both. Q2 excludes the Q1 pick at
 // render time (see below) so the same category never shows twice.
 const CATEGORY_OPTIONS: Opt[] = [
-  { value: "online", icon: "🛒", key: "quiz_cat_online" },
-  { value: "travel", icon: "✈️", key: "quiz_cat_travel" },
-  { value: "food", icon: "🍔", key: "quiz_cat_food" },
-  { value: "daily", icon: "⛽", key: "quiz_cat_daily" },
-  { value: "utility", icon: "💡", key: "quiz_cat_utility" },
-  { value: "entertainment", icon: "🎬", key: "quiz_cat_entertainment" },
+  { value: "online", icon: ShoppingCart, key: "quiz_cat_online" },
+  { value: "travel", icon: Plane, key: "quiz_cat_travel" },
+  { value: "food", icon: UtensilsCrossed, key: "quiz_cat_food" },
+  { value: "daily", icon: Fuel, key: "quiz_cat_daily" },
+  { value: "utility", icon: Lightbulb, key: "quiz_cat_utility" },
+  { value: "entertainment", icon: Clapperboard, key: "quiz_cat_entertainment" },
 ];
 
 // Each question maps 1:1 to an algorithm lever (see quiz-engine.ts).
@@ -39,60 +40,60 @@ const QUESTIONS: Question[] = [
     field: "monthlySpend",
     titleKey: "quiz_q3_title",
     opts: [
-      { value: "8000", icon: "🪙", key: "quiz_q3_8000" },
-      { value: "20000", icon: "💵", key: "quiz_q3_20000" },
-      { value: "50000", icon: "💸", key: "quiz_q3_50000" },
-      { value: "120000", icon: "🏦", key: "quiz_q3_120000" },
+      { value: "8000", icon: Coins, key: "quiz_q3_8000" },
+      { value: "20000", icon: Banknote, key: "quiz_q3_20000" },
+      { value: "50000", icon: Wallet, key: "quiz_q3_50000" },
+      { value: "120000", icon: Landmark, key: "quiz_q3_120000" },
     ],
   },
   {
     field: "usage",
     titleKey: "quiz_q4_title",
     opts: [
-      { value: "domestic", icon: "🇮🇳", key: "quiz_q4_domestic" },
-      { value: "mixed", icon: "🌍", key: "quiz_q4_mixed" },
-      { value: "international", icon: "✈️", key: "quiz_q4_international" },
-      { value: "business", icon: "🏢", key: "quiz_q4_business" },
+      { value: "domestic", icon: MapPin, key: "quiz_q4_domestic" },
+      { value: "mixed", icon: Globe, key: "quiz_q4_mixed" },
+      { value: "international", icon: Plane, key: "quiz_q4_international" },
+      { value: "business", icon: Building2, key: "quiz_q4_business" },
     ],
   },
   {
     field: "rewardPref",
     titleKey: "quiz_q5_title",
     opts: [
-      { value: "cashback", icon: "💵", key: "quiz_q5_cashback" },
-      { value: "points", icon: "🎁", key: "quiz_q5_points" },
-      { value: "miles", icon: "✈️", key: "quiz_q5_miles" },
-      { value: "premium", icon: "👑", key: "quiz_q5_premium" },
+      { value: "cashback", icon: Banknote, key: "quiz_q5_cashback" },
+      { value: "points", icon: Gift, key: "quiz_q5_points" },
+      { value: "miles", icon: Plane, key: "quiz_q5_miles" },
+      { value: "premium", icon: Crown, key: "quiz_q5_premium" },
     ],
   },
   {
     field: "maxFee",
     titleKey: "quiz_q6_title",
     opts: [
-      { value: "0", icon: "🆓", key: "quiz_q6_0" },
-      { value: "1000", icon: "🙂", key: "quiz_q6_1000" },
-      { value: "3000", icon: "💎", key: "quiz_q6_3000" },
-      { value: "999999", icon: "🚀", key: "quiz_q6_999999" },
+      { value: "0", icon: BadgeCheck, key: "quiz_q6_0" },
+      { value: "1000", icon: Coins, key: "quiz_q6_1000" },
+      { value: "3000", icon: Gem, key: "quiz_q6_3000" },
+      { value: "999999", icon: Rocket, key: "quiz_q6_999999" },
     ],
   },
   {
     field: "experience",
     titleKey: "quiz_q7_title",
     opts: [
-      { value: "beginner", icon: "🆕", key: "quiz_q7_beginner" },
-      { value: "1card", icon: "1️⃣", key: "quiz_q7_1card" },
-      { value: "experienced", icon: "💳", key: "quiz_q7_experienced" },
-      { value: "expert", icon: "🧠", key: "quiz_q7_expert" },
+      { value: "beginner", icon: Sparkles, key: "quiz_q7_beginner" },
+      { value: "1card", icon: CreditCard, key: "quiz_q7_1card" },
+      { value: "experienced", icon: Layers, key: "quiz_q7_experienced" },
+      { value: "expert", icon: Brain, key: "quiz_q7_expert" },
     ],
   },
   {
     field: "creditScore",
     titleKey: "quiz_q8_title",
     opts: [
-      { value: "unknown", icon: "🤷", key: "quiz_q8_unknown" },
-      { value: "low", icon: "📉", key: "quiz_q8_low" },
-      { value: "good", icon: "📊", key: "quiz_q8_good" },
-      { value: "excellent", icon: "📈", key: "quiz_q8_excellent" },
+      { value: "unknown", icon: CircleHelp, key: "quiz_q8_unknown" },
+      { value: "low", icon: TrendingDown, key: "quiz_q8_low" },
+      { value: "good", icon: ChartColumn, key: "quiz_q8_good" },
+      { value: "excellent", icon: TrendingUp, key: "quiz_q8_excellent" },
     ],
   },
 ];
@@ -216,14 +217,14 @@ export default function CardQuiz() {
                   : "border-border bg-surface2 hover:border-accent"
               }`}
             >
-              <span className="text-2xl">{o.icon}</span>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface text-accent"><o.icon className="h-5 w-5" aria-hidden /></span>
               <span className="text-sm font-semibold">{t(o.key)}</span>
             </button>
           );
         })}
       </div>
 
-      <p className="mt-8 text-center text-xs text-muted">🔒 {t("quiz_privacy")}</p>
+      <p className="mt-8 flex items-center justify-center gap-1.5 text-xs text-muted"><Lock className="h-3.5 w-3.5" aria-hidden />{t("quiz_privacy")}</p>
     </div>
   );
 }
@@ -260,7 +261,7 @@ function Results({
   return (
     <div className="mx-auto max-w-3xl">
       <h2 className="text-center text-2xl font-extrabold sm:text-3xl">{t("quiz_results_title")}</h2>
-      <p className="mt-2 text-center text-xs text-green">🔒 {t("quiz_privacy")}</p>
+      <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-green"><Lock className="h-3.5 w-3.5" aria-hidden />{t("quiz_privacy")}</p>
 
       {fallback && (
         <p className="mx-auto mt-5 max-w-xl rounded-xl border border-yellow/40 bg-surface2 px-4 py-2.5 text-center text-xs text-yellow">
@@ -293,10 +294,10 @@ function Results({
 
       {/* Disclaimers */}
       <div className="mt-10 space-y-1.5 rounded-2xl border border-border bg-surface2 p-5 text-[11px] leading-relaxed text-muted">
-        <p>💼 {t("quiz_disc_affiliate")}</p>
-        <p>ℹ️ {t("quiz_disc_advice")}</p>
-        <p>🎯 {t("quiz_disc_redemption")}</p>
-        {freshness && <p>🗓️ {t("quiz_freshness", { date: freshness })}</p>}
+        <p>{t("quiz_disc_affiliate")}</p>
+        <p>{t("quiz_disc_advice")}</p>
+        <p>{t("quiz_disc_redemption")}</p>
+        {freshness && <p>{t("quiz_freshness", { date: freshness })}</p>}
       </div>
 
       <div className="mt-6 text-center">
@@ -329,7 +330,7 @@ function RecCard({ rec, hero = false }: { rec: CardRec; hero?: boolean }) {
         <div>
           {hero && (
             <span className="mb-1.5 inline-block rounded-full bg-accent px-2.5 py-0.5 text-[10px] font-bold text-onaccent">
-              ⭐ {t("quiz_hero_badge")}
+              {t("quiz_hero_badge")}
             </span>
           )}
           <h3 className={`font-extrabold ${hero ? "text-xl" : "text-base"}`}>{c.name}</h3>
@@ -350,12 +351,12 @@ function RecCard({ rec, hero = false }: { rec: CardRec; hero?: boolean }) {
       {/* First-year bonus — only when known, separate line */}
       {rec.welcomeValueINR != null && (
         <div className="mt-2 text-xs font-semibold text-blue">
-          🎁 {t("quiz_first_year", { v: rec.welcomeValueINR.toLocaleString("en-IN") })}
+          {t("quiz_first_year", { v: rec.welcomeValueINR.toLocaleString("en-IN") })}
         </div>
       )}
 
       {/* Fee */}
-      <div className="mt-3 text-xs text-subtle">💳 {feeLine}</div>
+      <div className="mt-3 text-xs text-subtle">{feeLine}</div>
 
       {/* Reasoning chips — built from the SAME rules used in scoring */}
       {rec.reasons.length > 0 && (
@@ -370,7 +371,7 @@ function RecCard({ rec, hero = false }: { rec: CardRec; hero?: boolean }) {
 
       {/* Eligibility flag — soft, never "not eligible" */}
       {rec.eligibilityFlag && (
-        <div className="mt-3 text-[11px] text-yellow">⚠️ {t("quiz_elig_flag")}</div>
+        <div className="mt-3 flex items-start gap-1.5 text-[11px] text-yellow"><TriangleAlert className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />{t("quiz_elig_flag")}</div>
       )}
 
       {/* CTAs */}

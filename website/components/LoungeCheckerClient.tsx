@@ -235,7 +235,7 @@ export default function LoungeCheckerClient() {
                 status.kind === "unlocked" ? "text-green" : status.kind === "locked" ? "text-yellow" : "text-pink"
               }`}
             >
-              {status.kind === "unlocked" ? "✅ " : status.kind === "locked" ? "⚠️ " : "❌ "}
+              
               {status.title}
             </span>
             <Link href={`/cards/${rule.id}`} className="shrink-0 text-xs font-bold text-accent hover:underline">

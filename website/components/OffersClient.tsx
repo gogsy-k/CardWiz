@@ -1,5 +1,8 @@
 "use client";
 
+import IconTile from "@/components/IconTile";
+import { CircleCheck, Tag } from "lucide-react";
+
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { track } from "@/lib/analytics";
@@ -32,8 +35,8 @@ function OfferCard({ offer }: { offer: Offer }) {
         )}
       </div>
       <div className="flex flex-wrap gap-2 text-xs text-muted">
-        <span>🏪 {offer.merchant}</span>
-        {offer.bank && <span>🏦 {offer.bank}</span>}
+        <span>{offer.merchant}</span>
+        {offer.bank && <span>· {offer.bank}</span>}
         {offer.cardId && (
           <Link href={`/cards/${offer.cardId}`} className="text-accent hover:underline">
             {t("off_view_card")}
@@ -87,7 +90,7 @@ function SubmitForm({ onSubmitted }: { onSubmitted: (o: Offer) => void }) {
   if (done) {
     return (
       <div className="rounded-2xl border border-green/30 bg-green/10 p-5 text-center">
-        <div className="text-2xl mb-2">✅</div>
+        <IconTile icon={CircleCheck} size="sm" className="mb-2 mx-auto" />
         <div className="font-bold text-sm">{t("off_done_h")}</div>
         <p className="text-xs text-subtle mt-1">{t("off_done_p")}</p>
         <button onClick={() => { setDone(false); setForm({ merchant: "", bank: "", title: "", discountText: "", validUntil: "" }); }}
@@ -190,7 +193,7 @@ export default function OffersClient() {
         <div className="text-sm text-muted animate-pulse py-8 text-center">{t("txn_loading")}</div>
       ) : offers.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border p-10 text-center text-subtle">
-          <div className="text-3xl mb-3">🏷️</div>
+          <IconTile icon={Tag} size="md" className="mb-3 mx-auto" />
           <div className="text-sm">{bank ? t("off_empty_bank", { bank }) : t("off_empty")}</div>
         </div>
       ) : (

@@ -86,8 +86,8 @@ export default async function ComparePage(props: { params: Promise<{ pair: strin
     },
     {
       label: "Fuel surcharge waiver",
-      a: a.fuelSurchargeWaiver ? "✅ Yes" : "—",
-      b: b.fuelSurchargeWaiver ? "✅ Yes" : "—",
+      a: a.fuelSurchargeWaiver ? "Yes" : "—",
+      b: b.fuelSurchargeWaiver ? "Yes" : "—",
     },
   ];
 
@@ -223,7 +223,7 @@ export default async function ComparePage(props: { params: Promise<{ pair: strin
       <div className="mt-10 rounded-2xl border border-border bg-surface2 p-5 text-center">
         <p className="text-sm text-subtle">Still undecided? Share your spending and CardWiz AI will pick the winner for you.</p>
         <Link href="/ai" className="mt-3 inline-block rounded-xl bg-accent px-6 py-3 text-sm font-bold text-onaccent hover:bg-blue">
-          🤖 Ask CardWiz AI
+          Ask CardWiz AI
         </Link>
       </div>
 

@@ -1,5 +1,8 @@
 "use client";
 
+import IconTile from "@/components/IconTile";
+import { Scale } from "lucide-react";
+
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { track } from "@/lib/analytics";
@@ -62,7 +65,7 @@ export default function CompareTool({ cards }: { cards: CompareCard[] }) {
     { label: "Network", render: (c) => c.network },
     { label: "Base rate", render: (c) => `${c.baseRate}%` },
     { label: "Bonus categories", render: (c) => (c.categories.length ? `${c.categories.length}` : "—") },
-    { label: "Fuel surcharge waiver", render: (c) => (c.fuelSurchargeWaiver ? "✅ Yes" : "—") },
+    { label: "Fuel surcharge waiver", render: (c) => (c.fuelSurchargeWaiver ? "Yes" : "—") },
   ];
 
   return (
@@ -116,7 +119,7 @@ export default function CompareTool({ cards }: { cards: CompareCard[] }) {
       {/* Comparison table / empty state */}
       {selected.length < 2 ? (
         <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-border py-14 text-center">
-          <div className="text-4xl">⚖️</div>
+          <IconTile icon={Scale} size="lg" className="mx-auto" />
           <p className="mt-3 text-sm text-subtle">
             {selected.length === 0 ? "Search and add at least 2 cards to compare." : "Add one more card to start comparing."}
           </p>

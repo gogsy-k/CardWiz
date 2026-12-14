@@ -11,21 +11,7 @@ import type { Card } from "@/lib/cards";
 import NotifyCTA from "@/components/NotifyCTA";
 import SavingsCalculator from "@/components/SavingsCalculator";
 import VisualCreditCard from "@/components/VisualCreditCard";
-import {
-  ShoppingCart,
-  CreditCard,
-  Landmark,
-  Bell,
-  Lock,
-  Star,
-  ArrowRight,
-  PlaneTakeoff,
-  Coins,
-  Scale,
-  Tag,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { ShoppingCart, CreditCard, Landmark, Bell, Lock, Star, ArrowRight, PlaneTakeoff, Coins, Scale, Tag, ShieldCheck, Sparkles, X, Check } from "lucide-react";
 
 const FEAT_ICONS = [ShoppingCart, CreditCard, Landmark, Bell, Lock, Star];
 
@@ -75,7 +61,7 @@ export default function HomeContent({
           <div className="min-w-0 lg:col-span-6 text-left">
             <div className="cw-rise inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-subtle shadow-2xs">
               <span className="h-2 w-2 rounded-full bg-green" />
-              <span>India&apos;s Privacy-First Card Engine · {total}+ Verified Cards</span>
+              <span>India&apos;s privacy-first card engine · {total} verified cards</span>
             </div>
 
             <h1
@@ -152,7 +138,7 @@ export default function HomeContent({
                 <Lock className="h-4 w-4 text-accent" /> Read-Only, No Bank Login
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="h-4 w-4 text-yellow" /> 44+ Indian Banks
+                <Sparkles className="h-4 w-4 text-yellow" /> {banks} Indian Banks
               </span>
             </div>
           </div>
@@ -168,15 +154,14 @@ export default function HomeContent({
       <section className="border-b border-border bg-surface">
         <div className="mx-auto grid max-w-7xl grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-border sm:grid-cols-4">
           {[
-            { to: total, suffix: "+", label: "Verified Indian Cards" },
-            { to: banks, suffix: "+", label: "Issuing Banks & Networks" },
-            { to: 16, suffix: "+", label: "Supported Checkout Sites" },
-            { to: 0, prefix: "₹", suffix: "", label: "Hidden Fees or CVV Storage" },
+            { to: total, suffix: "", label: "Verified Indian Cards" },
+            { to: banks, suffix: "", label: "Banks & Issuers" },
+            { to: 17, suffix: "", label: "Checkout Sites Supported" },
+            { to: 0, suffix: "", label: "Card Numbers Stored" },
           ].map((s) => (
             <div key={s.label} className="px-6 py-7 text-center">
               <CountUp
                 to={s.to}
-                prefix={s.prefix ?? ""}
                 suffix={s.suffix}
                 className="font-mono text-3xl font-extrabold text-fg"
               />
@@ -218,7 +203,7 @@ export default function HomeContent({
                   Credit Card Portfolio &amp; Missed Savings Audit
                 </h3>
                 <p className="mt-2.5 max-w-md text-sm leading-relaxed text-slate-300">
-                  Enter your monthly Amazon, Swiggy, Grocery &amp; Fuel spends to see exact ₹ rewards left behind — cap-adjusted across {total}+ cards.
+                  Enter your monthly Amazon, Swiggy, Grocery &amp; Fuel spends to see exact ₹ rewards left behind — cap-adjusted across {total} cards.
                 </p>
               </div>
 
@@ -397,11 +382,16 @@ export default function HomeContent({
                 <p className="mt-0.5 text-xs text-slate-400">{t("home_priv_p")}</p>
               </div>
               <div className="flex flex-wrap gap-2">
-                {privBadges.map((p) => (
+                {privBadges.map((p, i) => (
                   <span
                     key={p}
-                    className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-medium text-slate-200"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-medium text-slate-200"
                   >
+                    {i < 3 ? (
+                      <X className="h-3 w-3 text-rose-300" aria-hidden />
+                    ) : (
+                      <Check className="h-3 w-3 text-emerald-300" aria-hidden />
+                    )}
                     {p}
                   </span>
                 ))}
@@ -477,7 +467,7 @@ export default function HomeContent({
           <div className="cw-card rounded-2xl p-5">
             <h3 className="text-sm font-bold text-fg">How many Indian credit and debit cards does CardWiz compare?</h3>
             <p className="mt-1.5 text-xs leading-relaxed text-subtle">
-              CardWiz tracks {total}+ Indian credit and debit cards across {banks}+ banks including HDFC, SBI, ICICI, Axis, Amex, IDFC, Kotak, and RuPay UPI cards.
+              CardWiz tracks {total} Indian credit and debit cards across {banks} banks and issuers including HDFC, SBI, ICICI, Axis, Amex, IDFC, Kotak, and RuPay UPI cards.
             </p>
           </div>
           <div className="cw-card rounded-2xl p-5">

@@ -1,5 +1,10 @@
 "use client";
 
+import { Coins, ListChecks, FileText, Star, Wallet, type LucideIcon } from "lucide-react";
+
+import IconTile from "@/components/IconTile";
+import { Gem, Mail } from "lucide-react";
+
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
@@ -9,15 +14,15 @@ import PortfolioScoreWidget from "@/components/PortfolioScoreWidget";
 import { getEmailPrefs, updateEmailPrefs } from "@/lib/account-api";
 
 const LIVE_FEATURES = [
-  { emoji: "🪙", titleKey: "acc_feat_rewards_t", descKey: "acc_feat_rewards_d", href: "/account/rewards" },
-  { emoji: "📋", titleKey: "acc_feat_txn_t", descKey: "acc_feat_txn_d", href: "/account/transactions" },
-  { emoji: "💸", titleKey: "acc_feat_missed_t", descKey: "acc_feat_missed_d", href: "/account/savings" },
-  { emoji: "📄", titleKey: "acc_feat_upload_t", descKey: "acc_feat_upload_d", href: "/account/upload" },
-  { emoji: "⭐", titleKey: "acc_feat_reviews_t", descKey: "acc_feat_reviews_d", href: "/cards" },
+  { emoji: Coins, titleKey: "acc_feat_rewards_t", descKey: "acc_feat_rewards_d", href: "/account/rewards" },
+  { emoji: ListChecks, titleKey: "acc_feat_txn_t", descKey: "acc_feat_txn_d", href: "/account/transactions" },
+  { emoji: Wallet, titleKey: "acc_feat_missed_t", descKey: "acc_feat_missed_d", href: "/account/savings" },
+  { emoji: FileText, titleKey: "acc_feat_upload_t", descKey: "acc_feat_upload_d", href: "/account/upload" },
+  { emoji: Star, titleKey: "acc_feat_reviews_t", descKey: "acc_feat_reviews_d", href: "/cards" },
 ];
 
 // Card Reviews shipped — nothing pending here right now.
-const COMING_SOON: { emoji: string; title: string; desc: string }[] = [];
+const COMING_SOON: { emoji: LucideIcon; title: string; desc: string }[] = [];
 
 // ── Email Prefs Toggle ───────────────────────────────────────────────────────
 function EmailPrefsToggle({ isPremium }: { isPremium: boolean }) {
@@ -49,7 +54,7 @@ function EmailPrefsToggle({ isPremium }: { isPremium: boolean }) {
     return (
       <div className="rounded-xl border border-border bg-surface2 p-4 flex items-center gap-4">
         {/* Dim only the locked feature, NOT the Upgrade CTA (which is a live link). */}
-        <span className="text-2xl opacity-50">📧</span>
+        <IconTile icon={Mail} size="sm" className="mx-auto" />
         <div className="flex-1 min-w-0 opacity-60">
           <div className="text-sm font-bold flex items-center gap-2">
             {t("acc_email_t")}
@@ -66,7 +71,7 @@ function EmailPrefsToggle({ isPremium }: { isPremium: boolean }) {
 
   return (
     <div className="rounded-xl border border-border bg-surface2 p-4 flex items-center gap-4">
-      <span className="text-2xl">📧</span>
+      <IconTile icon={Mail} size="sm" className="mx-auto" />
       <div className="flex-1 min-w-0">
         <div className="text-sm font-bold">{t("acc_email_t")}</div>
         <p className="text-xs text-muted mt-0.5 leading-relaxed">{t("acc_email_d")}</p>
@@ -149,7 +154,7 @@ export default function AccountPage() {
       {/* ── Upgrade banner for free users ── */}
       {!isPremium && (
         <div className="rounded-2xl border border-accent/30 bg-accent/5 p-6 text-center">
-          <div className="mb-2 text-3xl">💎</div>
+          <IconTile icon={Gem} size="md" className="mb-2 mx-auto" />
           <div className="mb-1 text-base font-bold">{t("acc_unlock_h")}</div>
           <p className="mx-auto mb-5 max-w-md text-sm text-muted leading-relaxed">
             {t("acc_unlock_p")}
@@ -173,7 +178,7 @@ export default function AccountPage() {
               href={f.href}
               className="flex gap-3 rounded-xl border border-border bg-surface2 p-4 transition-colors hover:border-accent"
             >
-              <span className="mt-0.5 text-2xl leading-none">{f.emoji}</span>
+              <IconTile icon={f.emoji} size="sm" />
               <div className="min-w-0">
                 <div className="flex items-center gap-2 text-sm font-bold">
                   {t(f.titleKey)}
@@ -200,7 +205,7 @@ export default function AccountPage() {
                 key={f.title}
                 className="flex gap-3 rounded-xl border border-border bg-surface2 p-4"
               >
-                <span className="mt-0.5 text-2xl leading-none">{f.emoji}</span>
+                <IconTile icon={f.emoji} size="sm" />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 text-sm font-bold">
                     {f.title}

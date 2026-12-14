@@ -1,5 +1,8 @@
 "use client";
 
+import IconTile from "@/components/IconTile";
+import { Star } from "lucide-react";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLang } from "@/contexts/LangContext";
@@ -35,7 +38,7 @@ export default function PricingReviews() {
 
       {reviews.length === 0 ? (
         <div className="mx-auto mt-8 max-w-md rounded-2xl border border-dashed border-border p-8 text-center">
-          <div className="text-3xl">⭐</div>
+          <IconTile icon={Star} size="md" className="mx-auto" />
           <p className="mt-2 text-sm text-subtle">{t("pr_empty")}</p>
           <Link
             href="/cards"
@@ -64,7 +67,7 @@ export default function PricingReviews() {
                 <span className="truncate text-sm font-semibold">{r.userName || "Anonymous"}</span>
                 {(r.userPlan === "premium" || r.userPlan === "pro") && (
                   <span className="ml-auto rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold text-accent">
-                    ✨ {r.userPlan === "pro" ? "Pro" : "Premium"}
+                    {r.userPlan === "pro" ? "Pro" : "Premium"}
                   </span>
                 )}
               </div>

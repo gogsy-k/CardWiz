@@ -1,5 +1,7 @@
 "use client";
 
+import { User, Coins, Wrench } from "lucide-react";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
@@ -58,14 +60,14 @@ export default function AuthButton() {
                   onClick={() => setOpen(false)}
                   className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-semibold text-fg transition-colors hover:bg-surface"
                 >
-                  <span>👤</span> {t("nav_account")}
+                  <User className="h-4 w-4" aria-hidden /> {t("nav_account")}
                 </Link>
                 <Link
                   href="/account/rewards"
                   onClick={() => setOpen(false)}
                   className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-semibold text-fg transition-colors hover:bg-surface"
                 >
-                  <span>🪙</span> {t("rw_h")}
+                  <Coins className="h-4 w-4" aria-hidden /> {t("rw_h")}
                 </Link>
                 {user.isAdmin && (
                   <Link
@@ -73,7 +75,7 @@ export default function AuthButton() {
                     onClick={() => setOpen(false)}
                     className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-semibold text-pink transition-colors hover:bg-surface"
                   >
-                    <span>🛠️</span> {t("nav_admin")}
+                    <Wrench className="h-4 w-4" aria-hidden /> {t("nav_admin")}
                   </Link>
                 )}
               </div>

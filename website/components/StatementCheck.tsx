@@ -1,5 +1,7 @@
 "use client";
 
+import { Lock } from "lucide-react";
+
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLang } from "@/contexts/LangContext";
@@ -240,7 +242,7 @@ export default function StatementCheck() {
           }}
           className="rounded-xl border border-accent/30 bg-accent/5 p-4"
         >
-          <div className="font-black">🔒 {t("up_pw_h")}</div>
+          <div className="flex items-center gap-2 font-black"><Lock className="h-4 w-4 text-accent" aria-hidden />{t("up_pw_h")}</div>
           <p className="mt-1 text-sm leading-relaxed text-muted">{t("up_pw_p")}</p>
           <div className="mt-1 truncate text-xs text-muted">{file.name}</div>
           <label htmlFor="sc-password" className="mt-3 block text-sm font-bold">{t("up_pw_label")}</label>

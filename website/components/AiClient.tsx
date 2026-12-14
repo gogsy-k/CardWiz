@@ -1,5 +1,7 @@
 "use client";
 
+import { Bot } from "lucide-react";
+
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { track } from "@/lib/analytics";
@@ -24,7 +26,7 @@ function CardChip({ card }: { card: TopCard }) {
       href={`/cards/${card.id}`}
       className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/5 px-3 py-1 text-xs font-semibold text-accent hover:bg-accent/15 transition-colors"
     >
-      💳 {card.name}
+      {card.name}
     </Link>
   );
 }
@@ -34,8 +36,8 @@ function Bubble({ msg }: { msg: Msg }) {
   return (
     <div className={`flex ${isUser ? "justify-end" : "justify-start"} gap-3`}>
       {!isUser && (
-        <div className="shrink-0 mt-1 h-8 w-8 rounded-full bg-accent/20 flex items-center justify-center text-sm">
-          🤖
+        <div className="shrink-0 mt-1 h-8 w-8 rounded-full bg-accent/15 text-accent flex items-center justify-center">
+          <Bot className="h-4 w-4" aria-hidden />
         </div>
       )}
       <div className={`max-w-[82%] space-y-2 flex flex-col ${isUser ? "items-end" : "items-start"}`}>
@@ -135,7 +137,7 @@ export default function AiClient() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-black flex items-center gap-2">
-            🤖 CardWiz AI
+            <Bot className="h-6 w-6 text-accent" aria-hidden /> CardWiz AI
             <span className="text-xs font-bold rounded-full bg-accent/15 text-accent px-2 py-0.5">Beta</span>
           </h1>
           <p className="text-sm text-subtle mt-0.5">{t("ai_sub")}</p>
@@ -184,7 +186,7 @@ export default function AiClient() {
           {messages.map((msg, i) => <Bubble key={i} msg={msg} />)}
           {loading && (
             <div className="flex gap-3">
-              <div className="h-8 w-8 rounded-full bg-accent/20 flex items-center justify-center text-sm shrink-0">🤖</div>
+              <div className="h-8 w-8 rounded-full bg-accent/15 text-accent flex items-center justify-center shrink-0"><Bot className="h-4 w-4" aria-hidden /></div>
               <div className="rounded-2xl rounded-bl-sm border border-border bg-bg px-4 py-3">
                 <div className="flex gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-accent animate-bounce" style={{ animationDelay: "0ms" }} />

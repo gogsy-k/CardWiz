@@ -1,5 +1,7 @@
 "use client";
 
+import { Languages } from "lucide-react";
+
 import { LANGS } from "@/lib/site-i18n";
 import { useLang } from "@/contexts/LangContext";
 
@@ -35,7 +37,7 @@ export default function LanguageSwitcher({ compact = false }: { compact?: boolea
 
   return (
     <div className="flex items-center gap-1">
-      <span className="text-xs text-muted">🌐</span>
+      <Languages className="h-3.5 w-3.5 text-muted" aria-hidden />
       {LANGS.map((l) => (
         <button
           key={l.code}

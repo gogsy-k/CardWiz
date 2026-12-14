@@ -8,7 +8,7 @@ import type { Card } from "./cards";
 export type ScoreCat = {
   id: string;
   label: string;
-  emoji: string;
+  
   cats: string[];
 };
 
@@ -44,11 +44,11 @@ type CardExt = Card & {
 };
 
 export const SCORE_CATS: ScoreCat[] = [
-  { id: "online",  label: "Online / Cashback", emoji: "🛒", cats: ["amazon","flipkart","online_shopping","myntra","entertainment"] },
-  { id: "travel",  label: "Travel",             emoji: "✈️", cats: ["travel","flights","hotels","uber","cab"] },
-  { id: "dining",  label: "Dining & Food",      emoji: "🍽️", cats: ["dining","food_delivery","instamart"] },
-  { id: "fuel",    label: "Fuel",               emoji: "⛽", cats: ["fuel"] },
-  { id: "lounge",  label: "Airport Lounge",     emoji: "🛋️", cats: [] },
+  { id: "online",  label: "Online / Cashback", cats: ["amazon","flipkart","online_shopping","myntra","entertainment"] },
+  { id: "travel",  label: "Travel",             cats: ["travel","flights","hotels","uber","cab"] },
+  { id: "dining",  label: "Dining & Food",      cats: ["dining","food_delivery","instamart"] },
+  { id: "fuel",    label: "Fuel",               cats: ["fuel"] },
+  { id: "lounge",  label: "Airport Lounge",     cats: [] },
 ];
 
 export function portfolioScore(
