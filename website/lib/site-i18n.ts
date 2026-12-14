@@ -73,7 +73,7 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     pp_trackers: "Fee Waiver & Welcome Bonus Trackers",
     pp_benefits: "Card Benefits Dashboard (lounge, movies, fuel)",
     pp_missed: "Manual Transactions + Missed Savings Report (per-category breakdown)",
-    pp_pdf: "PDF Statement Upload (HDFC, SBI, ICICI, Axis…)",
+    pp_pdf: "Statement upload: see the ₹ you miss every month (HDFC, SBI, ICICI, Axis…)",
     pp_report: "Monthly CardWiz Report Email (opt-in)",
     pp_ai_unlimited: "AI Card Assistant — unlimited queries",
     pp_watchlist: "Offer Watchlist — notify when your keywords match a new bank offer",
@@ -194,7 +194,8 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     pricing_h1_b: "for you",
     pricing_h1_accent: "plan",
     pricing_sub:
-      "Core features always free. For more cards, analytics and advanced tools, Premium or Pro.",
+      "Free shows the best card at checkout. Premium reads your card statements and shows the ₹ you miss each month. ₹49 is less than 5% cashback on one ₹1,000 order.",
+    pricing_try_free: "Not sure yet? Check one statement free →",
 
     // Pricing — toggle
     toggle_monthly: "Monthly",
@@ -526,7 +527,7 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     pay_refresh: "Refresh",
     pay_install_hint: "Install the extension to start seeing the best card at checkout.",
     plan_note:
-      "Premium and Pro are both live — pay securely via Razorpay (UPI / cards / netbanking). Yearly: Premium ₹399, Pro ₹799. Prices in INR.",
+      "Pay with UPI, card or netbanking on Razorpay. We never see your card number. Yearly: Premium ₹399, Pro ₹799. Prices in INR.",
 
     // Pricing — FAQ
     faq_h: "FAQ",
@@ -702,7 +703,7 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     pp_trackers: "Fee Waiver & Welcome Bonus Trackers",
     pp_benefits: "Card Benefits Dashboard (lounge, movies, fuel)",
     pp_missed: "Manual Transactions + Missed Savings Report (per-category breakdown)",
-    pp_pdf: "PDF Statement Upload (HDFC, SBI, ICICI, Axis…)",
+    pp_pdf: "Statement upload: see the ₹ you miss every month (HDFC, SBI, ICICI, Axis…)",
     pp_report: "Monthly CardWiz Report Email (opt-in)",
     pp_ai_unlimited: "AI Card Assistant — unlimited queries",
     pp_watchlist: "Offer Watchlist — naye bank offer pe keyword match hone par notify",
@@ -823,7 +824,8 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     pricing_h1_b: "chuno",
     pricing_h1_accent: "plan",
     pricing_sub:
-      "Core features hamesha free. Zyada cards, analytics aur advanced tools ke liye Premium ya Pro.",
+      "Free checkout pe best card batata hai. Premium aapke card statements padhke har mahine ka chhoota hua ₹ dikhata hai. ₹49 ek ₹1,000 order ke 5% cashback se bhi kam hai.",
+    pricing_try_free: "Pakka nahi? Ek statement free check karo →",
 
     // Pricing — toggle
     toggle_monthly: "Monthly",
@@ -1155,7 +1157,7 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     pay_refresh: "Refresh",
     pay_install_hint: "Extension install karo — tabhi checkout pe best card dikhega.",
     plan_note:
-      "Premium aur Pro dono live hain — Razorpay se secure pay karo (UPI / cards / netbanking). Yearly: Premium ₹399, Pro ₹799. Prices INR mein.",
+      "Razorpay pe UPI, card ya netbanking se pay karo. Card number hum kabhi nahi dekhte. Yearly: Premium ₹399, Pro ₹799. Prices INR mein.",
 
     // Pricing — FAQ
     faq_h: "Sawaal-jawaab",
@@ -1331,7 +1333,7 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     pp_trackers: "Fee Waiver और Welcome Bonus Trackers",
     pp_benefits: "Card Benefits Dashboard (lounge, movies, fuel)",
     pp_missed: "Manual Transactions + Missed Savings Report (per-category breakdown)",
-    pp_pdf: "PDF Statement Upload (HDFC, SBI, ICICI, Axis…)",
+    pp_pdf: "Statement upload: see the ₹ you miss every month (HDFC, SBI, ICICI, Axis…)",
     pp_report: "Monthly CardWiz Report Email (opt-in)",
     pp_ai_unlimited: "AI Card Assistant — unlimited queries",
     pp_watchlist: "Offer Watchlist — नए bank offer पर keyword match होने पर notify",
@@ -1452,7 +1454,8 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     pricing_h1_b: "चुनें",
     pricing_h1_accent: "plan",
     pricing_sub:
-      "Core features हमेशा free। ज़्यादा cards, analytics और advanced tools के लिए Premium या Pro।",
+      "Free checkout पर best card बताता है। Premium आपके card statements पढ़कर हर महीने छूटा हुआ ₹ दिखाता है। ₹49 एक ₹1,000 order के 5% cashback से भी कम है।",
+    pricing_try_free: "पक्का नहीं? एक statement free check करें →",
 
     // Pricing — toggle
     toggle_monthly: "मासिक",
@@ -1784,7 +1787,7 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     pay_refresh: "Refresh",
     pay_install_hint: "Extension install करो — तभी checkout पे best card दिखेगा।",
     plan_note:
-      "Premium और Pro दोनों live हैं — Razorpay से secure pay करें (UPI / cards / netbanking)। Yearly: Premium ₹399, Pro ₹799। कीमतें INR में।",
+      "Razorpay पर UPI, card या netbanking से pay करें। Card number हम कभी नहीं देखते। Yearly: Premium ₹399, Pro ₹799। कीमतें INR में।",
 
     // Pricing — FAQ
     faq_h: "सवाल-जवाब",

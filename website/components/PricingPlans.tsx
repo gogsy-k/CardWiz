@@ -26,7 +26,7 @@ function FreePlanCta() {
   }
   return (
     <Link
-      href="/cards"
+      href="/which-card"
       className="mt-6 block w-full rounded-xl bg-accent px-5 py-3 text-center text-sm font-bold text-onaccent transition-colors hover:bg-blue"
     >
       {t("pay_get_started")}

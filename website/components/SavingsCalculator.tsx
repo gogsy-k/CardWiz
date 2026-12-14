@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { track } from "@/lib/analytics";
 import { type Card, TYPE_LABEL, getCards } from "@/lib/cards";
+import ApplyLink from "@/components/ApplyLink";
 import { MERCHANTS, rewardFor, isEverydayCard } from "@/lib/which-card";
 import { useLang } from "@/contexts/LangContext";
 import AnimatedNumber from "@/components/motion/AnimatedNumber";
@@ -150,11 +151,19 @@ export default function SavingsCalculator({ cards }: { cards: Card[] }) {
                   </div>
                 </div>
               </div>
-              <AnimatedNumber
-                value={r.reward}
-                format={fmt}
-                className={`shrink-0 font-mono text-sm font-extrabold tabular-nums ${i === 0 ? "text-green" : "text-fg"}`}
-              />
+              <div className="flex shrink-0 flex-col items-end">
+                <AnimatedNumber
+                  value={r.reward}
+                  format={fmt}
+                  className={`font-mono text-sm font-extrabold tabular-nums ${i === 0 ? "text-green" : "text-fg"}`}
+                />
+                <ApplyLink
+                  bank={r.card.bank}
+                  cardId={r.card.id}
+                  placement="home_calculator"
+                  className="mt-0.5 text-[10px] font-bold text-accent hover:underline"
+                />
+              </div>
             </motion.div>
           ))}
         </AnimatePresence>
