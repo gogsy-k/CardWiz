@@ -5,34 +5,61 @@ extension actually does (accuracy matters — the Privacy tab is a signed certif
 
 ---
 
-## Store listing
+## Store listing (refreshed 14 Dec 2026)
 
-**Item name**
-CardWiz — Best Card & Bill Reminders
+The item name and short description come from `manifest.json` (`name`, `description`),
+so they change only when a new package is uploaded. Everything else is edited in the
+dashboard's Store listing tab and saves without a new package.
 
-**Short description** (≤ 132 chars)
-At checkout, CardWiz shows which of your cards earns the most rewards + live bank offers. Plus bill due-date reminders. India-first.
+**Item name** (manifest `name`, ≤ 75 chars)
+CardWiz: Best Credit Card & Cashback at Checkout (India)
+
+**Short description** (manifest `description`, ≤ 132 chars)
+Which credit card to use? CardWiz shows your best card and bank offer at checkout on Amazon, Flipkart, Swiggy. 195+ Indian cards.
 
 **Category:** Shopping
 **Language:** English (India)
 
 **Detailed description**
-CardWiz tells you which credit or debit card to use at checkout so you never leave rewards on the table — built for India.
+Which credit card should I use? CardWiz answers that at checkout, so you stop leaving cashback and reward points on the table. Built for Indian cards and Indian shopping sites.
 
-WHAT IT DOES
-• Best card at checkout — on major Indian shopping, food-delivery and travel sites, a small panel shows which of YOUR cards gives the most cashback/reward on that exact amount, and surfaces the live bank offer on the page.
-• Compare 195+ Indian cards — a curated "Top Cards" list scored by real value, plus a Suggest tool: pick a category and amount, get the best card instantly.
-• Your card wallet — add your cards by bank + last 4 digits only. We NEVER ask for or store the full card number or CVV.
-• Bill reminders — get a notification before your card's due date so you never miss a payment.
-• Free credit score, AI suggestions, and more.
+BEST CARD AT CHECKOUT
+• On Amazon, Flipkart, Myntra, Ajio, Nykaa, Meesho, Tata CLiQ, Swiggy, Zomato, BigBasket, Blinkit, Zepto, MakeMyTrip, Cleartrip, IRCTC, BookMyShow and District, a small panel shows which of YOUR cards earns the most on that exact amount.
+• It reads the bank offer shown on the page (for example "10% instant discount on HDFC cards") and adds it to the reward, so the ranking is the real saving.
+• Monthly caps and exclusions are counted. If your 5% card has already hit its cap this month, CardWiz tells you to use the next card.
 
-PRIVACY-FIRST
-Your cards stay on your device. Optional Google sign-in only backs up card metadata (bank, type, last 4, due date) to your own account so it syncs across devices — never the full number or CVV. We don't sell your data.
+195+ INDIAN CREDIT AND DEBIT CARDS
+• HDFC, SBI, ICICI, Axis, Amex, IDFC FIRST, Kotak, AU, IndusInd, HSBC, Federal, OneCard, Scapia, Jupiter and more.
+• Top Cards: a list ranked by real value after fees.
+• Suggest: pick a category and an amount, get the best card in a second.
+• Portfolio score: see which spends your cards cover well and which they miss.
 
-Free to use. CardWiz earns a small affiliate commission on some "Apply" links, at no extra cost to you.
+BILL REMINDERS
+• Add your card's due date and get a Chrome notification before it, so you never pay a late fee.
+
+PRIVACY FIRST
+• Add a card by bank and last 4 digits only. We never ask for or store the full card number, CVV, expiry or bank login.
+• Your cards stay on your device. Optional Google sign-in backs up only card names, last 4 digits and due dates to your own account.
+• We don't sell your data.
+
+FREE TOOLS ON CARDWIZ.IN
+• Which card should I use: pick the shop and amount, get the answer for your own cards.
+• Free statement check: upload a card statement PDF and see how much your card missed.
+• Card rule changes: reward cuts and cap changes on Indian cards, with an alert when one of your synced cards changes.
+• Missed-savings audit, airport lounge spend checker, points-to-₹ calculator and side-by-side compare.
+
+Free to use with up to 3 cards. Premium (₹49/month or ₹399/year) adds unlimited cards, cloud sync, PDF statement upload, a missed-savings report and unlimited AI questions. CardWiz earns a small affiliate commission on some "Apply" and store links, at no extra cost to you.
 
 **Single purpose** (required field)
 CardWiz helps the user choose the credit or debit card that earns the most rewards at checkout, and reminds them of card bill due dates.
+
+## Graphics (all in `store-screenshots/`)
+- Screenshots 1280×800: `screenshot-1.png` … `screenshot-5.png` (already on the listing).
+- Small promo tile 440×280: `small-promo-440x280.png` (new; needed to be featured).
+- Marquee 1400×560: `marquee-1400x560.png` (new; used if the store features the item).
+
+## Keywords people search (for reference, already worked into the copy)
+best credit card for amazon, credit card cashback india, which credit card to use, credit card rewards, bank offers, hdfc sbi icici axis, bill reminder.
 
 ---
 
