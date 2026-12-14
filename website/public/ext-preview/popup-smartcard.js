@@ -1481,7 +1481,7 @@ function renderResults(ranked) {
         if (diff > 0) {
           const whyEl = document.createElement('div');
           whyEl.className = 'why-cmp';
-          whyEl.textContent = CardWizI18n.t('why_extra').replace('{d}', diff);
+          whyEl.textContent = CardWizI18n.t('why_extra').replace('{d}', fmtINR(Math.round(diff)));
           left.appendChild(whyEl);
         }
       }
@@ -1489,7 +1489,7 @@ function renderResults(ranked) {
       if (ranked.length > 1 && r.savings > 0) {
         const others = ranked.slice(1, 3).filter((x) => x.savings > 0);
         if (others.length) {
-          const parts = others.map((x) => `${x.name.split(' ').slice(0, 2).join(' ')} ₹${x.savings}`);
+          const parts = others.map((x) => `${x.name.split(' ').slice(0, 2).join(' ')} ₹${fmtINR(Math.round(x.savings))}`);
           const othEl = document.createElement('div');
           othEl.className = 'why-others';
           othEl.textContent = CardWizI18n.t('why_vs_others').replace('{others}', parts.join(' · '));
@@ -1504,10 +1504,10 @@ function renderResults(ranked) {
     let badge = '';
     if (r.capExhausted) badge = '<span class="badge khatam">' + CardWizI18n.t('pop_cap_khatam') + '</span>';
     else if (r.capped) badge = '<span class="badge">cap</span>';
-    save.innerHTML = r.savings > 0 ? `₹${r.savings}${badge}` : '—';
+    save.innerHTML = r.savings > 0 ? `₹${fmtINR(Math.round(r.savings))}${badge}` : '—';
     const rate = document.createElement('div');
     rate.className = 'rate';
-    rate.textContent = r.savings > 0 ? `${r.rate}% ${CardWizI18n.t('sg_reward')}` : '';
+    rate.textContent = r.savings > 0 ? `${Math.round(r.rate * 10) / 10}% ${CardWizI18n.t('sg_reward')}` : '';
     right.appendChild(save);
     right.appendChild(rate);
 

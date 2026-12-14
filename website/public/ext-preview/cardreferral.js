@@ -39,7 +39,7 @@ const REFERRAL_CONFIG = {
 //    YA cardId ko null kar do taaki koi sponsored banner na dikhe.
 const FEATURED = {
   cardId: 'hdfc-millennia',
-  blurb: 'Lifetime free · top cashback on online shopping',
+  blurb: '5% cashback on Amazon, Flipkart, Swiggy and more',
   applyUrl: '', // sponsored apply link (placeholder). Khaali = APPLY_URLS/fallback use hoga.
 };
 
