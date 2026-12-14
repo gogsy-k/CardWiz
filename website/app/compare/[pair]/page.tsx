@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import ApplyLink from "@/components/ApplyLink";
 import { notFound } from "next/navigation";
 import {
   getCards,
@@ -186,6 +187,17 @@ export default async function ComparePage(props: { params: Promise<{ pair: strin
           <Link href={`/cards/${b.id}`} className="rounded-lg border border-border px-4 py-2 text-sm font-bold text-accent hover:border-accent">
             {b.name} detail →
           </Link>
+          {[a, b].map((c) => (
+            <ApplyLink
+              key={c.id}
+              bank={c.bank}
+              cardId={c.id}
+              placement="compare_pair"
+              className="rounded-lg bg-accent px-4 py-2 text-sm font-bold text-onaccent hover:bg-blue"
+            >
+              Apply for {c.name} ↗
+            </ApplyLink>
+          ))}
         </div>
       </div>
 

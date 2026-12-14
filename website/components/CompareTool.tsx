@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { track } from "@/lib/analytics";
 import { TYPE_LABEL, prettyCategory, type Card } from "@/lib/cards";
+import ApplyLink from "@/components/ApplyLink";
 
 export type CompareCard = {
   id: string;
@@ -130,6 +131,12 @@ export default function CompareTool({ cards }: { cards: CompareCard[] }) {
                   <th key={c.id} className="px-4 py-3 text-left">
                     <Link href={`/cards/${c.id}`} className="text-sm font-black hover:text-accent">{c.name}</Link>
                     <div className="text-[11px] font-normal text-muted">{c.bank}</div>
+                    <ApplyLink
+                      bank={c.bank}
+                      cardId={c.id}
+                      placement="compare_tool"
+                      className="mt-2 inline-block rounded-lg bg-accent px-3 py-1 text-xs font-bold text-onaccent hover:bg-blue"
+                    />
                   </th>
                 ))}
               </tr>

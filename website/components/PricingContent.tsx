@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import PricingPlans from "@/components/PricingPlans";
+import { track } from "@/lib/analytics";
 import PricingReviews from "@/components/PricingReviews";
 import { useLang } from "@/contexts/LangContext";
 
@@ -26,6 +28,13 @@ export default function PricingContent() {
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-subtle">
             {t("pricing_sub")}
           </p>
+          <Link
+            href="/account/upload"
+            onClick={() => track("pricing_try_free_click")}
+            className="mt-4 inline-block text-sm font-bold text-accent hover:underline"
+          >
+            {t("pricing_try_free")}
+          </Link>
         </div>
       </section>
 
