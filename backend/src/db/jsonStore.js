@@ -36,6 +36,7 @@ function load() {
   if (!Array.isArray(cache.offers))            cache.offers = [];
   if (!Array.isArray(cache.watchlist))         cache.watchlist = [];
   if (!Array.isArray(cache.notifications))     cache.notifications = [];
+  if (!Array.isArray(cache.cardChanges))       cache.cardChanges = [];
   if (!Array.isArray(cache.launchSubscribers)) cache.launchSubscribers = [];
   if (!Array.isArray(cache.analyticsEvents))   cache.analyticsEvents = [];
   return cache;
@@ -586,6 +587,26 @@ async function listAllWatchwords() {
 }
 
 // ---- Notifications ----
+async function listUserIdsWithCard(cardId) {
+  load();
+  return Object.entries(cache.cardsByUser || {})
+    .filter(([, list]) => (list || []).some((c) => c.cardId === cardId))
+    .map(([uid]) => uid);
+}
+
+async function addCardChange({ cardId, cardName, summary, hasCut, verified }) {
+  load();
+  const row = { id: crypto.randomUUID(), cardId, cardName, summary, hasCut: !!hasCut, verified: verified || null, createdAt: new Date().toISOString() };
+  cache.cardChanges.push(row);
+  persist();
+  return row;
+}
+
+async function listCardChanges(limit = 50) {
+  load();
+  return [...cache.cardChanges].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).slice(0, limit);
+}
+
 async function createNotification(userId, message, link) {
   load();
   const notif = {
@@ -867,5 +888,6 @@ module.exports = {
   createOffer, listOffers, updateOfferStatus, updateOfferContent, countOffersByUser,
   addWatchword, removeWatchword, listWatchwords, countWatchwords, listAllWatchwords,
   createNotification, listNotifications, markAllNotificationsRead,
+  listUserIdsWithCard, addCardChange, listCardChanges,
   addLaunchSubscriber, countLaunchSubscribers, recordAnalyticsEvent, getAdminStats,
 };

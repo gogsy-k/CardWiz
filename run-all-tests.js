@@ -25,6 +25,7 @@ const SUITES = [
   'bestcards-integrity.test.js',
   'gaps.test.js',
   'statement-preview.test.js',
+  'card-changes.test.js',
 ];
 
 let totalPassed = 0;
