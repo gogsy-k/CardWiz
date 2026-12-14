@@ -24,7 +24,7 @@ const DEFAULT_AFFILIATE_CONFIG = {
 };
 
 const DISCLOSURE =
-  'Hum affiliate link se chhota commission kamaate hain — aapko koi extra cost nahi.';
+  'We may earn a small commission from affiliate links, at no extra cost to you.';
 
 // URL pe ek query param safely set karo (existing params todhe bina).
 function setParam(url, key, value) {
