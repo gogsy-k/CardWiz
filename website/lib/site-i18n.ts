@@ -467,6 +467,7 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     sc_how_much: "How much will you spend?",
     sc_more: "{card} earns +{amt} more — on every {spend}.",
     sc_estimate: "Estimate — actual rewards depend on card terms.",
+    sc_mine: "Check your own cards",
     sc_compare_all: "Compare all 195+ cards →",
     // CardWiz Rewards
     rw_h: "CardWiz Rewards",
@@ -1086,6 +1087,7 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     sc_how_much: "Kitna kharch karoge?",
     sc_more: "{card} se +{amt} zyada — har {spend} pe.",
     sc_estimate: "Estimate — actual rewards card terms pe depend karte hain.",
+    sc_mine: "Apne cards check karo",
     sc_compare_all: "Sabhi 195+ cards compare karo →",
     // CardWiz Rewards
     rw_h: "CardWiz Rewards",
@@ -1714,6 +1716,7 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     sc_how_much: "कितना खर्च करोगे?",
     sc_more: "{card} से +{amt} ज़्यादा — हर {spend} पर।",
     sc_estimate: "Estimate — actual rewards card terms पर depend करते हैं।",
+    sc_mine: "अपने cards check करो",
     sc_compare_all: "सभी 195+ cards compare करो →",
     // CardWiz Rewards
     rw_h: "CardWiz Rewards",

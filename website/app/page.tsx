@@ -9,16 +9,22 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-// Popular cards powering the homepage Savings Calculator (kept small — not all 195).
+// Cards shown in the homepage calculator before the full catalog loads in the browser.
 const CALC_CARD_IDS = [
   "amazon-pay-icici",
   "flipkart-axis",
   "hdfc-millennia",
   "sbi-cashback",
   "hdfc-swiggy",
+  "axis-airtel",
   "sbi-bpcl-octane",
+  "icici-hpcl-super-saver",
+  "sbi-irctc-platinum",
+  "amex-smartearn",
   "axis-ace",
-  "hdfc-infinia",
+  "onecard",
+  "tataneu-infinity-hdfc",
+  "sbi-simplyclick",
 ];
 
 export default async function Home() {
