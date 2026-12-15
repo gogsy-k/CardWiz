@@ -71,6 +71,9 @@ const CARD_APPLY_AFFILIATE = {
   'sbi-cashback': inrApply('https://www.sbicard.com', 'cpa_cb'),
   'scapia-federal': inrApply('https://apply.scapia.cards/', 'cpa'),
   'jupiter-edge-csb': inrApply('https://web.jupiter.money/rupay-csb/web-ob/landing', 'cpa'),
+  // EarnKaro (user 1736531) — Kotak League Platinum, up to Rs 1,400 per activated card.
+  // INRDeals' Kotak campaign is INACTIVE (checked 2026-12-15), so this is the only paying Kotak link.
+  'kotak-league-platinum': 'https://bitli.in/iX04oPp',
 };
 // Bank-level — every card of the bank earns on apply.
 const BANK_APPLY_AFFILIATE = {
