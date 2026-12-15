@@ -110,3 +110,70 @@ export function cardRanks(card: Card, all: Card[]): { slug: string; label: strin
   }
   return out.sort((a, b) => a.position - b.position);
 }
+
+export type Rival = { card: Card; monthlyEarn: number; label: string };
+
+/**
+ * The two closest rivals for this card's strongest category: the cards ranked
+ * next to it (above first) on that /best-card-for list, so a reader comparing
+ * "<card> vs …" sees real alternatives with the same cap math.
+ */
+export function cardRivals(card: Card, all: Card[]): { category: string; label: string; ownEarn: number; rivals: Rival[] } | null {
+  if (card.cardType === "debit") return null;
+  const rules = (card.rules ?? []).filter((r) => r.effectiveRate > 0);
+  // Strongest category by ₹ on a typical month; on a tie, prefer the category the card is named after
+  // (Flipkart Axis -> Flipkart, not Myntra), since that is what people compare it on.
+  const name = `${card.id} ${card.name}`.toLowerCase();
+  const named = (c: string) => (name.includes(c.replace(/_/g, " ")) || name.includes(c.replace(/_/g, "-")) ? 1 : 0);
+  const best = rules
+    .flatMap((r) => r.categories.map((c) => ({ c, earn: cappedEarn(TYPICAL_MONTHLY_SPEND, r.effectiveRate, r.monthlyCapValue ?? null) })))
+    .sort((a, b) => b.earn - a.earn || named(b.c) - named(a.c))[0];
+  if (!best) return null;
+  const maxFee = Math.max(MAIN_LIST_MAX_FEE, card.annualFee ?? 0);
+  const ranked = rankCardsForCategory(all, best.c, 30, { maxFee });
+  const i = ranked.findIndex((r) => r.card.id === card.id);
+  const others = ranked.filter((r) => r.card.id !== card.id);
+  let picks = others.slice(0, 2);
+  if (i > 0) {
+    const above = ranked[i - 1];
+    const below = ranked[i + 1];
+    picks = [above, below ?? ranked[i - 2]].filter((x): x is (typeof ranked)[number] => Boolean(x) && x.card.id !== card.id);
+  }
+  if (picks.length === 0) return null;
+  const label = prettyCategory(best.c);
+  return {
+    category: best.c,
+    label,
+    ownEarn: best.earn,
+    rivals: picks.map((p) => ({ card: p.card, monthlyEarn: p.monthlyEarn, label })),
+  };
+}
+
+/** Plain "get it if / skip it if" lines from the card's own rules, fee and exclusions. */
+export function cardFit(card: Card): { getIf: string[]; skipIf: string[] } {
+  const rules = (card.rules ?? []).filter((r) => r.effectiveRate > 0);
+  const best = rules
+    .map((r) => ({ r, earn: cappedEarn(TYPICAL_MONTHLY_SPEND, r.effectiveRate, r.monthlyCapValue ?? null) }))
+    .sort((a, b) => b.earn - a.earn)[0];
+  const cats = best ? listWords(best.r.categories.map((c) => prettyCategory(c))) : "";
+  const getIf: string[] = [];
+  const skipIf: string[] = [];
+  const fee = card.annualFee ?? 0;
+  if (best) getIf.push(`A big share of your card spend is on ${cats}.`);
+  if (fee === 0) getIf.push("You want a card with no annual fee to worry about.");
+  else if (card.feeWaiverSpend) getIf.push(`You spend ${inr(card.feeWaiverSpend)} or more a year on it, so the ${inr(fee)} fee is waived.`);
+  if (best?.r.monthlyCapValue) {
+    const capSpend = Math.ceil(best.r.monthlyCapValue / (best.r.effectiveRate / 100) / 100) * 100;
+    skipIf.push(`You spend well over ${inr(capSpend)} a month on ${cats}: the ${best.r.effectiveRate}% stops at ${inr(best.r.monthlyCapValue)} a month.`);
+  }
+  if (fee > 0 && best) {
+    const rate = best.r.effectiveRate;
+    const breakEven = Math.ceil(fee / 12 / (rate / 100) / 100) * 100;
+    skipIf.push(`You spend less than about ${inr(breakEven)} a month on ${cats}, so the rewards won't cover the ${inr(fee)} fee${card.feeWaiverSpend ? " unless it is waived" : ""}.`);
+  }
+  if (card.exclusions?.length) {
+    skipIf.push(`Most of your spend is on ${listWords(card.exclusions.map((e) => prettyCategory(e)))}, which earn no rewards on this card.`);
+  }
+  if ((card.baseRate ?? 0) < 1) skipIf.push(`You want one card for everything: other spends earn only ${card.baseRate}%.`);
+  return { getIf: getIf.slice(0, 3), skipIf: skipIf.slice(0, 3) };
+}

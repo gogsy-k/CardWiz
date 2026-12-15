@@ -18,7 +18,9 @@ import JsonLd from "@/components/JsonLd";
 import TrackedLink from "@/components/TrackedLink";
 import { cardApplyUrl } from "@/lib/affiliate";
 import { COMPARE_PAIRS, pairToSlug } from "@/lib/compare";
-import { cardSummary, cardRanks, cardTitle } from "@/lib/card-answers";
+import { cardSummary, cardRanks, cardTitle, cardRivals, cardFit } from "@/lib/card-answers";
+import CardSpendCheck from "@/components/CardSpendCheck";
+import ApplyLink from "@/components/ApplyLink";
 
 export async function generateStaticParams() {
   const cards = await getCards();
@@ -62,6 +64,13 @@ export default async function CardDetail(props: PageProps<"/cards/[id]">) {
 
   const summary = cardSummary(card);
   const ranks = cardRanks(card, all);
+  const rivals = cardRivals(card, all);
+  const fit = cardFit(card);
+  const pairSlug = (a: string, b: string) => {
+    const hit = COMPARE_PAIRS.find(([x, y]) => (x === a && y === b) || (x === b && y === a));
+    return hit ? pairToSlug(hit[0], hit[1]) : null;
+  };
+  const inrFmt = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 
   const cardFaqs = [
     {
@@ -89,6 +98,14 @@ export default async function CardDetail(props: PageProps<"/cards/[id]">) {
     },
     ...(summary.worth ? [{ q: `Is ${card.name} worth it?`, a: summary.worth }] : []),
     ...(summary.caps ? [{ q: `Is there a monthly cap on ${card.name} rewards?`, a: summary.caps }] : []),
+    ...(rivals && rivals.rivals[0]
+      ? [
+          {
+            q: `Which is better, ${card.name} or ${rivals.rivals[0].card.name}?`,
+            a: `On ₹5,000 a month of ${rivals.label} spend, ${card.name} earns about ${inrFmt(rivals.ownEarn)} a month and ${rivals.rivals[0].card.name} about ${inrFmt(rivals.rivals[0].monthlyEarn)}, after monthly caps. Annual fees: ${formatFee(card)} and ${formatFee(rivals.rivals[0].card)}. The better card depends on where the rest of your spending goes.`,
+          },
+        ]
+      : []),
     ...(ranks.length > 0
       ? [
           {
@@ -175,6 +192,33 @@ export default async function CardDetail(props: PageProps<"/cards/[id]">) {
         )}
       </section>
 
+      <CardSpendCheck card={card} />
+
+      {(fit.getIf.length > 0 || fit.skipIf.length > 0) && (
+        <section aria-label={`Who ${card.name} suits`} className="mt-6 grid gap-3 sm:grid-cols-2">
+          {fit.getIf.length > 0 && (
+            <div className="rounded-2xl border border-green/30 bg-green/5 p-4">
+              <h2 className="text-sm font-extrabold text-fg">Get it if</h2>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-subtle">
+                {fit.getIf.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {fit.skipIf.length > 0 && (
+            <div className="rounded-2xl border border-pink/30 bg-pink/5 p-4">
+              <h2 className="text-sm font-extrabold text-fg">Skip it if</h2>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-subtle">
+                {fit.skipIf.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
+
       {ranks.length > 0 && (
         <section className="mt-6">
           <h2 className="text-xl font-extrabold">Where {card.name} ranks</h2>
@@ -195,6 +239,50 @@ export default async function CardDetail(props: PageProps<"/cards/[id]">) {
         </section>
       )}
 
+      {rivals && rivals.rivals.length > 0 && (
+        <section aria-label={`${card.name} vs its closest rivals`} className="mt-8">
+          <h2 className="text-xl font-extrabold">{card.name} vs its closest rivals</h2>
+          <p className="mt-1 text-sm text-muted">
+            For {rivals.label}, on ₹5,000 a month after monthly caps. Same math for every card, whether or not we earn on it.
+          </p>
+          <div className="mt-3 overflow-hidden rounded-2xl border border-border">
+            <table className="w-full text-sm">
+              <thead className="bg-surface2 text-left text-xs uppercase tracking-wide text-muted">
+                <tr>
+                  <th className="px-3 py-2 font-semibold">Card</th>
+                  <th className="px-3 py-2 text-right font-semibold">A month</th>
+                  <th className="px-3 py-2 text-right font-semibold">Fee a year</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-t border-border bg-accent/5">
+                  <td className="px-3 py-2.5 font-semibold text-fg">{card.name}</td>
+                  <td className="px-3 py-2.5 text-right font-bold tabular-nums text-green">{inrFmt(rivals.ownEarn)}</td>
+                  <td className="px-3 py-2.5 text-right tabular-nums text-subtle">{formatFee(card)}</td>
+                </tr>
+                {rivals.rivals.map((r) => {
+                  const slug = pairSlug(card.id, r.card.id);
+                  return (
+                    <tr key={r.card.id} className="border-t border-border">
+                      <td className="px-3 py-2.5">
+                        <Link href={slug ? `/compare/${slug}` : `/cards/${r.card.id}`} className="font-semibold text-fg hover:text-accent">
+                          {r.card.name}
+                        </Link>
+                        <span className="ml-2 text-xs">
+                          <ApplyLink bank={r.card.bank} cardId={r.card.id} placement="card_rivals" className="font-bold text-accent hover:underline" />
+                        </span>
+                      </td>
+                      <td className="px-3 py-2.5 text-right font-bold tabular-nums text-fg">{inrFmt(r.monthlyEarn)}</td>
+                      <td className="px-3 py-2.5 text-right tabular-nums text-subtle">{formatFee(r.card)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
       {/* Apply CTA — links to the bank's official page; affiliate-tracked once a
           network link-wrap base is configured in lib/affiliate.ts. */}
       {applyHref && (
@@ -211,7 +299,8 @@ export default async function CardDetail(props: PageProps<"/cards/[id]">) {
       )}
       {applyHref && (
         <p className="mt-2 text-center text-xs text-muted">
-          We may earn a fee if you&apos;re approved. It never changes our rankings.{" "}
+          Annual fee {formatFee(card)}
+          {card.annualFee > 0 && card.feeWaiverSpend > 0 ? `, waived on ₹${card.feeWaiverSpend.toLocaleString("en-IN")} a year` : ""}. We may earn a fee if you&apos;re approved. It never changes our rankings.{" "}
           <Link href="/how-we-make-money" className="font-semibold text-accent hover:underline">
             How we make money
           </Link>
