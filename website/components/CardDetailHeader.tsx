@@ -116,6 +116,9 @@ export default function CardDetailHeader({
               <a href="/statement-check" className="text-sm font-semibold text-subtle underline-offset-4 hover:text-fg hover:underline">
                 Is it right for my spends?
               </a>
+              <a href="/how-we-make-money" className="text-xs font-medium text-muted underline-offset-4 hover:text-fg hover:underline">
+                How we earn
+              </a>
             </motion.div>
           )}
         </div>
