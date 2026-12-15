@@ -43,6 +43,9 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     plan_tag_pro: "Maximum savings, for power users.",
     // /cards page (server) + /ai page
     cards_h1: "Find your best card",
+    po_title: "Partner offers",
+    po_note: "Sponsored · We earn a commission if you're approved. Not ranked by your spends.",
+    po_details: "Details",
     cards_intro: "All {n} of India's credit & debit cards in one place — compare by reward rate, fee and category. Click any card for full details.",
     cards_bestcat_h: "Best card by category",
     cards_bestcat_p: "See the cards that give the most rewards for your spending.",
@@ -674,6 +677,9 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     plan_tag_pro: "Maximum bachat, power users ke liye.",
     // /cards page (server) + /ai page
     cards_h1: "Apna best card dhundo",
+    po_title: "Partner offers",
+    po_note: "Sponsored · Approve hone pe humein commission milta hai. Ye aapke spends se rank nahi hue.",
+    po_details: "Details",
     cards_intro: "India ke {n} credit & debit cards ek jagah — reward rate, fee aur category ke hisaab se compare karo. Kisi card pe click karke poori detail dekho.",
     cards_bestcat_h: "Category ke hisaab se best card",
     cards_bestcat_p: "Apne kharch ke hisaab se sabse zyada rewards dene wale cards dekho.",
@@ -1305,6 +1311,9 @@ const SITE_I18N: Record<LangCode, Record<string, string>> = {
     plan_tag_pro: "Maximum बचत, power users के लिए।",
     // /cards page (server) + /ai page
     cards_h1: "अपना best card खोजें",
+    po_title: "पार्टनर ऑफ़र",
+    po_note: "प्रायोजित · मंज़ूरी मिलने पर हमें कमीशन मिलता है। ये आपके खर्च के हिसाब से रैंक नहीं किए गए।",
+    po_details: "जानकारी",
     cards_intro: "India के {n} credit & debit cards एक जगह — reward rate, fee और category के हिसाब से compare करें। किसी card पर click करके पूरी detail देखें।",
     cards_bestcat_h: "Category के हिसाब से best card",
     cards_bestcat_p: "अपने खर्च के हिसाब से सबसे ज़्यादा rewards देने वाले cards देखें।",

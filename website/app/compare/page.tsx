@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getCards, topRate, cardCategories } from "@/lib/cards";
 import CompareTool, { type CompareCard } from "@/components/CompareTool";
 import JsonLd from "@/components/JsonLd";
+import PartnerOffers from "@/components/PartnerOffers";
 
 export const metadata: Metadata = {
   title: "Compare Indian Credit Cards Side-by-Side",
@@ -45,6 +46,7 @@ export default async function ComparePage() {
       <p className="mt-2 text-sm text-subtle">
         Pick 2–3 cards for an instant side-by-side comparison of reward rates, fees, networks, and bonus categories.
       </p>
+      <PartnerOffers placement="compare" className="mt-6" />
       <div className="mt-8">
         <CompareTool cards={trimmed} />
       </div>
