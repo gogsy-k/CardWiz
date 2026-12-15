@@ -1712,31 +1712,21 @@
       "network": "Mastercard",
       "cardType": "credit",
       "type": "points",
-      "pointValueINR": 0.25,
+      "pointValueINR": 0.1,
       "annualFee": 499,
-      "feeWaiverSpend": 0,
-      "baseRate": 1,
+      "feeWaiverSpend": 50000,
+      "baseRate": 0.27,
       "baseMonthlyCapValue": null,
       "rules": [
         {
           "categories": [
-            "dining",
-            "online_shopping",
-            "entertainment",
+            "travel",
+            "flights",
+            "hotels",
             "offline"
           ],
-          "effectiveRate": 2,
-          "rawRate": "8 Kotak RP/₹100 on weekends (1 RP = ₹0.25)",
-          "monthlyCapValue": 500
-        },
-        {
-          "categories": [
-            "dining",
-            "online_shopping",
-            "offline"
-          ],
-          "effectiveRate": 1,
-          "rawRate": "4 RP/₹100 on weekdays",
+          "effectiveRate": 0.53,
+          "rawRate": "8 RP/₹150 on travel, airlines, electronics, durables and departmental stores (1 RP = ₹0.10); 8 RP/₹150 on all spends after ₹2 lakh a year",
           "monthlyCapValue": null
         }
       ],
@@ -1744,22 +1734,76 @@
         "fuel",
         "rent",
         "wallet",
-        "government"
+        "government",
+        "insurance",
+        "education",
+        "gaming"
       ],
       "welcomeBonus": {
         "spendTarget": null,
         "periodDays": null,
-        "rewardText": "1,000 Reward Points on joining",
-        "estimatedValue": 50
+        "rewardText": "5,000 Reward Points after the joining fee is paid",
+        "estimatedValue": 500
       },
       "benefits": {
-        "loungePerYear": 8,
-        "loungeType": "domestic",
+        "loungePerYear": 0,
+        "loungeType": "none",
         "moviePerMonth": 0,
-        "fuelSurchargeWaiver": false,
-        "lastVerified": "2026-06"
+        "fuelSurchargeWaiver": true,
+        "lastVerified": "2026-12"
       },
-      "lastVerified": "2026-06-09"
+      "lastVerified": "2026-12-15"
+    },
+    {
+      "id": "kotak-cashback-plus",
+      "name": "Kotak Cashback+ Credit Card",
+      "bank": "Kotak",
+      "network": "Visa/RuPay",
+      "cardType": "credit",
+      "type": "cashback",
+      "pointValueINR": 1,
+      "annualFee": 750,
+      "feeWaiverSpend": 200000,
+      "baseRate": 0.5,
+      "baseMonthlyCapValue": null,
+      "rules": [
+        {
+          "categories": [
+            "food_delivery",
+            "instamart",
+            "entertainment"
+          ],
+          "effectiveRate": 5,
+          "rawRate": "5% on online groceries, food delivery, online movie tickets and OTT (₹750/cycle cap, shared with fuel)",
+          "monthlyCapValue": 750
+        },
+        {
+          "categories": [
+            "fuel"
+          ],
+          "effectiveRate": 3,
+          "rawRate": "3% on fuel at all pumps (₹750/cycle cap, shared with 5% categories)",
+          "monthlyCapValue": 750
+        }
+      ],
+      "exclusions": [
+        "rent",
+        "utilities",
+        "insurance",
+        "education",
+        "government",
+        "wallet",
+        "gaming"
+      ],
+      "welcomeBonus": null,
+      "benefits": {
+        "loungePerYear": 0,
+        "loungeType": "none",
+        "moviePerMonth": 0,
+        "fuelSurchargeWaiver": true,
+        "lastVerified": "2026-12"
+      },
+      "lastVerified": "2026-12-15"
     },
     {
       "id": "kotak-zen-signature",
