@@ -26,6 +26,7 @@ const SUITES = [
   'gaps.test.js',
   'statement-preview.test.js',
   'card-changes.test.js',
+  'founder-offer.test.js',
 ];
 
 let totalPassed = 0;

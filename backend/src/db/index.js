@@ -26,6 +26,7 @@ const users = {
   findById:             (...a) => driver.findById(...a),
   findByReferralCode:   (...a) => driver.findByReferralCode(...a),
   updatePlan:           (...a) => driver.updatePlan(...a),
+  setLifetime:          (...a) => driver.setLifetimePremium(...a),
   redeemPlanDays:       (...a) => driver.redeemPlanDays(...a),
   updateEmailPrefs:     (...a) => driver.updateEmailPrefs(...a),
   listPremiumEmailUsers:(...a) => driver.listPremiumEmailUsers(...a),
@@ -46,6 +47,7 @@ const payments = {
   create: (...a) => driver.createPayment(...a),
   findPending: (...a) => driver.findPendingPayments(...a),
   markPaid: (...a) => driver.markPaymentPaid(...a),
+  countPaid: (...a) => driver.countPaidPayments(...a),
 };
 
 const subscriptions = {

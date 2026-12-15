@@ -161,10 +161,10 @@ async function replaceCards(userId, cards) {
 }
 
 // ---- Payments (premium upgrade) ----
-async function createPayment(userId, linkId, amount) {
+async function createPayment(userId, linkId, amount, kind = 'premium') {
   load();
   const now = new Date().toISOString();
-  const p = { id: crypto.randomUUID(), userId, linkId, paymentId: null, amount, status: 'created', createdAt: now, updatedAt: now };
+  const p = { id: crypto.randomUUID(), userId, linkId, paymentId: null, amount, kind, status: 'created', createdAt: now, updatedAt: now };
   cache.payments.push(p);
   persist();
   return p;
@@ -176,6 +176,22 @@ async function findPendingPayments(userId, limit = 5) {
     .filter((p) => p.userId === userId && p.status === 'created')
     .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)) // newest first
     .slice(0, limit);
+}
+
+async function countPaidPayments(kind) {
+  load();
+  return cache.payments.filter((p) => p.status === 'paid' && (p.kind || 'premium') === kind).length;
+}
+
+async function setLifetimePremium(id) {
+  load();
+  const u = cache.users.find((x) => x.id === id);
+  if (!u) return null;
+  if (u.plan !== 'pro') u.plan = 'premium';
+  u.planUntil = null;
+  u.updatedAt = new Date().toISOString();
+  persist();
+  return applyPlanExpiry(u);
 }
 
 async function markPaymentPaid(id, paymentId) {
@@ -877,7 +893,7 @@ async function getAdminStats(ownerEmails = [], range = '7d') {
 
 module.exports = {
   kind: 'json', init, upsertByGoogleId, findById, findByReferralCode, updatePlan, redeemPlanDays, updateEmailPrefs, listPremiumEmailUsers, listCards, replaceCards,
-  createPayment, findPendingPayments, markPaymentPaid,
+  createPayment, findPendingPayments, markPaymentPaid, countPaidPayments, setLifetimePremium,
   createSubscription, findPendingSubscriptions, markSubscriptionActive,
   listCatalog, countCatalog, upsertCard, deleteNotInCatalog,
   listPublishedPosts, listAllPosts, getPostBySlug, getPostById, createPost, updatePost, deletePost, listTranslations,

@@ -63,6 +63,7 @@ async function init(databaseUrl) {
       created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
       updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
     );
+    ALTER TABLE payments ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'premium';
   `);
 
   // Subscriptions — recurring billing (monthly/yearly + free trial).
@@ -434,15 +435,29 @@ function rowToPayment(r) {
   if (!r) return null;
   return {
     id: r.id, userId: r.user_id, linkId: r.rzp_link_id, paymentId: r.rzp_payment_id,
-    amount: r.amount, status: r.status, createdAt: r.created_at,
+    amount: r.amount, status: r.status, kind: r.kind || 'premium', createdAt: r.created_at,
   };
 }
 
-async function createPayment(userId, linkId, amount) {
+async function createPayment(userId, linkId, amount, kind = 'premium') {
   const res = await pool.query(
-    'INSERT INTO payments (user_id, rzp_link_id, amount) VALUES ($1,$2,$3) RETURNING *',
-    [userId, linkId, amount]);
+    'INSERT INTO payments (user_id, rzp_link_id, amount, kind) VALUES ($1,$2,$3,$4) RETURNING *',
+    [userId, linkId, amount, kind]);
   return rowToPayment(res.rows[0]);
+}
+
+// Paid payments of one kind (e.g. 'founder' seats taken).
+async function countPaidPayments(kind) {
+  const res = await pool.query("SELECT count(*)::int AS n FROM payments WHERE status='paid' AND kind=$1", [kind]);
+  return res.rows[0].n;
+}
+
+// Premium with no expiry (founders' offer). Pro stays Pro; any points expiry is cleared.
+async function setLifetimePremium(id) {
+  const res = await pool.query(
+    "UPDATE users SET plan = CASE WHEN plan = 'pro' THEN 'pro' ELSE 'premium' END, plan_until = NULL, updated_at = now() WHERE id = $1 RETURNING *",
+    [id]);
+  return rowToUser(res.rows[0]);
 }
 
 async function findPendingPayments(userId, limit = 5) {
@@ -1363,7 +1378,7 @@ async function getAdminStats(ownerEmails = [], range = '7d') {
 
 module.exports = {
   kind: 'postgres', init, upsertByGoogleId, findById, findByReferralCode, updatePlan, redeemPlanDays, updateEmailPrefs, listPremiumEmailUsers, listCards, replaceCards,
-  createPayment, findPendingPayments, markPaymentPaid,
+  createPayment, findPendingPayments, markPaymentPaid, countPaidPayments, setLifetimePremium,
   createSubscription, findPendingSubscriptions, markSubscriptionActive,
   listCatalog, countCatalog, upsertCard, deleteNotInCatalog,
   listPublishedPosts, listAllPosts, getPostBySlug, getPostById, createPost, updatePost, deletePost, listTranslations,

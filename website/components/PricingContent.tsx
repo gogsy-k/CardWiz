@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import PricingPlans from "@/components/PricingPlans";
+import FounderOffer from "@/components/FounderOffer";
 import { track } from "@/lib/analytics";
 import PricingReviews from "@/components/PricingReviews";
 import { useLang } from "@/contexts/LangContext";
@@ -40,6 +41,7 @@ export default function PricingContent() {
 
       {/* PLANS */}
       <section className="mx-auto max-w-5xl px-5 pb-16">
+        <FounderOffer placement="pricing" className="mb-10" />
         <PricingPlans />
       </section>
 

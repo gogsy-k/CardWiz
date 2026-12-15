@@ -32,3 +32,35 @@ export async function verifySubscription(): Promise<VerifyResult> {
   if (!res.ok) throw new Error(`Verify failed (${res.status})`);
   return res.json();
 }
+
+/* ---- Founders' offer: ₹99 once, Premium with no expiry, first 500 people ---- */
+export type FounderStatus = { price: number; seatsTotal: number; seatsLeft: number; endsAt: string; open: boolean };
+
+/** Public: price, seats left, end date. Returns null if the backend can't be reached. */
+export async function getFounderStatus(): Promise<FounderStatus | null> {
+  try {
+    const { BACKEND_URL } = await import("@/lib/api");
+    const res = await fetch(`${BACKEND_URL}/payment/founder`);
+    if (!res.ok) return null;
+    return (await res.json()) as FounderStatus;
+  } catch {
+    return null;
+  }
+}
+
+/** Create the ₹99 Razorpay payment link (signed-in users only). */
+export async function startFounderPayment(): Promise<{ shortUrl: string; amount: number; seatsLeft: number }> {
+  const res = await authedFetch("/payment/founder", { method: "POST" });
+  if (!res.ok) {
+    const e = await res.json().catch(() => ({}));
+    throw new Error(e.error || `Payment start failed (${res.status})`);
+  }
+  return res.json();
+}
+
+/** Poll: has the one-time payment gone through? */
+export async function verifyPayment(): Promise<{ status: "none" | "pending" | "paid"; plan: string; kind?: string }> {
+  const res = await authedFetch("/payment/verify", { method: "POST" });
+  if (!res.ok) throw new Error(`Verify failed (${res.status})`);
+  return res.json();
+}

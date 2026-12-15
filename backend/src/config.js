@@ -40,6 +40,10 @@ const config = {
   proMonthlyInr:     Number(process.env.PRO_MONTHLY_INR)     || 99,
   proYearlyInr:      Number(process.env.PRO_YEARLY_INR)      || 799,
   premiumTrialDays:  Number(process.env.PREMIUM_TRIAL_DAYS)  || 30,
+  // Founders' offer: one payment, Premium with no expiry, for the first N buyers until the end date.
+  founderPriceInr:   Number(process.env.FOUNDER_PRICE_INR)   || 99,
+  founderSeats:      Number(process.env.FOUNDER_SEATS)       || 500,
+  founderEndsAt:     process.env.FOUNDER_ENDS_AT || '2027-01-31T23:59:59+05:30',
   // backward compat
   get premiumPriceInr() { return this.premiumMonthlyInr; },
   baseUrl: process.env.BASE_URL || 'http://localhost:3000',
