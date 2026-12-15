@@ -45,6 +45,21 @@ export const COMPARE_PAIRS: [string, string][] = [
   ["hdfc-diners-black", "axis-atlas"],
   ["scapia-federal", "hdfc-regalia-gold"],
   ["kiwi-sbm", "jupiter-edge-csb"],
+  // Head-to-heads among the most searched cards (Semrush India, Dec 2026: Tata Neu 49.5k,
+  // Amazon Pay ICICI 40.5k, SBI Cashback 33.1k, Millennia 22.2k, Flipkart Axis 8.1k a month).
+  ["tataneu-infinity-hdfc", "amazon-pay-icici"],
+  ["tataneu-infinity-hdfc", "hdfc-millennia"],
+  ["tataneu-infinity-hdfc", "flipkart-axis"],
+  ["hdfc-tataneu-plus", "tataneu-infinity-hdfc"],
+  ["kotak-cashback-plus", "sbi-cashback"],
+  ["kotak-cashback-plus", "hdfc-swiggy"],
+  ["hsbc-cashback", "amazon-pay-icici"],
+  ["axis-airtel", "amazon-pay-icici"],
+  ["flipkart-axis", "hdfc-swiggy"],
+  ["onecard", "amazon-pay-icici"],
+  ["icici-hpcl-super-saver", "sbi-bpcl-octane"],
+  ["axis-indianoil", "sbi-bpcl-octane"],
+  ["sbi-irctc-platinum", "irctc-axis"],
 ];
 
 export function pairToSlug(a: string, b: string): string {
