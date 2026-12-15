@@ -4,6 +4,9 @@
  *  POST /payment/order  (Bearer) -> { shortUrl, amount }
  *      Razorpay payment link banao; extension ise naye tab mein kholta hai.
  *
+ *  GET  /payment/founder          -> { price, seatsTotal, seatsLeft, endsAt, open }
+ *  POST /payment/founder (Bearer) -> { shortUrl, amount, seatsLeft }  (₹99 once, Premium for life)
+ *
  *  POST /payment/verify (Bearer) -> { status, plan }
  *      User ke latest pending payment ka Razorpay status check; 'paid' ho to
  *      user ko premium kar do. (Polling — koi public webhook nahi chahiye.)
@@ -47,6 +50,51 @@ router.post('/order', requireAuth, async (req, res) => {
   }
 });
 
+// --- Founders' offer: ₹99 once, Premium with no expiry, first N buyers until the end date ---
+async function founderStatus() {
+  const taken = await db.payments.countPaid('founder');
+  const seatsTotal = config.founderSeats;
+  const seatsLeft = Math.max(0, seatsTotal - taken);
+  const endsAt = config.founderEndsAt;
+  const open = seatsLeft > 0 && Date.now() < new Date(endsAt).getTime();
+  return { price: config.founderPriceInr, seatsTotal, seatsLeft, endsAt, open };
+}
+
+// Public: price, seats left, end date. Cached briefly so the banner doesn't hammer the DB.
+router.get('/founder', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'public, max-age=60');
+    res.json(await founderStatus());
+  } catch (err) {
+    console.error('[payment/founder]', err.message);
+    res.status(502).json({ error: 'Offer status unavailable' });
+  }
+});
+
+router.post('/founder', requireAuth, async (req, res) => {
+  if (!ensureConfigured(res)) return;
+  try {
+    const st = await founderStatus();
+    if (!st.open) return res.status(409).json({ error: 'offer_closed', ...st });
+    // Already on a paid plan with no expiry (subscription or an earlier founder payment).
+    if ((req.user.plan === 'premium' || req.user.plan === 'pro') && !req.user.planUntil) {
+      return res.status(409).json({ error: 'already_premium' });
+    }
+    const amount = config.founderPriceInr * 100; // paise
+    const link = await rzp.createPaymentLink({
+      amount,
+      description: 'CardWiz Premium for life (founders offer)',
+      customer: { name: req.user.name || 'User', email: req.user.email },
+      notes: { userId: req.user.id, kind: 'founder' },
+    });
+    await db.payments.create(req.user.id, link.id, amount, 'founder');
+    res.json({ shortUrl: link.short_url, amount: config.founderPriceInr, seatsLeft: st.seatsLeft });
+  } catch (err) {
+    console.error('[payment/founder/order]', err.message);
+    res.status(502).json({ error: 'Payment link nahi bana' });
+  }
+});
+
 // --- Verify: paid ho to premium ---
 router.post('/verify', requireAuth, async (req, res) => {
   if (!ensureConfigured(res)) return;
@@ -61,8 +109,11 @@ router.post('/verify', requireAuth, async (req, res) => {
       if (link.status === 'paid') {
         const paymentId = (link.payments && link.payments[0] && link.payments[0].payment_id) || null;
         await db.payments.markPaid(p.id, paymentId);
-        const user = await db.users.updatePlan(req.user.id, 'premium');
-        return res.json({ status: 'paid', plan: user.plan });
+        // Founders' offer: Premium with no expiry (Pro users keep Pro).
+        const user = p.kind === 'founder'
+          ? await db.users.setLifetime(req.user.id)
+          : await db.users.updatePlan(req.user.id, 'premium');
+        return res.json({ status: 'paid', plan: user.plan, kind: p.kind || 'premium' });
       }
     }
     res.json({ status: 'pending', plan: req.user.plan });

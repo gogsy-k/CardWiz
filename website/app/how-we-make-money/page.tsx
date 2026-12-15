@@ -69,6 +69,10 @@ export default function HowWeMakeMoney() {
             Premium costs ₹49 a month or ₹399 a year (Pro: ₹99 a month or ₹799 a year). See{" "}
             <Link href="/pricing">Plans &amp; Pricing</Link>.
           </li>
+          <li>
+            Founders&apos; offer: until 31 January 2027, the first 500 people can get Premium for life for a single
+            payment of ₹99. No renewals.
+          </li>
           <li>Everything you need to choose a card stays free.</li>
         </ul>
 

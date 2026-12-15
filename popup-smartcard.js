@@ -642,6 +642,39 @@ function updateCardsPrivacy() {
   }
 }
 
+// Founders' offer (₹99 once, Premium for life, first 500): a line under the Premium status
+// for free users, with the live seats-left count. Payment happens on cardwiz.in/pricing.
+let founderCache = null;
+async function renderFounderOffer() {
+  const host = els.premiumStatus;
+  if (!host) return;
+  const old = document.getElementById('founderOffer');
+  if (old) old.remove();
+  if (isPremium) return;
+  try {
+    if (!founderCache) {
+      const r = await fetch('https://cardwiz-backend.onrender.com/payment/founder');
+      if (!r.ok) return;
+      founderCache = await r.json();
+    }
+    const f = founderCache;
+    if (!f || !f.open || document.getElementById('founderOffer')) return;
+    const box = document.createElement('div');
+    box.id = 'founderOffer';
+    box.className = 'hint';
+    box.style.marginTop = '6px';
+    const a = document.createElement('a');
+    a.href = 'https://cardwiz.in/pricing#founders';
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = `Founders' offer: Premium for life, ₹${f.price} once. ${f.seatsLeft} of ${f.seatsTotal} spots left →`;
+    box.appendChild(a);
+    host.insertAdjacentElement('afterend', box);
+  } catch (e) {
+    /* offline or backend asleep — no banner */
+  }
+}
+
 function renderMore() {
   const P = window.CardWizPremium;
 
@@ -671,6 +704,8 @@ function renderMore() {
     btn.textContent = CardWizI18n.t('prem_upgrade');
     if (devNote) devNote.textContent = CardWizI18n.t('prem_note_out');
   }
+
+  renderFounderOffer();
 
   // Offer Watchlist — signed-in users only
   renderWatchlist();
