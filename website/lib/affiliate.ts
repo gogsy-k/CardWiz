@@ -74,6 +74,8 @@ const CARD_APPLY_AFFILIATE: Record<string, string> = {
   "kotak-league-platinum": "https://bitli.in/iX04oPp",
   // EarnKaro — Kotak Cashback+, up to Rs 1,750 per activated card.
   "kotak-cashback-plus": "https://bitli.in/eV9PktT",
+  // EarnKaro — BOBCARD Eterna, flat Rs 950 per activated card (card-specific; overrides the BoB bank link).
+  "bob-eterna": "https://bitli.in/qHO34il",
   // INRDeals Kiwi (store 1958, ACTIVE 2026-12-15) — paid when the Kiwi RuPay card is dispatched.
   "kiwi-sbm": inr("https://apply.gokiwi.in/", "cpa"),
   // INRDeals Kotak 811 (store 2163, ACTIVE) — paid on a new 811 account after video KYC + ₹2,000 deposit.

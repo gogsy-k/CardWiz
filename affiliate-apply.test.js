@@ -60,6 +60,7 @@ test('new INRDeals card links: Kiwi and Kotak 811 account', () => {
   assert.ok(isInrDeals(k) && k.includes('gokiwi.in'), `Kiwi link wrong: ${k}`);
   const k811 = A.networkApplyUrl('Kotak', 'kotak-811-debit');
   assert.ok(isInrDeals(k811) && k811.includes('kotak811.com'), `Kotak 811 link wrong: ${k811}`);
+  assert.ok(isEarnKaro(A.networkApplyUrl('Bank of Baroda', 'bob-eterna')), 'Eterna should use its EarnKaro link');
 });
 
 test('debit cards never get a bank-level credit-card link', () => {

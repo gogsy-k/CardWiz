@@ -76,6 +76,7 @@ const CARD_APPLY_AFFILIATE = {
   'kotak-league-platinum': 'https://bitli.in/iX04oPp',
   // EarnKaro — Kotak Cashback+, up to Rs 1,750 per activated card.
   'kotak-cashback-plus': 'https://bitli.in/eV9PktT',
+  'bob-eterna': 'https://bitli.in/qHO34il', // EarnKaro BOBCARD Eterna, Rs 950 per activated card
   // INRDeals Kiwi (store 1958) and Kotak 811 account (store 2163), both ACTIVE 2026-12-15.
   'kiwi-sbm': inrApply('https://apply.gokiwi.in/', 'cpa'),
   'kotak-811-debit': inrApply('https://www.kotak811.com', 'cpl'),
