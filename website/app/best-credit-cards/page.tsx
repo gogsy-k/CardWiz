@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import PartnerOffers from "@/components/PartnerOffers";
 import { getCards, formatFee } from "@/lib/cards";
 import {
   BEST_CARD_CATEGORIES,
@@ -142,6 +143,8 @@ export default async function BestCreditCardsIndia() {
         Picks are ranked by ₹ earned on {spendLabel} a month after each card&apos;s monthly cap, among cards with an annual fee up
         to {inr(MAIN_LIST_MAX_FEE)}, from {cards.length || "our"} Indian cards{verified ? `, rules last verified ${verified}` : ""}. Not financial advice; confirm terms with the issuer.
       </p>
+
+      <PartnerOffers placement="best_credit_cards" className="mt-6" />
 
       {picks.length > 0 && (
         <section className="mt-8">

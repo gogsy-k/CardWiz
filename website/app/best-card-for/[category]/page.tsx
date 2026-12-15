@@ -2,6 +2,7 @@ import IconTile from "@/components/IconTile";
 import { Bot, Target } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import PartnerOffers from "@/components/PartnerOffers";
 import { notFound } from "next/navigation";
 import { getCards, formatFee, TYPE_LABEL } from "@/lib/cards";
 import {
@@ -173,6 +174,8 @@ export default async function BestCardForCategory(props: {
         {verified ? ` Rules last verified ${verified}.` : ""}{" "}
         <Link href="/best-credit-cards" className="underline hover:text-subtle">All best-card picks</Link>
       </p>
+
+      <PartnerOffers placement={`best_for_${cat.slug}`} className="mt-6" />
 
       {/* Ranked list */}
       <ol className="mt-8 space-y-3">

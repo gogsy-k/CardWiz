@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useLang } from "@/contexts/LangContext";
+import PartnerOffers from "@/components/PartnerOffers";
 import QuizTeaser from "@/components/QuizTeaser";
 import PostCard from "@/components/PostCard";
 import Reveal from "@/components/motion/Reveal";
@@ -173,6 +174,11 @@ export default function HomeContent({
           ))}
         </div>
       </section>
+
+      {/* 2b. PARTNER OFFERS — labelled, separate from any ranking */}
+      <div className="mx-auto max-w-7xl px-6 pt-10">
+        <PartnerOffers placement="home" />
+      </div>
 
       {/* 3. ASYMMETRIC FINTECH BENTO WORKSPACE */}
       <section className="mx-auto max-w-7xl px-6 py-20">

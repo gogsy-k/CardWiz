@@ -98,3 +98,44 @@ export function cardApplyUrl(bank: string, cardId?: string): string | null {
   if (BANK_APPLY_AFFILIATE[bank]) return BANK_APPLY_AFFILIATE[bank];
   return null;
 }
+
+// ── Partner offers ─────────────────────────────────────────────────────────────────────
+// Cards we earn on, shown in a clearly labelled "Partner offers" box ABOVE the honest,
+// spend-ranked results. They are never labelled "best for you" — rankings stay untouched.
+// Facts below come from each issuer's own page (verified 2026-12-15). Order = shown order.
+export type PartnerOffer = {
+  cardId: string;
+  name: string;
+  bank: string;
+  headline: string; // English; short, factual
+  fee: string;
+};
+
+export const PARTNER_OFFERS: PartnerOffer[] = [
+  {
+    cardId: "kotak-cashback-plus",
+    name: "Kotak Cashback+ Credit Card",
+    bank: "Kotak",
+    headline: "5% on online groceries, food delivery, movies & OTT · 3% on fuel",
+    fee: "₹750/yr · waived on ₹2 lakh spend",
+  },
+  {
+    cardId: "sbi-cashback",
+    name: "SBI Cashback Card",
+    bank: "SBI",
+    headline: "5% cashback on online spends (₹2,000 a month cap)",
+    fee: "₹999/yr · waived on ₹2 lakh spend",
+  },
+  {
+    cardId: "kotak-league-platinum",
+    name: "Kotak League Platinum Credit Card",
+    bank: "Kotak",
+    headline: "4 PVR tickets or 10,000 points on every ₹1.25 lakh spent in 6 months",
+    fee: "₹499/yr · waived on ₹50,000 spend",
+  },
+];
+
+// Only offers that really have a paying Apply link right now.
+export function partnerOffers(excludeIds: string[] = []): PartnerOffer[] {
+  return PARTNER_OFFERS.filter((o) => !excludeIds.includes(o.cardId) && cardApplyUrl(o.bank, o.cardId));
+}

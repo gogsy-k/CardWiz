@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getCards } from "@/lib/cards";
 import CardFinder from "@/components/CardFinder";
+import PartnerOffers from "@/components/PartnerOffers";
 import T from "@/components/T";
 import { BEST_CARD_CATEGORIES } from "@/lib/best-cards";
 import { COMPARE_PAIRS, pairToSlug } from "@/lib/compare";
@@ -24,6 +25,8 @@ export default async function CardsPage() {
       <p className="mt-2 max-w-2xl text-subtle">
         <T k="cards_intro" vars={{ n: cards.length || "195+" }} />
       </p>
+
+      <PartnerOffers placement="cards" className="mt-6" />
 
       <div className="mt-8">
         {cards.length === 0 ? (

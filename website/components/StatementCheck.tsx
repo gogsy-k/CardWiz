@@ -5,6 +5,7 @@ import { Lock } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLang } from "@/contexts/LangContext";
+import PartnerOffers from "@/components/PartnerOffers";
 import { track } from "@/lib/analytics";
 import { getCards, prettyCategory, type Card } from "@/lib/cards";
 import { previewStatementPdf, type StatementPreview } from "@/lib/upload-api";
@@ -173,6 +174,11 @@ export default function StatementCheck() {
             </div>
           </div>
         )}
+
+        <PartnerOffers
+          placement="statement_check"
+          exclude={result.topCards.slice(0, 3).map((c) => c.cardId)}
+        />
 
         {result.categories.length > 0 && (
           <div className="rounded-2xl border border-border bg-surface p-6">
