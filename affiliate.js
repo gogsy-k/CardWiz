@@ -67,32 +67,57 @@ function inrApply(url, campaign) {
 
 // Card-specific (override bank-level) — keyed by catalog card id.
 const CARD_APPLY_AFFILIATE = {
-  'sbi-simplyclick': inrApply('https://www.sbicard.com', 'cpa_lead'),
-  'sbi-cashback': inrApply('https://www.sbicard.com', 'cpa_cb'),
-  'scapia-federal': inrApply('https://apply.scapia.cards/', 'cpa'),
+  // INRDeals (publisher gur478927530) — only campaigns ACTIVE in the account on 2026-12-15.
   'jupiter-edge-csb': inrApply('https://web.jupiter.money/rupay-csb/web-ob/landing', 'cpa'),
-  // EarnKaro (user 1736531) — Kotak League Platinum, up to Rs 1,400 per activated card.
-  // INRDeals' Kotak campaign is INACTIVE (checked 2026-12-15), so this is the only paying Kotak link.
+  'kotak-811-debit': inrApply('https://www.kotak811.com', 'cpl'), // 811 account, Rs 275 after video KYC + Rs 2,000 deposit
+  // EarnKaro (user 1736531) — paid on card activation, new-to-bank applicants only, made 2026-12-15.
+  // These pay more than the INRDeals campaign for the same card (e.g. SBI Rs 2,240, HSBC Rs 3,000).
+  'hsbc-cashback': 'https://bitli.in/PPx92zM',
+  'hsbc-platinum': 'https://bitli.in/oblZn66',
+  'hdfc-pixel-play': 'https://bitli.in/2eu5vYd',
+  'hdfc-millennia': 'https://bitli.in/nmnOFiJ',
+  'hdfc-regalia-gold': 'https://bitli.in/mmTmryi',
+  'hdfc-marriott-bonvoy': 'https://bitli.in/DhlWFjB',
+  'hdfc-diners-black': 'https://bitli.in/xtx57XU',
+  'tataneu-infinity-hdfc': 'https://bitli.in/f9h47oH',
+  'hdfc-tataneu-plus': 'https://bitli.in/f9h47oH',
+  'sbi-cashback': 'https://bitli.in/uDomqLS',
+  'sbi-simplyclick': 'https://bitli.in/SI9YJHI',
+  'sbi-simplysave': 'https://bitli.in/hf5PM1C',
+  'sbi-prime': 'https://bitli.in/egKfdUr',
+  'sbi-elite': 'https://bitli.in/DyScw0U',
+  'sbi-bpcl': 'https://bitli.in/kK1Q7TM',
+  'sbi-bpcl-octane': 'https://bitli.in/ZvRZM5p',
+  'sbi-irctc-rupay': 'https://bitli.in/6O0b67d',
+  'au-altura-plus': 'https://bitli.in/0A2l0Yi',
+  'au-vetta': 'https://bitli.in/FYhjoLR',
+  'au-zenith': 'https://bitli.in/WiIbfq4',
+  'au-lit': 'https://bitli.in/uoNaOx9',
+  'bob-eterna': 'https://bitli.in/qHO34il',
+  'idfc-first-wow': 'https://bitli.in/2Owuh02',
+  'indusind-platinum-aura-edge': 'https://bitli.in/NlVuP8D',
+  'kiwi-sbm': 'https://bitli.in/clAFXqP',
+  'scapia-federal': 'https://bitli.in/qiybbet',
+  'axis-magnus': 'https://bitli.in/qPKgtIk',
+  'flipkart-axis': 'https://bitli.in/Zfn880n',
+  'axis-airtel': 'https://bitli.in/pnDR3bm',
+  'axis-indianoil': 'https://bitli.in/Ie1D8gN',
+  'axis-neo': 'https://bitli.in/PbulpFr',
+  'axis-my-zone': 'https://bitli.in/qa1ga6I',
   'kotak-league-platinum': 'https://bitli.in/iX04oPp',
-  // EarnKaro — Kotak Cashback+, up to Rs 1,750 per activated card.
   'kotak-cashback-plus': 'https://bitli.in/eV9PktT',
-  'bob-eterna': 'https://bitli.in/qHO34il', // EarnKaro BOBCARD Eterna, Rs 950 per activated card
-  // INRDeals Kiwi (store 1958) and Kotak 811 account (store 2163), both ACTIVE 2026-12-15.
-  'kiwi-sbm': inrApply('https://apply.gokiwi.in/', 'cpa'),
-  'kotak-811-debit': inrApply('https://www.kotak811.com', 'cpl'),
 };
 // Bank-level — every card of the bank earns on apply.
 const BANK_APPLY_AFFILIATE = {
-  'HDFC': inrApply('https://applyonline.hdfcbank.com/cards/credit-cards.html', 'cpl'),
+  'HDFC': 'https://bitli.in/ik7zo2u', // EarnKaro HDFC Bank Credit Card, Rs 1,500
   'Axis': inrApply('https://web.axis.bank.in/DigitalChannel/WebForm/', 'cpl'),
   'SBI': inrApply('https://www.sbicard.com', 'cpa_lead'),
   'AU Small Finance Bank': inrApply('https://cconboarding.aubank.in/auccself/#/landing', 'cpa'),
   'Federal Bank': inrApply('https://creditcards.federalbank.co.in', 'cpa'),
-  'IDFC FIRST': inrApply('https://www.idfcfirstbank.com/credit-card/ntb-diy/apply', 'cpa'),
+  'IDFC FIRST': 'https://bitli.in/yGF0w3X', // EarnKaro IDFC First Credit Card, Rs 875
   'IndusInd': inrApply('https://induseasycredit.indusind.bank.in/', 'cpa'),
-  'HSBC': inrApply('https://www.accountopening.hsbc.co.in/credit-cards/', 'cpa'),
-  'Bank of Baroda': inrApply('https://mycard.bobcard.tech/splash-screen', 'cpl'),
-  // Yes Bank: no bank-level link (the only active Yes campaign is the POP co-brand, not in the catalog).
+  'Bank of Baroda': 'https://bitli.in/7Ls8l1W', // EarnKaro BOBCARD Credit Cards, Rs 950
+  // HSBC and Yes Bank: no bank-level link (INRDeals HSBC inactive; Yes only POP co-brand, not in catalog).
 };
 
 // Generic bank apply pages (NO commission) — extension fallback for cards where we don't earn.
