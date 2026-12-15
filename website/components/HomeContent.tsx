@@ -10,6 +10,7 @@ import CountUp from "@/components/motion/CountUp";
 import { pickPostsForLang, type Post } from "@/lib/posts";
 import type { Card } from "@/lib/cards";
 import NotifyCTA from "@/components/NotifyCTA";
+import InstallAppButton from "@/components/InstallAppButton";
 import SavingsCalculator from "@/components/SavingsCalculator";
 import VisualCreditCard from "@/components/VisualCreditCard";
 import { ShoppingCart, CreditCard, Landmark, Bell, Lock, Star, ArrowRight, PlaneTakeoff, Coins, Scale, Tag, ShieldCheck, Sparkles, X, Check } from "lucide-react";
@@ -92,7 +93,11 @@ export default function HomeContent({
                 <span>Check my statement free</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <NotifyCTA variant="secondary" />
+              {/* Phones can't run the extension: offer the home-screen app there instead. */}
+              <span className="hidden sm:inline-flex">
+                <NotifyCTA variant="secondary" />
+              </span>
+              <InstallAppButton className="sm:hidden" />
             </div>
 
             {/* Quick tools: phone-friendly, no install needed */}

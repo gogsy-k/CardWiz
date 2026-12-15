@@ -16,6 +16,7 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#6366F1",
     shortcuts: [
       { name: "Which card should I use?", short_name: "Which card?", url: "/which-card" },
+      { name: "Check my statement", short_name: "Statement", url: "/statement-check" },
       { name: "Missed savings audit", short_name: "Audit", url: "/audit" },
     ],
     icons: [
