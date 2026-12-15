@@ -65,36 +65,73 @@ const inr = (url: string, campaign: string) =>
 
 // Card-specific (override bank-level) — keyed by catalog card id. Co-brands / distinct campaigns.
 const CARD_APPLY_AFFILIATE: Record<string, string> = {
-  "sbi-simplyclick": inr("https://www.sbicard.com", "cpa_lead"),
-  "sbi-cashback": inr("https://www.sbicard.com", "cpa_cb"),
-  "scapia-federal": inr("https://apply.scapia.cards/", "cpa"),
+  // INRDeals (publisher gur478927530) — only campaigns ACTIVE in the account on 2026-12-15.
   "jupiter-edge-csb": inr("https://web.jupiter.money/rupay-csb/web-ob/landing", "cpa"),
-  // EarnKaro (user 1736531) — Kotak League Platinum, up to Rs 1,400 per activated card.
-  // INRDeals' Kotak campaign is INACTIVE (checked 2026-12-15), so this is the only paying Kotak link.
+  "kotak-811-debit": inr("https://www.kotak811.com", "cpl"), // 811 account, Rs 275 after video KYC + Rs 2,000 deposit
+  // EarnKaro (user 1736531) — paid on card activation, new-to-bank applicants only, made 2026-12-15.
+  // These pay more than the INRDeals campaign for the same card (e.g. SBI Rs 2,240, HSBC Rs 3,000).
+  "hsbc-cashback": "https://bitli.in/PPx92zM",
+  "hsbc-platinum": "https://bitli.in/oblZn66",
+  "hdfc-pixel-play": "https://bitli.in/2eu5vYd",
+  "hdfc-millennia": "https://bitli.in/nmnOFiJ",
+  "hdfc-regalia-gold": "https://bitli.in/mmTmryi",
+  "hdfc-marriott-bonvoy": "https://bitli.in/DhlWFjB",
+  "hdfc-diners-black": "https://bitli.in/xtx57XU",
+  "tataneu-infinity-hdfc": "https://bitli.in/f9h47oH",
+  "hdfc-tataneu-plus": "https://bitli.in/f9h47oH",
+  "sbi-cashback": "https://bitli.in/uDomqLS",
+  "sbi-simplyclick": "https://bitli.in/SI9YJHI",
+  "sbi-simplysave": "https://bitli.in/hf5PM1C",
+  "sbi-prime": "https://bitli.in/egKfdUr",
+  "sbi-elite": "https://bitli.in/DyScw0U",
+  "sbi-bpcl": "https://bitli.in/kK1Q7TM",
+  "sbi-bpcl-octane": "https://bitli.in/ZvRZM5p",
+  "sbi-irctc-rupay": "https://bitli.in/6O0b67d",
+  "au-altura-plus": "https://bitli.in/0A2l0Yi",
+  "au-vetta": "https://bitli.in/FYhjoLR",
+  "au-zenith": "https://bitli.in/WiIbfq4",
+  "au-lit": "https://bitli.in/uoNaOx9",
+  "bob-eterna": "https://bitli.in/qHO34il",
+  "idfc-first-wow": "https://bitli.in/2Owuh02",
+  "indusind-platinum-aura-edge": "https://bitli.in/NlVuP8D",
+  "kiwi-sbm": "https://bitli.in/clAFXqP",
+  "scapia-federal": "https://bitli.in/qiybbet",
+  "axis-magnus": "https://bitli.in/qPKgtIk",
+  "flipkart-axis": "https://bitli.in/Zfn880n",
+  "axis-airtel": "https://bitli.in/pnDR3bm",
+  "axis-indianoil": "https://bitli.in/Ie1D8gN",
+  "axis-neo": "https://bitli.in/PbulpFr",
+  "axis-my-zone": "https://bitli.in/qa1ga6I",
   "kotak-league-platinum": "https://bitli.in/iX04oPp",
-  // EarnKaro — Kotak Cashback+, up to Rs 1,750 per activated card.
   "kotak-cashback-plus": "https://bitli.in/eV9PktT",
 };
 
 // Bank-level — every card of the bank routes to the bank's INRDeals apply flow (earns on apply).
 const BANK_APPLY_AFFILIATE: Record<string, string> = {
-  HDFC: inr("https://applyonline.hdfcbank.com/cards/credit-cards.html", "cpl"),
+  // EarnKaro "HDFC Bank Credit Card" (Rs 1,500 on activation) beats INRDeals' HDFC store (Rs 125 per approval).
+  HDFC: "https://bitli.in/ik7zo2u",
   Axis: inr("https://web.axis.bank.in/DigitalChannel/WebForm/", "cpl"),
   SBI: inr("https://www.sbicard.com", "cpa_lead"),
   "AU Small Finance Bank": inr("https://cconboarding.aubank.in/auccself/#/landing", "cpa"),
   "Federal Bank": inr("https://creditcards.federalbank.co.in", "cpa"),
-  "IDFC FIRST": inr("https://www.idfcfirstbank.com/credit-card/ntb-diy/apply", "cpa"),
+  "IDFC FIRST": "https://bitli.in/yGF0w3X", // EarnKaro "IDFC First Credit Card", Rs 875 (INRDeals pays Rs 540)
   IndusInd: inr("https://induseasycredit.indusind.bank.in/", "cpa"),
-  HSBC: inr("https://www.accountopening.hsbc.co.in/credit-cards/", "cpa"),
-  "Bank of Baroda": inr("https://mycard.bobcard.tech/splash-screen", "cpl"),
-  "Yes Bank": inr("https://applyonline.getpopcard.co/", "cpl"), // only Yes CPA (POP co-brand)
+  "Bank of Baroda": "https://bitli.in/7Ls8l1W", // EarnKaro "BOBCARD Credit Cards", Rs 950 (INRDeals BoB is INACTIVE)
+  // HSBC: no bank-level link — INRDeals HSBC is INACTIVE; Live+ and Platinum have EarnKaro links above.
+  // Yes Bank: no bank-level link. INRDeals' only active Yes campaign is the POP co-brand card,
+  // which the catalog doesn't list, so sending Yes card applicants there was the wrong product.
 };
 
 // Apply URL for a card — ONLY when we actually EARN (an INRDeals CPA link exists).
 // Card-specific affiliate → bank-level affiliate → null. No non-earning fallback: cards without
 // a paying link show NO Apply button (don't send users to a free bank page for zero commission).
+// Bank-level links are credit-card application flows, so they never apply to debit cards
+// (every debit card id in the catalog contains "debit").
+const isDebitId = (cardId?: string) => !!cardId && /(^|-)debit(-|$)/.test(cardId);
+
 export function cardApplyUrl(bank: string, cardId?: string): string | null {
   if (cardId && CARD_APPLY_AFFILIATE[cardId]) return CARD_APPLY_AFFILIATE[cardId];
+  if (isDebitId(cardId)) return null;
   if (BANK_APPLY_AFFILIATE[bank]) return BANK_APPLY_AFFILIATE[bank];
   return null;
 }
@@ -113,6 +150,13 @@ export type PartnerOffer = {
 
 export const PARTNER_OFFERS: PartnerOffer[] = [
   {
+    cardId: "hsbc-cashback",
+    name: "HSBC Live+ Credit Card",
+    bank: "HSBC",
+    headline: "10% cashback on dining, food delivery, groceries & utilities (₹1,200 a month cap)",
+    fee: "₹999/yr · waived on ₹2 lakh spend",
+  },
+  {
     cardId: "kotak-cashback-plus",
     name: "Kotak Cashback+ Credit Card",
     bank: "Kotak",
@@ -125,13 +169,6 @@ export const PARTNER_OFFERS: PartnerOffer[] = [
     bank: "SBI",
     headline: "5% cashback on online spends (₹2,000 a month cap)",
     fee: "₹999/yr · waived on ₹2 lakh spend",
-  },
-  {
-    cardId: "kotak-league-platinum",
-    name: "Kotak League Platinum Credit Card",
-    bank: "Kotak",
-    headline: "4 PVR tickets or 10,000 points on every ₹1.25 lakh spent in 6 months",
-    fee: "₹499/yr · waived on ₹50,000 spend",
   },
 ];
 

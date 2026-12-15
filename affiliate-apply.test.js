@@ -24,22 +24,23 @@ test('every CARD_APPLY_AFFILIATE value is a tracked INRDeals or EarnKaro CPA lin
   assert.deepStrictEqual(bad, [], `not tracked: ${bad.join(', ')}`);
 });
 
-test('every BANK_APPLY_AFFILIATE value is a tracked INRDeals CPA link', () => {
-  const bad = Object.entries(A.BANK_APPLY_AFFILIATE).filter(([, u]) => !isInrDeals(u)).map(([k]) => k);
-  assert.deepStrictEqual(bad, [], `not INRDeals: ${bad.join(', ')}`);
+test('every BANK_APPLY_AFFILIATE value is a tracked INRDeals or EarnKaro link', () => {
+  const bad = Object.entries(A.BANK_APPLY_AFFILIATE).filter(([, u]) => !isTracked(u)).map(([k]) => k);
+  assert.deepStrictEqual(bad, [], `not tracked: ${bad.join(', ')}`);
 });
 
 test('networkApplyUrl: card-specific CPA overrides bank-level (priority #1)', () => {
-  // scapia-federal has a card-specific CPA -> apply.scapia.cards, NOT the Federal bank page.
+  // scapia-federal has its own EarnKaro link, NOT the Federal bank-level INRDeals link.
   const url = A.networkApplyUrl('Federal Bank', 'scapia-federal');
-  assert.ok(isInrDeals(url), 'expected INRDeals link');
-  assert.ok(url.includes('scapia.cards'), `expected scapia target, got ${url}`);
+  assert.ok(isEarnKaro(url), `expected EarnKaro link, got ${url}`);
+  assert.notStrictEqual(url, A.BANK_APPLY_AFFILIATE['Federal Bank']);
 });
 
 test('networkApplyUrl: earning bank-level CPA when no card-specific (priority #2)', () => {
-  const url = A.networkApplyUrl('HDFC', 'some-hdfc-card-without-specific-map');
+  const url = A.networkApplyUrl('Axis', 'some-axis-card-without-specific-map');
   assert.ok(isInrDeals(url), `expected INRDeals link, got ${url}`);
-  assert.ok(url.includes('hdfcbank'), 'expected HDFC target');
+  assert.ok(url.includes('axis'), 'expected Axis target');
+  assert.ok(isEarnKaro(A.networkApplyUrl('HDFC', 'some-hdfc-card')), 'HDFC bank-level is the EarnKaro link');
 });
 
 test('cardApplyUrl: non-earning bank -> generic page (string, not INRDeals) (priority #3)', () => {
@@ -53,6 +54,37 @@ test('networkApplyUrl: Kotak League Platinum + Cashback+ -> EarnKaro; other Kota
   assert.ok(isEarnKaro(A.networkApplyUrl('Kotak', 'kotak-league-platinum')), 'League Platinum should use the EarnKaro link');
   assert.ok(isEarnKaro(A.networkApplyUrl('Kotak', 'kotak-cashback-plus')), 'Cashback+ should use the EarnKaro link');
   assert.strictEqual(A.networkApplyUrl('Kotak', 'kotak-myntra'), null, 'other Kotak cards must not get a Kotak link');
+});
+
+test('new INRDeals card links: Kiwi and Kotak 811 account', () => {
+  const k = A.networkApplyUrl('SBM Bank India', 'kiwi-sbm');
+  assert.ok(isEarnKaro(k), `Kiwi link wrong: ${k}`);
+  const k811 = A.networkApplyUrl('Kotak', 'kotak-811-debit');
+  assert.ok(isInrDeals(k811) && k811.includes('kotak811.com'), `Kotak 811 link wrong: ${k811}`);
+  assert.ok(isEarnKaro(A.networkApplyUrl('Bank of Baroda', 'bob-eterna')), 'Eterna should use its EarnKaro link');
+});
+
+test('debit cards never get a bank-level credit-card link', () => {
+  assert.strictEqual(A.networkApplyUrl('HDFC', 'hdfc-millennia-debit'), null);
+  assert.strictEqual(A.networkApplyUrl('SBI', 'sbi-debit-platinum'), null);
+  assert.strictEqual(A.cardApplyUrl('HDFC', 'hdfc-millennia-debit'), null);
+  assert.ok(A.networkApplyUrl('HDFC', 'hdfc-millennia'), 'credit cards still get the HDFC link');
+});
+
+test('Yes Bank cards are no longer sent to the POP co-brand flow', () => {
+  assert.strictEqual(A.networkApplyUrl('Yes Bank', 'yes-marquee'), null);
+});
+
+test('HSBC: only Live+ and Platinum earn (INRDeals HSBC inactive)', () => {
+  assert.ok(isEarnKaro(A.networkApplyUrl('HSBC', 'hsbc-cashback')));
+  assert.ok(isEarnKaro(A.networkApplyUrl('HSBC', 'hsbc-platinum')));
+  assert.strictEqual(A.networkApplyUrl('HSBC', 'hsbc-premier'), null);
+});
+
+test('every card-specific link belongs to a card in data/cards.json', () => {
+  const ids = new Set(require('./data/cards.json').cards.map((c) => c.id));
+  const bad = Object.keys(A.CARD_APPLY_AFFILIATE).filter((k) => !ids.has(k));
+  assert.deepStrictEqual(bad, [], `unknown card ids: ${bad.join(', ')}`);
 });
 
 const isCardwizPage = (u, id) => u === `https://cardwiz.in/cards/${id}?ref=extension`;
@@ -78,7 +110,7 @@ test('cardApplyUrl: earning card ids each resolve to a tracked link', () => {
 });
 
 test('INRDeals link shape: id + src=cardwiz + url + campaign', () => {
-  const url = A.networkApplyUrl('SBI', 'sbi-cashback'); // card-specific cpa_cb
+  const url = A.networkApplyUrl('SBI', 'sbi-unnati'); // SBI bank-level INRDeals link
   assert.ok(url.includes(`id=${PUB}`));
   assert.ok(url.includes('src=cardwiz'));
   assert.ok(url.includes('&url=http'));
