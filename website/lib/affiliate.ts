@@ -74,6 +74,10 @@ const CARD_APPLY_AFFILIATE: Record<string, string> = {
   "kotak-league-platinum": "https://bitli.in/iX04oPp",
   // EarnKaro — Kotak Cashback+, up to Rs 1,750 per activated card.
   "kotak-cashback-plus": "https://bitli.in/eV9PktT",
+  // INRDeals Kiwi (store 1958, ACTIVE 2026-12-15) — paid when the Kiwi RuPay card is dispatched.
+  "kiwi-sbm": inr("https://apply.gokiwi.in/", "cpa"),
+  // INRDeals Kotak 811 (store 2163, ACTIVE) — paid on a new 811 account after video KYC + ₹2,000 deposit.
+  "kotak-811-debit": inr("https://www.kotak811.com", "cpl"),
 };
 
 // Bank-level — every card of the bank routes to the bank's INRDeals apply flow (earns on apply).
@@ -87,14 +91,20 @@ const BANK_APPLY_AFFILIATE: Record<string, string> = {
   IndusInd: inr("https://induseasycredit.indusind.bank.in/", "cpa"),
   HSBC: inr("https://www.accountopening.hsbc.co.in/credit-cards/", "cpa"),
   "Bank of Baroda": inr("https://mycard.bobcard.tech/splash-screen", "cpl"),
-  "Yes Bank": inr("https://applyonline.getpopcard.co/", "cpl"), // only Yes CPA (POP co-brand)
+  // Yes Bank: no bank-level link. INRDeals' only active Yes campaign is the POP co-brand card,
+  // which the catalog doesn't list, so sending Yes card applicants there was the wrong product.
 };
 
 // Apply URL for a card — ONLY when we actually EARN (an INRDeals CPA link exists).
 // Card-specific affiliate → bank-level affiliate → null. No non-earning fallback: cards without
 // a paying link show NO Apply button (don't send users to a free bank page for zero commission).
+// Bank-level links are credit-card application flows, so they never apply to debit cards
+// (every debit card id in the catalog contains "debit").
+const isDebitId = (cardId?: string) => !!cardId && /(^|-)debit(-|$)/.test(cardId);
+
 export function cardApplyUrl(bank: string, cardId?: string): string | null {
   if (cardId && CARD_APPLY_AFFILIATE[cardId]) return CARD_APPLY_AFFILIATE[cardId];
+  if (isDebitId(cardId)) return null;
   if (BANK_APPLY_AFFILIATE[bank]) return BANK_APPLY_AFFILIATE[bank];
   return null;
 }

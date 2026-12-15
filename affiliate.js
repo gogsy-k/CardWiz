@@ -76,6 +76,9 @@ const CARD_APPLY_AFFILIATE = {
   'kotak-league-platinum': 'https://bitli.in/iX04oPp',
   // EarnKaro — Kotak Cashback+, up to Rs 1,750 per activated card.
   'kotak-cashback-plus': 'https://bitli.in/eV9PktT',
+  // INRDeals Kiwi (store 1958) and Kotak 811 account (store 2163), both ACTIVE 2026-12-15.
+  'kiwi-sbm': inrApply('https://apply.gokiwi.in/', 'cpa'),
+  'kotak-811-debit': inrApply('https://www.kotak811.com', 'cpl'),
 };
 // Bank-level — every card of the bank earns on apply.
 const BANK_APPLY_AFFILIATE = {
@@ -88,7 +91,7 @@ const BANK_APPLY_AFFILIATE = {
   'IndusInd': inrApply('https://induseasycredit.indusind.bank.in/', 'cpa'),
   'HSBC': inrApply('https://www.accountopening.hsbc.co.in/credit-cards/', 'cpa'),
   'Bank of Baroda': inrApply('https://mycard.bobcard.tech/splash-screen', 'cpl'),
-  'Yes Bank': inrApply('https://applyonline.getpopcard.co/', 'cpl'), // only Yes CPA (POP co-brand)
+  // Yes Bank: no bank-level link (the only active Yes campaign is the POP co-brand, not in the catalog).
 };
 
 // Generic bank apply pages (NO commission) — extension fallback for cards where we don't earn.
@@ -116,6 +119,8 @@ const BANK_APPLY = {
 // card-specific CPA → earning bank-level CPA → null.
 function networkApplyUrl(bank, cardId) {
   if (cardId && CARD_APPLY_AFFILIATE[cardId]) return CARD_APPLY_AFFILIATE[cardId];
+  // Bank-level links are credit-card flows: never for debit cards (ids contain "debit").
+  if (cardId && /(^|-)debit(-|$)/.test(cardId)) return null;
   if (BANK_APPLY_AFFILIATE[bank]) return BANK_APPLY_AFFILIATE[bank];
   return null;
 }
@@ -135,6 +140,8 @@ function cardwizCardPage(cardId) {
 // Priority: earning card → cardwiz.in card page → GENERIC bank page (no commission) → null.
 function cardApplyUrl(bank, cardId) {
   if (networkApplyUrl(bank, cardId)) return cardwizCardPage(cardId);
+  // BANK_APPLY pages are credit-card pages, so a debit card gets none.
+  if (cardId && /(^|-)debit(-|$)/.test(cardId)) return null;
   return BANK_APPLY[bank] || null;
 }
 

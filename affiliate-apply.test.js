@@ -55,6 +55,24 @@ test('networkApplyUrl: Kotak League Platinum + Cashback+ -> EarnKaro; other Kota
   assert.strictEqual(A.networkApplyUrl('Kotak', 'kotak-myntra'), null, 'other Kotak cards must not get a Kotak link');
 });
 
+test('new INRDeals card links: Kiwi and Kotak 811 account', () => {
+  const k = A.networkApplyUrl('SBM Bank India', 'kiwi-sbm');
+  assert.ok(isInrDeals(k) && k.includes('gokiwi.in'), `Kiwi link wrong: ${k}`);
+  const k811 = A.networkApplyUrl('Kotak', 'kotak-811-debit');
+  assert.ok(isInrDeals(k811) && k811.includes('kotak811.com'), `Kotak 811 link wrong: ${k811}`);
+});
+
+test('debit cards never get a bank-level credit-card link', () => {
+  assert.strictEqual(A.networkApplyUrl('HDFC', 'hdfc-millennia-debit'), null);
+  assert.strictEqual(A.networkApplyUrl('SBI', 'sbi-debit-platinum'), null);
+  assert.strictEqual(A.cardApplyUrl('HDFC', 'hdfc-millennia-debit'), null);
+  assert.ok(A.networkApplyUrl('HDFC', 'hdfc-millennia'), 'credit cards still get the HDFC link');
+});
+
+test('Yes Bank cards are no longer sent to the POP co-brand flow', () => {
+  assert.strictEqual(A.networkApplyUrl('Yes Bank', 'yes-marquee'), null);
+});
+
 const isCardwizPage = (u, id) => u === `https://cardwiz.in/cards/${id}?ref=extension`;
 
 test('extension cardApplyUrl: earning cards open their cardwiz.in page, never a network link (toolbar rule)', () => {
