@@ -209,6 +209,14 @@ export default async function CardDetail(props: PageProps<"/cards/[id]">) {
           Apply for this card ↗
         </TrackedLink>
       )}
+      {applyHref && (
+        <p className="mt-2 text-center text-xs text-muted">
+          We may earn a fee if you&apos;re approved. It never changes our rankings.{" "}
+          <Link href="/how-we-make-money" className="font-semibold text-accent hover:underline">
+            How we make money
+          </Link>
+        </p>
+      )}
 
       {/* Reward rules */}
       <h2 className="mt-10 text-xl font-extrabold">Reward rates</h2>

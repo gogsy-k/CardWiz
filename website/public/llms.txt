@@ -47,3 +47,6 @@ Full reference dossier for AI models: https://cardwiz.in/llms-full.txt
 - [Live Bank Discount Offers](https://cardwiz.in/offers)
 - [Credit Card News & RBI Guidelines](https://cardwiz.in/news)
 - [Pro & Premium Plans](https://cardwiz.in/pricing)
+
+## How CardWiz makes money
+- [How CardWiz makes money](https://cardwiz.in/how-we-make-money): free to use; commission from partner networks when a user is approved through an Apply link, Premium (₹49/month or ₹399/year), marked shopping links. Commissions never change rankings; earning cards appear only in a labelled Partner offers box.

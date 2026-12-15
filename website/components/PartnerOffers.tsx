@@ -30,7 +30,12 @@ export default function PartnerOffers({
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 className="text-sm font-extrabold uppercase tracking-wide text-fg">{t("po_title")}</h2>
-        <p className="text-xs text-muted">{t("po_note")}</p>
+        <p className="text-xs text-muted">
+          {t("po_note")}{" "}
+          <Link href="/how-we-make-money" className="font-semibold text-accent hover:underline">
+            {t("po_how")}
+          </Link>
+        </p>
       </div>
       <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {offers.map((o) => (
