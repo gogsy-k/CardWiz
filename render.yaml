@@ -13,6 +13,12 @@ services:
     startCommand: npm start
     healthCheckPath: /health
     autoDeploy: true           # git push -> auto redeploy
+    # rootDir ke bahar ki files (data/cards.json) badalne pe bhi redeploy ho — startup sync
+    # (autoSeedIfEmpty) tabhi naye cards DB mein daalta hai.
+    buildFilter:
+      paths:
+        - backend/**
+        - data/**
     envVars:
       - key: NODE_VERSION
         value: "20"

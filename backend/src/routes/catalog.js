@@ -33,13 +33,14 @@ function readSeedFile() {
 router.get('/', async (req, res) => {
   try {
     const cards = await db.catalog.list();
-    const { categories } = readSeedFile(); // categories rarely change
+    const { categories, lastUpdated } = readSeedFile(); // categories rarely change
     // no-cache: response stale na ho. Card updates turant propagate hone chahiye —
     // extension apni 24hr chrome.storage cache khud manage karta hai.
     res.set('Cache-Control', 'no-cache');
     res.json({
       schemaVersion: 2,
-      lastUpdated: new Date().toISOString().split('T')[0],
+      // The date the card data was last updated (cards.json), not today's date.
+      lastUpdated: lastUpdated || new Date().toISOString().split('T')[0],
       categories,
       cards,
     });
