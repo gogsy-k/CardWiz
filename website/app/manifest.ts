@@ -2,8 +2,7 @@ import type { MetadataRoute } from "next";
 
 export const dynamic = "force-static";
 
-// PWA / install manifest. Colors match the site's indigo design system
-// (accent #6366F1 on the dark #0C1018 background). Icons live in /public.
+// PWA / install manifest. Colors match CardWiz's Ivory/Cobalt design system. Icons live in /public.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "CardWiz — India's Smart Card Reward Finder",
@@ -12,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "See which credit or debit card saves you the most at checkout. Compare 195+ Indian cards. Privacy-first.",
     start_url: "/",
     display: "standalone",
-    background_color: "#0C1018",
-    theme_color: "#6366F1",
+    background_color: "#F8F7F4",
+    theme_color: "#1E40AF",
     shortcuts: [
       { name: "Which card should I use?", short_name: "Which card?", url: "/which-card" },
       { name: "Check my statement", short_name: "Statement", url: "/statement-check" },

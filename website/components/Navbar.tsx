@@ -185,7 +185,7 @@ export default function Navbar() {
                 aria-current={isActive(l.href) ? "page" : undefined}
                 className={`rounded-xl px-3 py-2.5 text-sm transition-colors ${
                   isActive(l.href)
-                    ? "bg-obsidian font-bold text-white"
+                    ? "bg-accent font-bold text-onaccent"
                     : "border border-border/70 bg-bg font-medium text-fg hover:border-fg/30"
                 }`}
               >
@@ -203,7 +203,7 @@ export default function Navbar() {
                 aria-current={isActive(x.href) ? "page" : undefined}
                 className={`rounded-xl px-3 py-2 text-[13px] transition-colors ${
                   isActive(x.href)
-                    ? "bg-obsidian font-bold text-white"
+                    ? "bg-accent font-bold text-onaccent"
                     : "border border-border/70 bg-bg font-medium text-fg hover:border-fg/30"
                 }`}
               >

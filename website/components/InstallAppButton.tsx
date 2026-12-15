@@ -21,7 +21,13 @@ const isStandalone = () =>
   window.matchMedia?.("(display-mode: standalone)").matches ||
   (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
-export default function InstallAppButton({ className = "" }: { className?: string }) {
+export default function InstallAppButton({
+  className = "",
+  fallback = null,
+}: {
+  className?: string;
+  fallback?: React.ReactNode;
+}) {
   const [prompt, setPrompt] = useState<InstallPromptEvent | null>(null);
   const ios = useSyncExternalStore(noSubscribe, isIos, () => false);
   const standalone = useSyncExternalStore(noSubscribe, isStandalone, () => false);
@@ -46,7 +52,8 @@ export default function InstallAppButton({ className = "" }: { className?: strin
     };
   }, []);
 
-  if (installed || (!prompt && !ios)) return null;
+  if (installed) return null;
+  if (!prompt && !ios) return fallback ? <div className={className}>{fallback}</div> : null;
 
   const onClick = async () => {
     track("pwa_install_click", { platform: ios ? "ios" : "android" });

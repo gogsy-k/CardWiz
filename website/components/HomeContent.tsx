@@ -93,11 +93,11 @@ export default function HomeContent({
                 <span>Check my statement free</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              {/* Phones can't run the extension: offer the home-screen app there instead. */}
+              {/* Phones can't run the extension: offer the home-screen app there, falling back to desktop-link capture when PWA install isn't exposed. */}
               <span className="hidden sm:inline-flex">
                 <NotifyCTA variant="secondary" />
               </span>
-              <InstallAppButton className="sm:hidden" />
+              <InstallAppButton className="sm:hidden" fallback={<NotifyCTA variant="secondary" />} />
             </div>
 
             {/* Quick tools: phone-friendly, no install needed */}

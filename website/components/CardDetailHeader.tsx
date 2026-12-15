@@ -108,7 +108,7 @@ export default function CardDetailHeader({
                 href={applyHref}
                 target="_blank"
                 rel="sponsored noopener noreferrer"
-                onClick={() => track("card_apply_click", { cardId, bank, placement: "card_header" })}
+                onClick={() => track("affiliate_outbound_click", { cardId, bank, placement: "card_header" })}
                 className="inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-bold text-onaccent transition-colors hover:bg-blue"
               >
                 Apply on {bank}&apos;s site ↗

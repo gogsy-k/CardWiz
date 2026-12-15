@@ -1,6 +1,6 @@
 {
   "name": "cardwiz",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "India-first, privacy-first browser extension — checkout pe best credit card bataye + bill due-date reminders. Bina card number/CVV ya bank login ke.",
   "private": true,
   "scripts": {

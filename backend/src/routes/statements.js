@@ -41,6 +41,23 @@ const upload = multer({
   },
 });
 
+const uploadSingle = upload.single('statement');
+function handlePdfUpload(req, res, next) {
+  uploadSingle(req, res, (err) => {
+    if (!err) return next();
+    if (err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE') {
+      return res.status(413).json({
+        error: 'file_too_large',
+        detail: 'PDF is larger than 15 MB. Try a single-month statement.',
+      });
+    }
+    return res.status(400).json({
+      error: 'invalid_file',
+      detail: err.message || 'Please upload a valid PDF statement.',
+    });
+  });
+}
+
 function sendParseError(res, err, where) {
   if (err instanceof StatementPasswordError) {
     return res.status(422).json({
@@ -79,7 +96,7 @@ router.post('/preview', requireAuth, (req, res, next) => {
     return res.status(429).json({ error: 'preview_limit', detail: 'You have used today\'s free statement checks. Premium has no limit.' });
   }
   next();
-}, upload.single('statement'), async (req, res) => {
+}, handlePdfUpload, async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
   try {
     const parsed = await parseStatement(req.file.buffer, { password: readPassword(req) });
@@ -104,7 +121,7 @@ router.post('/upload', requireAuth, (req, res, next) => {
     return res.status(403).json({ error: 'premium_required' });
   }
   next();
-}, upload.single('statement'), async (req, res) => {
+}, handlePdfUpload, async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
 
   try {

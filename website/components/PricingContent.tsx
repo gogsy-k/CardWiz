@@ -29,7 +29,7 @@ export default function PricingContent() {
             {t("pricing_sub")}
           </p>
           <Link
-            href="/account/upload"
+            href="/statement-check"
             onClick={() => track("pricing_try_free_click")}
             className="mt-4 inline-block text-sm font-bold text-accent hover:underline"
           >

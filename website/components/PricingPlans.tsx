@@ -95,20 +95,20 @@ export default function PricingPlans() {
               track("pricing_period_toggle", { period: p });
             }}
             className={`relative rounded-full px-5 py-2 text-sm font-bold transition-colors ${
-              period === p ? "text-white" : "text-subtle hover:text-fg"
+              period === p ? "text-onaccent" : "text-subtle hover:text-fg"
             }`}
           >
             {period === p && (
               <motion.span
                 layoutId="pricing-pill"
-                className="absolute inset-0 rounded-full bg-obsidian"
+                className="absolute inset-0 rounded-full bg-accent"
                 transition={{ type: "spring", stiffness: 380, damping: 32 }}
               />
             )}
             <span className="relative z-10">
               {p === "monthly" ? t("toggle_monthly") : t("toggle_yearly")}
               {p === "yearly" && (
-                <span className={`ml-1.5 text-xs font-semibold ${period === "yearly" ? "text-emerald-300" : "text-green"}`}>
+                <span className={`ml-1.5 text-xs font-semibold ${period === "yearly" ? "text-emerald-200" : "text-green"}`}>
                   {t("toggle_save", { n: maxSaving })}
                 </span>
               )}
