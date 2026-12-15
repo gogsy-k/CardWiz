@@ -15,10 +15,13 @@ console.log('CardWiz — Affiliate Apply (cardApplyUrl / INRDeals CPA) Tests\n')
 
 const PUB = 'gur478927530';
 const isInrDeals = (u) => typeof u === 'string' && u.startsWith('https://inr.deals/redirect?') && u.includes(`id=${PUB}`) && u.includes('&campaign=');
+// EarnKaro card links (user 1736531) are short bitli.in links made in the EarnKaro dashboard.
+const isEarnKaro = (u) => typeof u === 'string' && /^https:\/\/bitli\.in\/[A-Za-z0-9]+$/.test(u);
+const isTracked = (u) => isInrDeals(u) || isEarnKaro(u);
 
-test('every CARD_APPLY_AFFILIATE value is a tracked INRDeals CPA link', () => {
-  const bad = Object.entries(A.CARD_APPLY_AFFILIATE).filter(([, u]) => !isInrDeals(u)).map(([k]) => k);
-  assert.deepStrictEqual(bad, [], `not INRDeals: ${bad.join(', ')}`);
+test('every CARD_APPLY_AFFILIATE value is a tracked INRDeals or EarnKaro CPA link', () => {
+  const bad = Object.entries(A.CARD_APPLY_AFFILIATE).filter(([, u]) => !isTracked(u)).map(([k]) => k);
+  assert.deepStrictEqual(bad, [], `not tracked: ${bad.join(', ')}`);
 });
 
 test('every BANK_APPLY_AFFILIATE value is a tracked INRDeals CPA link', () => {
@@ -46,6 +49,11 @@ test('cardApplyUrl: non-earning bank -> generic page (string, not INRDeals) (pri
   assert.ok(/icici/i.test(url), `expected an ICICI url, got ${url}`);
 });
 
+test('cardApplyUrl: Kotak League Platinum -> EarnKaro link; other Kotak cards stay non-earning', () => {
+  assert.ok(isEarnKaro(A.cardApplyUrl('Kotak', 'kotak-league-platinum')), 'League Platinum should use the EarnKaro link');
+  assert.ok(!isTracked(A.cardApplyUrl('Kotak', 'kotak-myntra')), 'other Kotak cards must not get the League link');
+});
+
 test('cardApplyUrl: unknown bank -> null (no Apply button)', () => {
   assert.strictEqual(A.cardApplyUrl('Totally Unknown Bank', 'whatever'), null);
   assert.strictEqual(A.cardApplyUrl(undefined, undefined), null);
@@ -53,7 +61,7 @@ test('cardApplyUrl: unknown bank -> null (no Apply button)', () => {
 
 test('cardApplyUrl: earning card ids each resolve to a tracked link', () => {
   for (const id of Object.keys(A.CARD_APPLY_AFFILIATE)) {
-    assert.ok(isInrDeals(A.cardApplyUrl('anything', id)), `card ${id} did not resolve to INRDeals`);
+    assert.ok(isTracked(A.cardApplyUrl('anything', id)), `card ${id} did not resolve to a tracked link`);
   }
 });
 
@@ -72,6 +80,7 @@ test('DOC: apply targets are raw-appended (no target currently carries a query s
     .map((u) => decodeURIComponent((u.match(/&url=([^&]*(?:&(?!campaign=)[^&]*)*)/) || [])[1] || ''));
   // Extract the url= segment up to &campaign= and ensure none contain a '?...=' query today.
   const withQuery = [...Object.values(A.CARD_APPLY_AFFILIATE), ...Object.values(A.BANK_APPLY_AFFILIATE)]
+    .filter(isInrDeals)
     .filter((u) => {
       const seg = u.split('&url=')[1] || '';
       const target = seg.split('&campaign=')[0];
