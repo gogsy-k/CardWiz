@@ -29,15 +29,15 @@ test('every BANK_APPLY_AFFILIATE value is a tracked INRDeals CPA link', () => {
   assert.deepStrictEqual(bad, [], `not INRDeals: ${bad.join(', ')}`);
 });
 
-test('cardApplyUrl: card-specific CPA overrides bank-level (priority #1)', () => {
+test('networkApplyUrl: card-specific CPA overrides bank-level (priority #1)', () => {
   // scapia-federal has a card-specific CPA -> apply.scapia.cards, NOT the Federal bank page.
-  const url = A.cardApplyUrl('Federal Bank', 'scapia-federal');
+  const url = A.networkApplyUrl('Federal Bank', 'scapia-federal');
   assert.ok(isInrDeals(url), 'expected INRDeals link');
   assert.ok(url.includes('scapia.cards'), `expected scapia target, got ${url}`);
 });
 
-test('cardApplyUrl: earning bank-level CPA when no card-specific (priority #2)', () => {
-  const url = A.cardApplyUrl('HDFC', 'some-hdfc-card-without-specific-map');
+test('networkApplyUrl: earning bank-level CPA when no card-specific (priority #2)', () => {
+  const url = A.networkApplyUrl('HDFC', 'some-hdfc-card-without-specific-map');
   assert.ok(isInrDeals(url), `expected INRDeals link, got ${url}`);
   assert.ok(url.includes('hdfcbank'), 'expected HDFC target');
 });
@@ -49,9 +49,20 @@ test('cardApplyUrl: non-earning bank -> generic page (string, not INRDeals) (pri
   assert.ok(/icici/i.test(url), `expected an ICICI url, got ${url}`);
 });
 
-test('cardApplyUrl: Kotak League Platinum -> EarnKaro link; other Kotak cards stay non-earning', () => {
-  assert.ok(isEarnKaro(A.cardApplyUrl('Kotak', 'kotak-league-platinum')), 'League Platinum should use the EarnKaro link');
-  assert.ok(!isTracked(A.cardApplyUrl('Kotak', 'kotak-myntra')), 'other Kotak cards must not get the League link');
+test('networkApplyUrl: Kotak League Platinum + Cashback+ -> EarnKaro; other Kotak cards none', () => {
+  assert.ok(isEarnKaro(A.networkApplyUrl('Kotak', 'kotak-league-platinum')), 'League Platinum should use the EarnKaro link');
+  assert.ok(isEarnKaro(A.networkApplyUrl('Kotak', 'kotak-cashback-plus')), 'Cashback+ should use the EarnKaro link');
+  assert.strictEqual(A.networkApplyUrl('Kotak', 'kotak-myntra'), null, 'other Kotak cards must not get a Kotak link');
+});
+
+const isCardwizPage = (u, id) => u === `https://cardwiz.in/cards/${id}?ref=extension`;
+
+test('extension cardApplyUrl: earning cards open their cardwiz.in page, never a network link (toolbar rule)', () => {
+  for (const [bank, id] of [['HDFC', 'hdfc-millennia'], ['Federal Bank', 'scapia-federal'], ['Kotak', 'kotak-league-platinum'], ['SBI', 'sbi-cashback']]) {
+    const url = A.cardApplyUrl(bank, id);
+    assert.ok(isCardwizPage(url, id), `${id}: expected cardwiz.in page, got ${url}`);
+    assert.ok(!isTracked(url), `${id}: extension must not open a tracked network link`);
+  }
 });
 
 test('cardApplyUrl: unknown bank -> null (no Apply button)', () => {
@@ -61,12 +72,13 @@ test('cardApplyUrl: unknown bank -> null (no Apply button)', () => {
 
 test('cardApplyUrl: earning card ids each resolve to a tracked link', () => {
   for (const id of Object.keys(A.CARD_APPLY_AFFILIATE)) {
-    assert.ok(isTracked(A.cardApplyUrl('anything', id)), `card ${id} did not resolve to a tracked link`);
+    assert.ok(isTracked(A.networkApplyUrl('anything', id)), `card ${id} did not resolve to a tracked link`);
+    assert.ok(isCardwizPage(A.cardApplyUrl('anything', id), id), `card ${id}: extension should open its cardwiz.in page`);
   }
 });
 
 test('INRDeals link shape: id + src=cardwiz + url + campaign', () => {
-  const url = A.cardApplyUrl('SBI', 'sbi-cashback'); // card-specific cpa_cb
+  const url = A.networkApplyUrl('SBI', 'sbi-cashback'); // card-specific cpa_cb
   assert.ok(url.includes(`id=${PUB}`));
   assert.ok(url.includes('src=cardwiz'));
   assert.ok(url.includes('&url=http'));

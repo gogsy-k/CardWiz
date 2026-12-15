@@ -72,6 +72,8 @@ const CARD_APPLY_AFFILIATE: Record<string, string> = {
   // EarnKaro (user 1736531) — Kotak League Platinum, up to Rs 1,400 per activated card.
   // INRDeals' Kotak campaign is INACTIVE (checked 2026-12-15), so this is the only paying Kotak link.
   "kotak-league-platinum": "https://bitli.in/iX04oPp",
+  // EarnKaro — Kotak Cashback+, up to Rs 1,750 per activated card.
+  "kotak-cashback-plus": "https://bitli.in/eV9PktT",
 };
 
 // Bank-level — every card of the bank routes to the bank's INRDeals apply flow (earns on apply).

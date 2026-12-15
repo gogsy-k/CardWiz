@@ -74,6 +74,8 @@ const CARD_APPLY_AFFILIATE = {
   // EarnKaro (user 1736531) — Kotak League Platinum, up to Rs 1,400 per activated card.
   // INRDeals' Kotak campaign is INACTIVE (checked 2026-12-15), so this is the only paying Kotak link.
   'kotak-league-platinum': 'https://bitli.in/iX04oPp',
+  // EarnKaro — Kotak Cashback+, up to Rs 1,750 per activated card.
+  'kotak-cashback-plus': 'https://bitli.in/eV9PktT',
 };
 // Bank-level — every card of the bank earns on apply.
 const BANK_APPLY_AFFILIATE = {
@@ -110,11 +112,29 @@ const BANK_APPLY = {
   'Bank of Baroda': 'https://www.bobcard.co.in/',
 };
 
-// Apply URL for a card. Priority: earning card-specific CPA → earning bank-level CPA →
-// GENERIC bank page (no commission) → null (unknown bank).
-function cardApplyUrl(bank, cardId) {
+// The network's own tracked link for a card (what the WEBSITE uses). Priority: earning
+// card-specific CPA → earning bank-level CPA → null.
+function networkApplyUrl(bank, cardId) {
   if (cardId && CARD_APPLY_AFFILIATE[cardId]) return CARD_APPLY_AFFILIATE[cardId];
   if (BANK_APPLY_AFFILIATE[bank]) return BANK_APPLY_AFFILIATE[bank];
+  return null;
+}
+
+// The card's page on cardwiz.in — its Apply button carries the tracked link.
+const CARDWIZ_SITE = 'https://cardwiz.in';
+function cardwizCardPage(cardId) {
+  return cardId
+    ? CARDWIZ_SITE + '/cards/' + encodeURIComponent(cardId) + '?ref=extension'
+    : CARDWIZ_SITE + '/cards?ref=extension';
+}
+
+// Apply URL for the EXTENSION. Card offers on INRDeals (e.g. ICICI, Kotak) list "Toolbar: Not
+// Allowed", and a browser extension counts as toolbar traffic. So the extension never opens a
+// tracked network link itself: an earning card opens its cardwiz.in page, where the website's
+// Apply button carries the link (website traffic is allowed). (2026-12-15)
+// Priority: earning card → cardwiz.in card page → GENERIC bank page (no commission) → null.
+function cardApplyUrl(bank, cardId) {
+  if (networkApplyUrl(bank, cardId)) return cardwizCardPage(cardId);
   return BANK_APPLY[bank] || null;
 }
 
@@ -146,6 +166,6 @@ function affiliateUrl(merchant, url, config) {
 
 // ---------- Exports (browser/worker/node) ----------
 // unique const naam — classic scripts shared global scope mein collide na ho.
-const affiliateApi = { DEFAULT_AFFILIATE_CONFIG, DISCLOSURE, affiliateUrl, amazonLink, flipkartLink, cuelinksLink, inrdealsLink, cardApplyUrl, CARD_APPLY_AFFILIATE, BANK_APPLY_AFFILIATE };
+const affiliateApi = { DEFAULT_AFFILIATE_CONFIG, DISCLOSURE, affiliateUrl, amazonLink, flipkartLink, cuelinksLink, inrdealsLink, cardApplyUrl, networkApplyUrl, cardwizCardPage, CARD_APPLY_AFFILIATE, BANK_APPLY_AFFILIATE };
 if (typeof module !== 'undefined' && module.exports) module.exports = affiliateApi;
 if (typeof globalThis !== 'undefined') globalThis.CardWizAffiliate = affiliateApi;
