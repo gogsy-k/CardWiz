@@ -91,7 +91,7 @@ async function createSubscription({ planId, startAt, notes, totalCount }) {
       plan_id: planId,
       total_count: totalCount || 120, // monthly=120 (10yr), yearly=10 (10yr)
       quantity: 1,
-      start_at: startAt,
+      ...(startAt ? { start_at: startAt } : {}),
       customer_notify: 1,
       notes: notes || {},
     }),
@@ -111,4 +111,14 @@ async function getSubscription(id) {
   return data;
 }
 
-module.exports = { createPaymentLink, getPaymentLink, verifyWebhookSignature, createPlan, createSubscription, getSubscription };
+// Invoices of a subscription: one per charge, with payment_id once paid.
+async function listSubscriptionInvoices(subId) {
+  const res = await fetch(`${RZP_BASE}/invoices?subscription_id=${encodeURIComponent(subId)}&count=100`, {
+    headers: { Authorization: authHeader() },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error('invoices fetch: ' + ((data.error && data.error.description) || res.status));
+  return Array.isArray(data.items) ? data.items : [];
+}
+
+module.exports = { createPaymentLink, getPaymentLink, verifyWebhookSignature, createPlan, createSubscription, getSubscription, listSubscriptionInvoices };

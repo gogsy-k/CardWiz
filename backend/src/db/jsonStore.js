@@ -206,13 +206,38 @@ async function markPaymentPaid(id, paymentId) {
 }
 
 // ---- Subscriptions (recurring + trial) ----
-async function createSubscription(userId, subId, plan) {
+async function createSubscription(userId, subId, plan, kind = 'standard') {
   load();
   const now = new Date().toISOString();
-  const s = { id: crypto.randomUUID(), userId, subId, plan, status: 'created', createdAt: now, updatedAt: now };
+  const s = { id: crypto.randomUUID(), userId, subId, plan, kind, status: 'created', createdAt: now, updatedAt: now };
   cache.subscriptions.push(s);
   persist();
   return s;
+}
+
+async function listAllSubscriptions() {
+  load();
+  return cache.subscriptions.map((s) => ({ kind: 'standard', ...s }));
+}
+
+async function setSubscriptionStatus(subId, status) {
+  load();
+  const s = cache.subscriptions.find((x) => x.subId === subId);
+  if (s) { s.status = status; s.updatedAt = new Date().toISOString(); persist(); }
+}
+
+async function countFounderSubscriptions() {
+  load();
+  return cache.subscriptions.filter((s) => s.kind === 'founder' && ['authenticated', 'active', 'pending'].includes(s.status)).length;
+}
+
+async function recordSubscriptionCharge({ userId, subId, paymentId, amount, paidAt, kind }) {
+  load();
+  if (!paymentId || cache.payments.some((p) => p.paymentId === paymentId)) return false;
+  const at = paidAt || new Date().toISOString();
+  cache.payments.push({ id: crypto.randomUUID(), userId, subId, linkId: null, paymentId, amount: Math.round(Number(amount) || 0), kind: kind || 'subscription', status: 'paid', createdAt: at, updatedAt: at });
+  persist();
+  return true;
 }
 
 async function findPendingSubscriptions(userId, limit = 5) {
@@ -1020,7 +1045,7 @@ async function getAdminStats(ownerEmails = [], range = '7d') {
 module.exports = {
   kind: 'json', init, upsertByGoogleId, findById, findByReferralCode, updatePlan, redeemPlanDays, updateEmailPrefs, listPremiumEmailUsers, listCards, replaceCards,
   createPayment, findPendingPayments, markPaymentPaid, countPaidPayments, setLifetimePremium,
-  createSubscription, findPendingSubscriptions, markSubscriptionActive,
+  createSubscription, findPendingSubscriptions, markSubscriptionActive, listAllSubscriptions, setSubscriptionStatus, countFounderSubscriptions, recordSubscriptionCharge,
   listCatalog, countCatalog, upsertCard, deleteNotInCatalog,
   listPublishedPosts, listAllPosts, getPostBySlug, getPostById, createPost, updatePost, deletePost, listTranslations,
   listAdmins, hasAdmin, addAdmin, removeAdmin,

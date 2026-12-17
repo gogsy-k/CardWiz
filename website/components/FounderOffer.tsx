@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { useAuth } from "@/contexts/AuthContext";
-import { getFounderStatus, startFounderPayment, verifyPayment, type FounderStatus } from "@/lib/payment-api";
+import { getFounderStatus, startFounderPayment, verifySubscription, type FounderStatus } from "@/lib/payment-api";
 
 type State = "idle" | "starting" | "waiting" | "done" | "error";
 
@@ -13,10 +13,11 @@ const endLabel = (iso: string) =>
   new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
 /**
- * Founders' offer: ₹99 once for Premium with no expiry, first 500 people, until the
- * end date. Shows the live seats-left count from the backend and runs the payment
- * (Razorpay payment link in a new tab, then polls /payment/verify). Hidden when the
- * offer is closed or the backend can't be reached.
+ * Founders' offer: Premium for ₹99 a year (renews yearly at ₹99), first 500 people,
+ * until the end date. Shows the live seats-left count from the backend and runs the
+ * payment (Razorpay subscription page in a new tab, then polls
+ * /payment/verify-subscription). Hidden when the offer is closed or the backend can't
+ * be reached.
  */
 export default function FounderOffer({ placement, className = "" }: { placement: "home" | "pricing"; className?: string }) {
   const { user, loading } = useAuth();
@@ -53,8 +54,8 @@ export default function FounderOffer({ placement, className = "" }: { placement:
     pollRef.current = setInterval(async () => {
       tries += 1;
       try {
-        const r = await verifyPayment();
-        if (r.status === "paid") {
+        const r = await verifySubscription();
+        if (r.status === "active") {
           if (pollRef.current) clearInterval(pollRef.current);
           track("founder_payment_success", { placement });
           setState("done");
@@ -106,11 +107,12 @@ export default function FounderOffer({ placement, className = "" }: { placement:
             <Sparkles className="h-3.5 w-3.5" /> Founders&apos; offer
           </span>
           <h2 className="mt-2 text-xl font-extrabold text-fg sm:text-2xl">
-            Premium for life, ₹{st.price} once
+            Premium for ₹{st.price} a year
           </h2>
           <p className="mt-1 text-sm text-subtle">
-            For the first {st.seatsTotal.toLocaleString("en-IN")} people only, until {endLabel(st.endsAt)}. One payment,
-            no renewals, every Premium feature.
+            For the first {st.seatsTotal.toLocaleString("en-IN")} people only, until {endLabel(st.endsAt)}. Every Premium
+            feature for ₹{st.price} a year, about ₹8 a month. Renews yearly at ₹{st.price}, cancel anytime. Not the same as
+            Pro at ₹99 a month.
           </p>
           <div className="mt-3 max-w-sm">
             <div className="h-2 overflow-hidden rounded-full bg-surface2" aria-hidden>
@@ -125,7 +127,7 @@ export default function FounderOffer({ placement, className = "" }: { placement:
         <div className={compact ? "sm:shrink-0" : ""}>
           {state === "done" ? (
             <p className="rounded-xl border border-green/40 bg-green/10 px-5 py-3 text-sm font-bold text-green">
-              Done. You have Premium for life. Thank you for backing CardWiz early.
+              Done. You have Premium for a year at the founders&apos; price. Thank you for backing CardWiz early.
             </p>
           ) : hasPremium ? (
             <p className="rounded-xl border border-green/40 bg-green/10 px-5 py-3 text-sm font-bold text-green">✓ You already have Premium</p>
@@ -135,7 +137,7 @@ export default function FounderOffer({ placement, className = "" }: { placement:
               onClick={() => track("founder_signin_gate", { placement })}
               className="block rounded-full bg-accent px-6 py-3 text-center text-sm font-bold text-onaccent hover:bg-blue"
             >
-              Sign in to claim for ₹{st.price}
+              Sign in to get it for ₹{st.price} a year
             </Link>
           ) : (
             <button
@@ -148,14 +150,14 @@ export default function FounderOffer({ placement, className = "" }: { placement:
                 ? "Opening payment…"
                 : state === "waiting"
                   ? "Waiting for payment…"
-                  : `Claim Premium for life, ₹${st.price}`}
+                  : `Get Premium for ₹${st.price} a year`}
             </button>
           )}
           {state === "waiting" && (
             <p className="mt-2 text-xs text-muted">Finish paying in the new tab. This updates on its own once Razorpay confirms.</p>
           )}
           {err && <p className="mt-2 text-xs text-pink">{err}</p>}
-          <p className="mt-2 text-[11px] text-muted">Secure payment by Razorpay. UPI, cards and net banking.</p>
+          <p className="mt-2 text-[11px] text-muted">Secure payment by Razorpay with UPI AutoPay or a card. ₹{st.price} today, then once a year.</p>
         </div>
       </div>
     </section>

@@ -54,6 +54,10 @@ const subscriptions = {
   create: (...a) => driver.createSubscription(...a),
   findPending: (...a) => driver.findPendingSubscriptions(...a),
   markActive: (...a) => driver.markSubscriptionActive(...a),
+  listAll: (...a) => driver.listAllSubscriptions(...a),
+  setStatus: (...a) => driver.setSubscriptionStatus(...a),
+  countFounder: (...a) => driver.countFounderSubscriptions(...a),
+  recordCharge: (...a) => driver.recordSubscriptionCharge(...a),
 };
 
 const catalog = {

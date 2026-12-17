@@ -70,8 +70,8 @@ export default function HowWeMakeMoney() {
             <Link href="/pricing">Plans &amp; Pricing</Link>.
           </li>
           <li>
-            Founders&apos; offer: until 31 January 2027, the first 500 people can get Premium for life for a single
-            payment of ₹99. No renewals.
+            Founders&apos; offer: until 31 January 2027, the first 500 people can get Premium for ₹99 a year
+            (renews yearly at ₹99, cancel anytime).
           </li>
           <li>Everything you need to choose a card stays free.</li>
         </ul>

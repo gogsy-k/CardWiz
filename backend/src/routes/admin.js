@@ -132,6 +132,8 @@ router.delete('/posts/:id', requireAdmin, async (req, res) => {
 // ---------- Admin allowlist (super-admin only) ----------
 router.get('/stats', requireAdmin, async (req, res) => {
   try {
+    // Pick up any new subscription renewals in the background (throttled).
+    require('../services/payment-sync').syncSoon();
     const admins = await db.admins.list();
     const excludeEmails = [...config.superAdminEmails, ...admins.map((a) => a.email)];
     const range = typeof req.query.range === 'string' ? req.query.range : '7d';
@@ -199,6 +201,16 @@ router.get('/guests/:vid/timeline', requireAdmin, async (req, res) => {
   } catch (err) {
     console.error('[admin/guest-timeline]', err.message);
     res.status(502).json({ error: 'Guest timeline fetch failed' });
+  }
+});
+
+// Save every subscription charge/renewal from Razorpay now and report what was added.
+router.post('/payments/sync', requireAdmin, async (req, res) => {
+  try {
+    res.json(await require('../services/payment-sync').syncSubscriptionCharges());
+  } catch (err) {
+    console.error('[admin/payments/sync]', err.message);
+    res.status(502).json({ error: 'Sync failed: ' + err.message });
   }
 });
 

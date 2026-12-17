@@ -64,6 +64,8 @@ async function init(databaseUrl) {
       updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
     );
     ALTER TABLE payments ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'premium';
+    ALTER TABLE payments ADD COLUMN IF NOT EXISTS rzp_sub_id TEXT;
+    CREATE INDEX IF NOT EXISTS payments_rzp_payment_idx ON payments (rzp_payment_id);
   `);
 
   // Subscriptions — recurring billing (monthly/yearly + free trial).
@@ -77,6 +79,8 @@ async function init(databaseUrl) {
       created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
       updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
     );
+    ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'standard';
+    ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS last_synced_at TIMESTAMPTZ;
   `);
 
   // Card catalog — centralized, backend se update hota hai (no extension redeploy).
@@ -502,19 +506,53 @@ async function markPaymentPaid(id, paymentId) {
 }
 
 // ---- Subscriptions (recurring + trial) ----
-async function createSubscription(userId, subId, plan) {
+function rowToSub(r) {
+  return { id: r.id, userId: r.user_id, subId: r.rzp_sub_id, plan: r.plan, kind: r.kind || 'standard', status: r.status, createdAt: r.created_at };
+}
+
+async function createSubscription(userId, subId, plan, kind = 'standard') {
   const res = await pool.query(
-    'INSERT INTO subscriptions (user_id, rzp_sub_id, plan) VALUES ($1,$2,$3) RETURNING *',
-    [userId, subId, plan]);
-  const r = res.rows[0];
-  return { id: r.id, userId: r.user_id, subId: r.rzp_sub_id, plan: r.plan, status: r.status, createdAt: r.created_at };
+    'INSERT INTO subscriptions (user_id, rzp_sub_id, plan, kind) VALUES ($1,$2,$3,$4) RETURNING *',
+    [userId, subId, plan, kind]);
+  return rowToSub(res.rows[0]);
+}
+
+// Every subscription we ever created (for syncing charges from Razorpay).
+async function listAllSubscriptions() {
+  const res = await pool.query('SELECT * FROM subscriptions ORDER BY created_at ASC');
+  return res.rows.map(rowToSub);
+}
+
+async function setSubscriptionStatus(subId, status) {
+  await pool.query(
+    'UPDATE subscriptions SET status=$2, last_synced_at=now(), updated_at=now() WHERE rzp_sub_id=$1',
+    [subId, String(status || 'created').slice(0, 32)]);
+}
+
+// Founder subscriptions that took a seat (card/UPI mandate done or charging).
+async function countFounderSubscriptions() {
+  const res = await pool.query(
+    "SELECT count(*)::int AS n FROM subscriptions WHERE kind='founder' AND status IN ('authenticated','active','pending')");
+  return res.rows[0].n;
+}
+
+// One renewal/charge of a subscription, saved once per Razorpay payment id.
+async function recordSubscriptionCharge({ userId, subId, paymentId, amount, paidAt, kind }) {
+  if (!paymentId) return false;
+  const res = await pool.query(
+    `INSERT INTO payments (user_id, rzp_sub_id, rzp_payment_id, amount, kind, status, created_at, updated_at)
+     SELECT $1, $2, $3, $4, $5, 'paid', COALESCE($6::timestamptz, now()), now()
+      WHERE NOT EXISTS (SELECT 1 FROM payments WHERE rzp_payment_id = $3)
+     RETURNING id`,
+    [userId, subId, paymentId, Math.round(Number(amount) || 0), kind || 'subscription', paidAt || null]);
+  return res.rowCount > 0;
 }
 
 async function findPendingSubscriptions(userId, limit = 5) {
   const res = await pool.query(
     "SELECT * FROM subscriptions WHERE user_id=$1 AND status='created' ORDER BY created_at DESC LIMIT $2",
     [userId, limit]);
-  return res.rows.map((r) => ({ id: r.id, userId: r.user_id, subId: r.rzp_sub_id, plan: r.plan, status: r.status, createdAt: r.created_at }));
+  return res.rows.map(rowToSub);
 }
 
 async function markSubscriptionActive(subId) {
@@ -1362,7 +1400,7 @@ async function getAdminStats(ownerEmails = [], range = '7d') {
        LIMIT 20`
     ),
     pool.query(
-      `SELECT p.id, p.amount, p.status, p.rzp_payment_id, p.created_at, u.email
+      `SELECT p.id, p.amount, p.status, p.kind, p.rzp_payment_id, p.created_at, u.email
        FROM payments p
        LEFT JOIN users u ON u.id = p.user_id
        ORDER BY p.created_at DESC
@@ -1589,6 +1627,7 @@ async function getAdminStats(ownerEmails = [], range = '7d') {
         isOwner: m.isOwner,
         amountInr: Math.round(Number(r.amount || 0) / 100),
         status: r.status,
+        kind: r.kind || 'premium',
         rzpPaymentId: r.rzp_payment_id || '',
         createdAt: r.created_at,
       };
@@ -1612,7 +1651,7 @@ async function getAdminStats(ownerEmails = [], range = '7d') {
 module.exports = {
   kind: 'postgres', init, upsertByGoogleId, findById, findByReferralCode, updatePlan, redeemPlanDays, updateEmailPrefs, listPremiumEmailUsers, listCards, replaceCards,
   createPayment, findPendingPayments, markPaymentPaid, countPaidPayments, setLifetimePremium,
-  createSubscription, findPendingSubscriptions, markSubscriptionActive,
+  createSubscription, findPendingSubscriptions, markSubscriptionActive, listAllSubscriptions, setSubscriptionStatus, countFounderSubscriptions, recordSubscriptionCharge,
   listCatalog, countCatalog, upsertCard, deleteNotInCatalog,
   listPublishedPosts, listAllPosts, getPostBySlug, getPostById, createPost, updatePost, deletePost, listTranslations,
   listAdmins, hasAdmin, addAdmin, removeAdmin,
