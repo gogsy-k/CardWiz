@@ -5,7 +5,8 @@ import { useEffect } from "react";
 import { FileText, ScanSearch, BadgeIndianRupee, ShieldCheck, Lock, Trash2, ArrowRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { track } from "@/lib/analytics";
-import StatementCheck from "@/components/StatementCheck";
+import { STATEMENT_BANKS } from "@/lib/statement-banks";
+import StatementCheckBox from "@/components/StatementCheckBox";
 import IconTile from "@/components/IconTile";
 
 const STEPS = [
@@ -85,23 +86,7 @@ export default function StatementCheckLanding({ faqs }: { faqs: { q: string; a: 
           </p>
 
           <div className="mt-7" id="check">
-            {user ? (
-              <StatementCheck />
-            ) : (
-              <div className="cw-card rounded-2xl p-6">
-                <div className="text-lg font-black">Check your statement in 30 seconds</div>
-                <p className="mt-1 text-sm text-subtle">
-                  Sign in with Google so we can keep your free check to you. No card number, CVV or bank login, ever.
-                </p>
-                <Link
-                  href="/sign-in?next=/statement-check%23check"
-                  onClick={() => track("statement_landing_signin_click", {})}
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-bold text-onaccent transition-colors hover:bg-blue"
-                >
-                  Sign in and upload <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-            )}
+            <StatementCheckBox returnPath="/statement-check" />
           </div>
 
           <ul className="mt-6 grid gap-2 text-sm text-subtle sm:grid-cols-3">
@@ -147,6 +132,24 @@ export default function StatementCheckLanding({ faqs }: { faqs: { q: string; a: 
           <Link href="/which-card" className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-accent hover:underline">
             Try it without installing <ArrowRight className="h-4 w-4" />
           </Link>
+        </div>
+      </section>
+
+      <section className="mt-16">
+        <h2 className="text-xl font-extrabold tracking-tight">Statement analyzers by bank</h2>
+        <p className="mt-1 text-sm text-subtle">
+          Bank-specific PDF password guidance and card rankings for top Indian issuers.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2.5">
+          {STATEMENT_BANKS.map((b) => (
+            <Link
+              key={b.slug}
+              href={`/statement-check/${b.slug}`}
+              className="rounded-lg border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-subtle hover:border-accent hover:text-fg"
+            >
+              {b.displayName} statement analyzer
+            </Link>
+          ))}
         </div>
       </section>
 

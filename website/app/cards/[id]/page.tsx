@@ -18,6 +18,7 @@ import JsonLd from "@/components/JsonLd";
 import TrackedLink from "@/components/TrackedLink";
 import { cardApplyUrl } from "@/lib/affiliate";
 import { COMPARE_PAIRS, pairToSlug } from "@/lib/compare";
+import { STATEMENT_BANKS } from "@/lib/statement-banks";
 import { cardSummary, cardRanks, cardTitle, cardRivals, cardFit } from "@/lib/card-answers";
 import CardSpendCheck from "@/components/CardSpendCheck";
 import ApplyLink from "@/components/ApplyLink";
@@ -63,6 +64,7 @@ export default async function CardDetail(props: PageProps<"/cards/[id]">) {
     .slice(0, 4);
 
   const summary = cardSummary(card);
+  const statementBank = card.cardType !== "debit" ? STATEMENT_BANKS.find((b) => b.bankName === card.bank) : undefined;
   const ranks = cardRanks(card, all);
   const rivals = cardRivals(card, all);
   const fit = cardFit(card);
@@ -188,6 +190,14 @@ export default async function CardDetail(props: PageProps<"/cards/[id]">) {
         {summary.bestFor.length > 0 && (
           <p className="mt-2 text-sm text-subtle">
             <span className="font-semibold text-fg">Best for:</span> {summary.bestFor.join(", ")}
+          </p>
+        )}
+        {statementBank && (
+          <p className="mt-2 text-xs text-subtle">
+            Have a {statementBank.shortName} card?{" "}
+            <Link href={`/statement-check/${statementBank.slug}`} className="font-bold text-accent hover:underline">
+              Check your {statementBank.shortName} statement PDF →
+            </Link>
           </p>
         )}
       </section>

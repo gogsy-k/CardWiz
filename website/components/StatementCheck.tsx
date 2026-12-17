@@ -8,8 +8,8 @@ import { useLang } from "@/contexts/LangContext";
 import PartnerOffers from "@/components/PartnerOffers";
 import { track } from "@/lib/analytics";
 import { getCards, prettyCategory, type Card } from "@/lib/cards";
+import { BACKEND_URL } from "@/lib/api";
 import { previewStatementPdf, type StatementPreview } from "@/lib/upload-api";
-import { cardApplyUrl } from "@/lib/affiliate";
 import ApplyLink from "@/components/ApplyLink";
 
 const fmt = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
@@ -19,7 +19,7 @@ const fmt = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
  * statement PDF and see what the card earned vs the best single card for the
  * same spends. Import and monthly tracking stay Premium.
  */
-export default function StatementCheck() {
+export default function StatementCheck({ preferredBank }: { preferredBank?: string } = {}) {
   const { t } = useLang();
   const [cards, setCards] = useState<Card[]>([]);
   const [cardId, setCardId] = useState("");
@@ -33,6 +33,8 @@ export default function StatementCheck() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    // Wake the Render backend while the user selects their card and PDF.
+    fetch(`${BACKEND_URL}/health`, { method: "GET" }).catch(() => {});
     getCards()
       .then((list) =>
         setCards(
@@ -91,6 +93,8 @@ export default function StatementCheck() {
         setError(t("sc_limit"));
       } else if (m === "no_transactions") {
         setError(t("sc_none"));
+      } else if (/failed to fetch|load failed|networkerror|aborted/i.test(m)) {
+        setError("Server is waking up — please tap check again in a few seconds.");
       } else {
         setError(m);
       }
@@ -137,23 +141,15 @@ export default function StatementCheck() {
                 <div className="text-xs text-subtle">
                   {fmt(best.monthlyReward)}/mo · {fmt(best.netYearly)}/yr {t("sc_res_net")}
                 </div>
-                {!optimal && best.bank && cardApplyUrl(best.bank, best.cardId) && (
-                  <a
-                    href={cardApplyUrl(best.bank, best.cardId)!}
-                    target="_blank"
-                    rel="noopener noreferrer sponsored"
-                    onClick={() =>
-                      track("affiliate_outbound_click", {
-                        partner: "inrdeals",
-                        placement: "statement_check_best",
-                        cardId: best.cardId,
-                        missedYearly: result.missedYearly ?? -1,
-                      })
-                    }
+                {!optimal && best.bank && (
+                  <ApplyLink
+                    bank={best.bank}
+                    cardId={best.cardId}
+                    placement="statement_check_best"
                     className="mt-2 inline-block rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-onaccent hover:bg-blue"
                   >
                     {t("sc_apply")}
-                  </a>
+                  </ApplyLink>
                 )}
               </div>
             )}
@@ -269,9 +265,28 @@ export default function StatementCheck() {
           className="mt-1.5 w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-accent"
         >
           <option value="">{t("sc_card_none")}</option>
-          {cards.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
+          {preferredBank ? (
+            <>
+              <optgroup label={`${preferredBank} cards`}>
+                {cards
+                  .filter((c) => c.bank === preferredBank)
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+              </optgroup>
+              <optgroup label="Other banks">
+                {cards
+                  .filter((c) => c.bank !== preferredBank)
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+              </optgroup>
+            </>
+          ) : (
+            cards.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))
+          )}
         </select>
       </div>
 

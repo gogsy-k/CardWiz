@@ -28,6 +28,7 @@ export default function Footer() {
         <div>
           <h3 className="text-xs font-bold uppercase tracking-wider text-muted">Free Tools</h3>
           <ul className="mt-3 space-y-2 text-sm">
+            <li><Link href="/statement-check" className="text-subtle hover:text-fg">Credit Card Statement Check</Link></li>
             <li><Link href="/which-card" className="text-subtle hover:text-fg">Which Card Should I Use?</Link></li>
             <li><Link href="/audit" className="text-subtle hover:text-fg">Portfolio Savings Audit</Link></li>
             <li><Link href="/lounge-checker" className="text-subtle hover:text-fg">2026 Lounge Spend Checker</Link></li>
