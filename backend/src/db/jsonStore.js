@@ -715,13 +715,134 @@ async function recordAnalyticsEvent(entry = {}) {
     device: String(entry.device || 'unknown').slice(0, 32),
     country: String(entry.country || 'XX').toUpperCase().slice(0, 8),
     params: entry.params && typeof entry.params === 'object' ? entry.params : {},
-    createdAt: new Date().toISOString(),
+    visitorId: String(entry.visitorId || '').slice(0, 96),
+    userId: entry.userId ? String(entry.userId) : null,
+    createdAt: jsonClientTs(entry.clientTs) || new Date().toISOString(),
   });
-  if (cache.analyticsEvents.length > 5000) {
-    cache.analyticsEvents = cache.analyticsEvents.slice(-5000);
+  const ev = cache.analyticsEvents[cache.analyticsEvents.length - 1];
+  if (ev.visitorId) {
+    if (!cache.guests || typeof cache.guests !== 'object') cache.guests = {};
+    const g = cache.guests[ev.visitorId];
+    if (!g) {
+      cache.guests[ev.visitorId] = {
+        visitorId: ev.visitorId, firstSeen: ev.createdAt, lastSeen: ev.createdAt, firstPath: ev.path,
+        firstReferrer: ev.referrer, firstUtm: ev.utmSource, country: ev.country, device: ev.device,
+        visits: 1, lastSessionId: ev.sessionId, eventsCount: 1, userId: ev.userId || null,
+        mergedAt: ev.userId ? ev.createdAt : null,
+      };
+    } else {
+      g.lastSeen = ev.createdAt;
+      g.eventsCount += 1;
+      if (g.lastSessionId !== ev.sessionId) { g.visits += 1; g.lastSessionId = ev.sessionId; }
+      g.country = ev.country; g.device = ev.device;
+      if (!g.userId && ev.userId) { g.userId = ev.userId; g.mergedAt = ev.createdAt; }
+    }
+  }
+  if (ev.userId) {
+    for (const e of cache.analyticsEvents) {
+      if (e.userId) continue;
+      if ((ev.visitorId && e.visitorId === ev.visitorId) || (ev.sessionId && e.sessionId === ev.sessionId)) e.userId = ev.userId;
+    }
+  }
+  // Local dev store only; production (Postgres) keeps every event.
+  if (cache.analyticsEvents.length > 50000) {
+    cache.analyticsEvents = cache.analyticsEvents.slice(-50000);
   }
   persist();
   return true;
+}
+
+function jsonClientTs(v) {
+  if (!v) return null;
+  const t = new Date(v).getTime();
+  if (Number.isNaN(t)) return null;
+  const now = Date.now();
+  if (t > now + 60_000 || t < now - 7 * 86_400_000) return null;
+  return new Date(t).toISOString();
+}
+
+function jsonEventOut(e) {
+  load();
+  const u = e.userId ? cache.users.find((x) => x.id === e.userId) : null;
+  return { visitorId: '', userId: null, ...e, userEmail: u ? u.email : null };
+}
+
+async function listAnalyticsEvents({ limit = 200, before = null, userId = null, visitorId = null, eventName = null } = {}) {
+  load();
+  const lim = Math.max(1, Math.min(1000, Number(limit) || 200));
+  return [...(cache.analyticsEvents || [])]
+    .filter((e) => (!before || e.createdAt < before)
+      && (!userId || e.userId === String(userId))
+      && (!visitorId || e.visitorId === String(visitorId))
+      && (!eventName || e.eventName === eventName))
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
+    .slice(0, lim)
+    .map(jsonEventOut);
+}
+
+function jsonGuestOut(g) {
+  const u = g.userId ? cache.users.find((x) => x.id === g.userId) : null;
+  const { lastSessionId, ...rest } = g;
+  return { ...rest, userEmail: u ? u.email : null };
+}
+
+async function listGuestsForAdmin({ limit = 500, includeMerged = false } = {}) {
+  load();
+  return Object.values(cache.guests || {})
+    .filter((g) => includeMerged || !g.userId)
+    .sort((a, b) => (a.lastSeen < b.lastSeen ? 1 : -1))
+    .slice(0, Math.max(1, Math.min(5000, Number(limit) || 500)))
+    .map(jsonGuestOut);
+}
+
+async function getGuestTimeline(visitorId) {
+  load();
+  const g = (cache.guests || {})[String(visitorId)];
+  if (!g) return null;
+  const events = (cache.analyticsEvents || [])
+    .filter((e) => e.visitorId === g.visitorId)
+    .map(jsonEventOut)
+    .sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1));
+  return { guest: jsonGuestOut(g), events };
+}
+
+async function listUsersForAdmin() {
+  load();
+  return [...cache.users]
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
+    .map((u) => {
+      const evs = (cache.analyticsEvents || []).filter((e) => e.userId === u.id);
+      return {
+        id: u.id, email: u.email, name: u.name || '', plan: u.plan,
+        cardsCount: (cache.cardsByUser[u.id] || []).length,
+        eventsCount: evs.length,
+        lastEventAt: evs.length ? evs[evs.length - 1].createdAt : null,
+        emailReports: Boolean(u.emailReports),
+        createdAt: u.createdAt, updatedAt: u.updatedAt,
+      };
+    });
+}
+
+async function getUserTimeline(userId) {
+  load();
+  const u = cache.users.find((x) => x.id === String(userId));
+  if (!u) return null;
+  const created = new Date(u.createdAt).getTime();
+  const sids = new Set(
+    (cache.analyticsEvents || [])
+      .filter((e) => !e.userId && e.sessionId && ['signin', 'signin_success'].includes(e.eventName)
+        && Math.abs(new Date(e.createdAt).getTime() - created) <= 3 * 60_000)
+      .map((e) => e.sessionId)
+  );
+  const events = (cache.analyticsEvents || [])
+    .filter((e) => e.userId === u.id || (!e.userId && sids.has(e.sessionId)))
+    .map((e) => ({ ...jsonEventOut(e), matchedBy: e.userId === u.id ? 'user' : 'signup_time' }))
+    .sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1));
+  return {
+    user: { id: u.id, email: u.email, name: u.name || '', plan: u.plan, createdAt: u.createdAt, updatedAt: u.updatedAt },
+    signupSessionCount: sids.size,
+    events,
+  };
 }
 
 async function getAdminStats(ownerEmails = [], range = '7d') {
@@ -817,8 +938,7 @@ async function getAdminStats(ownerEmails = [], range = '7d') {
     const email = String(emailRaw || '');
     const isOwner = owners.has(email.toLowerCase());
     if (!email) return { label: '—', isOwner: false };
-    const [local = '', domain = ''] = email.split('@');
-    return { label: isOwner ? email : `${local.slice(0, 3)}***@${domain}`, isOwner };
+    return { label: email, isOwner };
   };
 
   const payments = cache.payments || [];
@@ -881,7 +1001,7 @@ async function getAdminStats(ownerEmails = [], range = '7d') {
     countries,
     devices,
     topEvents,
-    recentEvents: [...(cache.analyticsEvents || [])].reverse().slice(0, 30),
+    recentEvents: [...(cache.analyticsEvents || [])].reverse().slice(0, 100).map(jsonEventOut),
     recentPayments: [...payments].reverse().slice(0, 12).map((p) => {
       const u = users.find((x) => x.id === p.userId);
       const m = maskEmail(u ? u.email : '');
@@ -906,4 +1026,5 @@ module.exports = {
   createNotification, listNotifications, markAllNotificationsRead,
   listUserIdsWithCard, addCardChange, listCardChanges,
   addLaunchSubscriber, countLaunchSubscribers, recordAnalyticsEvent, getAdminStats,
+  listAnalyticsEvents, listUsersForAdmin, getUserTimeline, listGuestsForAdmin, getGuestTimeline,
 };

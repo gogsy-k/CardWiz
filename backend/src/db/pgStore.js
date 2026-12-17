@@ -293,6 +293,32 @@ async function init(databaseUrl) {
     CREATE INDEX IF NOT EXISTS analytics_events_created_idx ON analytics_events (created_at DESC);
     CREATE INDEX IF NOT EXISTS analytics_events_event_created_idx ON analytics_events (event_name, created_at DESC);
     CREATE INDEX IF NOT EXISTS analytics_events_session_idx ON analytics_events (session_id, created_at DESC);
+    ALTER TABLE analytics_events ADD COLUMN IF NOT EXISTS user_id TEXT;
+    ALTER TABLE analytics_events ADD COLUMN IF NOT EXISTS visitor_id TEXT NOT NULL DEFAULT '';
+    CREATE INDEX IF NOT EXISTS analytics_events_user_idx ON analytics_events (user_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS analytics_events_visitor_idx ON analytics_events (visitor_id, created_at DESC);
+  `);
+
+  // Guest records: one row per browser (guest id kept in the visitor's localStorage), so a
+  // returning guest is recognised. When the guest signs in it is merged into the account.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS guests (
+      visitor_id      TEXT PRIMARY KEY,
+      first_seen      TIMESTAMPTZ NOT NULL DEFAULT now(),
+      last_seen       TIMESTAMPTZ NOT NULL DEFAULT now(),
+      first_path      TEXT NOT NULL DEFAULT '/',
+      first_referrer  TEXT NOT NULL DEFAULT '',
+      first_utm       TEXT NOT NULL DEFAULT '',
+      country         TEXT NOT NULL DEFAULT 'XX',
+      device          TEXT NOT NULL DEFAULT 'unknown',
+      visits          INT NOT NULL DEFAULT 1,
+      last_session_id TEXT NOT NULL DEFAULT '',
+      events_count    INT NOT NULL DEFAULT 0,
+      user_id         TEXT,
+      merged_at       TIMESTAMPTZ
+    );
+    CREATE INDEX IF NOT EXISTS guests_last_seen_idx ON guests (last_seen DESC);
+    CREATE INDEX IF NOT EXISTS guests_user_idx ON guests (user_id);
   `);
 }
 
@@ -1039,6 +1065,8 @@ async function recordAnalyticsEvent(entry = {}) {
   if (!eventName) return false;
   const pathVal = String(entry.path || '/').slice(0, 240);
   const sessionId = String(entry.sessionId || '').slice(0, 96);
+  const visitorId = String(entry.visitorId || '').slice(0, 96);
+  const userId = entry.userId ? String(entry.userId).slice(0, 64) : null;
   const referrer = String(entry.referrer || '').slice(0, 240);
   const utm = entry.utm && typeof entry.utm === 'object' ? entry.utm : {};
   const utmSource = String(utm.source || utm.utm_source || '').slice(0, 64);
@@ -1047,13 +1075,214 @@ async function recordAnalyticsEvent(entry = {}) {
   const device = String(entry.device || 'unknown').slice(0, 32);
   const country = String(entry.country || 'XX').toUpperCase().slice(0, 8);
   const params = entry.params && typeof entry.params === 'object' ? entry.params : {};
+  const createdAt = validClientTs(entry.clientTs);
   await pool.query(
     `INSERT INTO analytics_events
-       (event_name, path, session_id, referrer, utm_source, utm_medium, utm_campaign, device, country, params)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb)`,
-    [eventName, pathVal, sessionId, referrer, utmSource, utmMedium, utmCampaign, device, country, JSON.stringify(params)]
+       (event_name, path, session_id, referrer, utm_source, utm_medium, utm_campaign, device, country, params, user_id, visitor_id, created_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, $12, COALESCE($13::timestamptz, now()))`,
+    [eventName, pathVal, sessionId, referrer, utmSource, utmMedium, utmCampaign, device, country, JSON.stringify(params), userId, visitorId, createdAt]
   );
+  if (visitorId) {
+    await pool.query(
+      `INSERT INTO guests (visitor_id, first_path, first_referrer, first_utm, country, device, last_session_id, events_count, user_id, merged_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 1, $8, CASE WHEN $8::text IS NULL THEN NULL ELSE now() END)
+       ON CONFLICT (visitor_id) DO UPDATE SET
+         last_seen = now(),
+         events_count = guests.events_count + 1,
+         visits = guests.visits + CASE WHEN guests.last_session_id <> EXCLUDED.last_session_id THEN 1 ELSE 0 END,
+         last_session_id = EXCLUDED.last_session_id,
+         country = EXCLUDED.country,
+         device = EXCLUDED.device,
+         user_id = COALESCE(guests.user_id, EXCLUDED.user_id),
+         merged_at = COALESCE(guests.merged_at, EXCLUDED.merged_at)`,
+      [visitorId, pathVal, referrer, utmSource, country, device, sessionId, userId]
+    );
+  }
+  // A signed-in event ties this visitor's and this session's earlier guest events to the user.
+  if (userId && (visitorId || sessionId)) {
+    await pool.query(
+      `UPDATE analytics_events SET user_id = $1
+        WHERE user_id IS NULL
+          AND ((visitor_id <> '' AND visitor_id = $2) OR (session_id <> '' AND session_id = $3))`,
+      [userId, visitorId, sessionId]
+    );
+  }
   return true;
+}
+
+// Client timestamp, for events re-sent after a failed delivery: accept only the last 7 days.
+function validClientTs(v) {
+  if (!v) return null;
+  const d = new Date(v);
+  const t = d.getTime();
+  if (Number.isNaN(t)) return null;
+  const now = Date.now();
+  if (t > now + 60_000 || t < now - 7 * 86_400_000) return null;
+  return d.toISOString();
+}
+
+function rowToEvent(r) {
+  return {
+    id: r.id,
+    eventName: r.event_name,
+    path: r.path,
+    country: r.country,
+    device: r.device,
+    referrer: r.referrer,
+    utmSource: r.utm_source,
+    sessionId: r.session_id,
+    visitorId: r.visitor_id || '',
+    userId: r.user_id || null,
+    userEmail: r.user_email || null,
+    params: r.params || {},
+    createdAt: r.created_at,
+  };
+}
+
+// Paged event log for admin, newest first. Filters: userId, visitorId, eventName, before (ISO).
+async function listAnalyticsEvents({ limit = 200, before = null, userId = null, visitorId = null, eventName = null } = {}) {
+  const lim = Math.max(1, Math.min(1000, Number(limit) || 200));
+  const where = [];
+  const args = [];
+  if (before) { args.push(before); where.push(`e.created_at < $${args.length}::timestamptz`); }
+  if (userId) { args.push(String(userId)); where.push(`e.user_id = $${args.length}`); }
+  if (visitorId) { args.push(String(visitorId)); where.push(`e.visitor_id = $${args.length}`); }
+  if (eventName) { args.push(String(eventName)); where.push(`e.event_name = $${args.length}`); }
+  args.push(lim);
+  const res = await pool.query(
+    `SELECT e.*, u.email AS user_email
+       FROM analytics_events e
+       LEFT JOIN users u ON u.id::text = e.user_id
+      ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
+      ORDER BY e.created_at DESC
+      LIMIT $${args.length}`,
+    args
+  );
+  return res.rows.map(rowToEvent);
+}
+
+// Guests (not signed in, or signed in later), newest activity first.
+async function listGuestsForAdmin({ limit = 500, includeMerged = false } = {}) {
+  const lim = Math.max(1, Math.min(5000, Number(limit) || 500));
+  const res = await pool.query(
+    `SELECT g.*, u.email AS user_email
+       FROM guests g
+       LEFT JOIN users u ON u.id::text = g.user_id
+      ${includeMerged ? '' : 'WHERE g.user_id IS NULL'}
+      ORDER BY g.last_seen DESC
+      LIMIT $1`,
+    [lim]
+  );
+  return res.rows.map((r) => ({
+    visitorId: r.visitor_id,
+    firstSeen: r.first_seen,
+    lastSeen: r.last_seen,
+    firstPath: r.first_path,
+    firstReferrer: r.first_referrer,
+    firstUtm: r.first_utm,
+    country: r.country,
+    device: r.device,
+    visits: r.visits,
+    eventsCount: r.events_count,
+    userId: r.user_id || null,
+    userEmail: r.user_email || null,
+    mergedAt: r.merged_at || null,
+  }));
+}
+
+async function getGuestTimeline(visitorId, { limit = 2000 } = {}) {
+  const g = await pool.query(`SELECT g.*, u.email AS user_email FROM guests g LEFT JOIN users u ON u.id::text = g.user_id WHERE g.visitor_id = $1`, [String(visitorId)]);
+  if (!g.rows[0]) return null;
+  const lim = Math.max(1, Math.min(5000, Number(limit) || 2000));
+  const ev = await pool.query(
+    `SELECT e.*, u.email AS user_email FROM analytics_events e
+       LEFT JOIN users u ON u.id::text = e.user_id
+      WHERE e.visitor_id = $1 ORDER BY e.created_at ASC LIMIT $2`,
+    [String(visitorId), lim]
+  );
+  const r = g.rows[0];
+  return {
+    guest: {
+      visitorId: r.visitor_id, firstSeen: r.first_seen, lastSeen: r.last_seen, firstPath: r.first_path,
+      firstReferrer: r.first_referrer, firstUtm: r.first_utm, country: r.country, device: r.device,
+      visits: r.visits, eventsCount: r.events_count, userId: r.user_id || null, userEmail: r.user_email || null,
+      mergedAt: r.merged_at || null,
+    },
+    events: ev.rows.map(rowToEvent),
+  };
+}
+
+// Every user with full email (admin only) and how many events they have.
+async function listUsersForAdmin() {
+  const res = await pool.query(
+    `SELECT u.id, u.email, u.name, u.plan, u.email_reports, u.created_at, u.updated_at,
+            COALESCE(c.cnt, 0)::int AS cards_count,
+            COALESCE(ev.cnt, 0)::int AS events_count,
+            ev.last_at AS last_event_at
+       FROM users u
+       LEFT JOIN (SELECT user_id, COUNT(*)::int AS cnt FROM cards GROUP BY user_id) c ON c.user_id = u.id
+       LEFT JOIN (SELECT user_id, COUNT(*)::int AS cnt, MAX(created_at) AS last_at
+                    FROM analytics_events WHERE user_id IS NOT NULL GROUP BY user_id) ev ON ev.user_id = u.id::text
+      ORDER BY u.created_at DESC`
+  );
+  return res.rows.map((r) => ({
+    id: r.id,
+    email: r.email,
+    name: r.name || '',
+    plan: r.plan,
+    cardsCount: r.cards_count || 0,
+    eventsCount: r.events_count || 0,
+    lastEventAt: r.last_event_at || null,
+    emailReports: Boolean(r.email_reports),
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+  }));
+}
+
+// One user's whole journey: events tied to them, plus, for sign-ups made before events
+// carried a user, the browser session whose sign-in happened when the account was made
+// (marked matchedBy: 'signup_time').
+async function getUserTimeline(userId, { limit = 2000 } = {}) {
+  const uRes = await pool.query(
+    `SELECT id, email, name, plan, created_at, updated_at FROM users WHERE id::text = $1`,
+    [String(userId)]
+  );
+  const user = uRes.rows[0];
+  if (!user) return null;
+  const lim = Math.max(1, Math.min(5000, Number(limit) || 2000));
+  const linked = await pool.query(
+    `SELECT e.* FROM analytics_events e WHERE e.user_id = $1 ORDER BY e.created_at ASC LIMIT $2`,
+    [String(user.id), lim]
+  );
+  let events = linked.rows.map((r) => ({ ...rowToEvent(r), matchedBy: 'user' }));
+
+  const signupSessions = await pool.query(
+    `SELECT DISTINCT session_id FROM analytics_events
+      WHERE event_name IN ('signin', 'signin_success')
+        AND session_id <> ''
+        AND user_id IS NULL
+        AND created_at BETWEEN ($1::timestamptz - interval '3 minutes') AND ($1::timestamptz + interval '3 minutes')`,
+    [user.created_at]
+  );
+  const sids = signupSessions.rows.map((r) => r.session_id);
+  if (sids.length > 0) {
+    const extra = await pool.query(
+      `SELECT e.* FROM analytics_events e
+        WHERE e.session_id = ANY($1::text[]) AND e.user_id IS NULL
+        ORDER BY e.created_at ASC LIMIT $2`,
+      [sids, lim]
+    );
+    events = events.concat(extra.rows.map((r) => ({ ...rowToEvent(r), matchedBy: 'signup_time' })));
+    events.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+  }
+  return {
+    user: {
+      id: user.id, email: user.email, name: user.name || '', plan: user.plan,
+      createdAt: user.created_at, updatedAt: user.updated_at,
+    },
+    signupSessionCount: sids.length,
+    events,
+  };
 }
 
 async function getAdminStats(ownerEmails = [], range = '7d') {
@@ -1241,10 +1470,12 @@ async function getAdminStats(ownerEmails = [], range = '7d') {
       [sinceIso]
     ),
     pool.query(
-      `SELECT id, event_name, path, country, device, referrer, utm_source, session_id, params, created_at
-       FROM analytics_events
-       ORDER BY created_at DESC
-       LIMIT 30`
+      `SELECT e.id, e.event_name, e.path, e.country, e.device, e.referrer, e.utm_source, e.session_id,
+              e.visitor_id, e.user_id, u.email AS user_email, e.params, e.created_at
+       FROM analytics_events e
+       LEFT JOIN users u ON u.id::text = e.user_id
+       ORDER BY e.created_at DESC
+       LIMIT 100`
     ),
   ]);
 
@@ -1269,8 +1500,7 @@ async function getAdminStats(ownerEmails = [], range = '7d') {
     const email = String(rawEmail || '');
     const isOwner = owners.includes(email.toLowerCase());
     if (!email) return { label: '—', isOwner: false };
-    const [local = '', domain = ''] = email.split('@');
-    return { label: isOwner ? email : `${local.slice(0, 3)}***@${domain}`, isOwner };
+    return { label: email, isOwner };
   };
 
   const u = userAgg.rows[0] || {};
@@ -1336,18 +1566,7 @@ async function getAdminStats(ownerEmails = [], range = '7d') {
       count: r.count || 0,
       visitors: r.visitors || 0,
     })),
-    recentEvents: recentEventsRes.rows.map((r) => ({
-      id: r.id,
-      eventName: r.event_name,
-      path: r.path,
-      country: r.country,
-      device: r.device,
-      referrer: r.referrer,
-      utmSource: r.utm_source,
-      sessionId: r.session_id,
-      params: r.params || {},
-      createdAt: r.created_at,
-    })),
+    recentEvents: recentEventsRes.rows.map(rowToEvent),
     recentPayments: recentPaymentsRes.rows.map((r) => {
       const m = maskEmail(r.email);
       return {
@@ -1390,5 +1609,5 @@ module.exports = {
   addWatchword, removeWatchword, listWatchwords, countWatchwords, listAllWatchwords,
   createNotification, listNotifications, markAllNotificationsRead,
   listUserIdsWithCard, addCardChange, listCardChanges,
-  addLaunchSubscriber, countLaunchSubscribers, recordAnalyticsEvent, getAdminStats,
+  addLaunchSubscriber, countLaunchSubscribers, recordAnalyticsEvent, getAdminStats, listAnalyticsEvents, listUsersForAdmin, getUserTimeline, listGuestsForAdmin, getGuestTimeline,
 };

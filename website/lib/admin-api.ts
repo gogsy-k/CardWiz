@@ -85,18 +85,7 @@ export type AdminStatsResponse = {
   countries: { country: string; views: number; visitors: number }[];
   devices: { device: string; views: number; visitors: number }[];
   topEvents: { eventName: string; count: number; visitors: number }[];
-  recentEvents: {
-    id: string;
-    eventName: string;
-    path: string;
-    country: string;
-    device: string;
-    referrer: string;
-    utmSource: string;
-    sessionId: string;
-    params: Record<string, unknown>;
-    createdAt: string;
-  }[];
+  recentEvents: AdminEvent[];
   recentPayments: {
     id: string;
     userLabel: string;
@@ -188,4 +177,76 @@ export async function removeAdmin(email: string): Promise<void> {
   await jsonOrThrow(
     await authedFetch(`/admin/admins/${encodeURIComponent(email)}`, { method: "DELETE" })
   );
+}
+
+// ---- Event log, people and journeys (admin only) ----
+export type AdminEvent = {
+  id: string;
+  eventName: string;
+  path: string;
+  country: string;
+  device: string;
+  referrer: string;
+  utmSource: string;
+  sessionId: string;
+  visitorId?: string;
+  userId?: string | null;
+  userEmail?: string | null;
+  params: Record<string, unknown>;
+  createdAt: string;
+  matchedBy?: "user" | "signup_time";
+};
+
+export type AdminPerson = {
+  id: string;
+  email: string;
+  name: string;
+  plan: string;
+  cardsCount: number;
+  eventsCount: number;
+  lastEventAt: string | null;
+  emailReports: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AdminGuest = {
+  visitorId: string;
+  firstSeen: string;
+  lastSeen: string;
+  firstPath: string;
+  firstReferrer: string;
+  firstUtm: string;
+  country: string;
+  device: string;
+  visits: number;
+  eventsCount: number;
+  userId: string | null;
+  userEmail: string | null;
+  mergedAt: string | null;
+};
+
+export async function adminListEvents(q: { limit?: number; before?: string; userId?: string; visitorId?: string; event?: string } = {}): Promise<AdminEvent[]> {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries(q)) if (v !== undefined && v !== "") p.set(k, String(v));
+  const data = await jsonOrThrow(await authedFetch(`/admin/events?${p.toString()}`));
+  return data.events ?? [];
+}
+
+export async function adminListPeople(): Promise<AdminPerson[]> {
+  const data = await jsonOrThrow(await authedFetch("/admin/users"));
+  return data.users ?? [];
+}
+
+export async function adminListGuests(includeMerged = false): Promise<AdminGuest[]> {
+  const data = await jsonOrThrow(await authedFetch(`/admin/guests?limit=1000${includeMerged ? "&all=1" : ""}`));
+  return data.guests ?? [];
+}
+
+export async function adminUserTimeline(id: string): Promise<{ user: AdminPerson; signupSessionCount: number; events: AdminEvent[] }> {
+  return jsonOrThrow(await authedFetch(`/admin/users/${encodeURIComponent(id)}/timeline`));
+}
+
+export async function adminGuestTimeline(visitorId: string): Promise<{ guest: AdminGuest; events: AdminEvent[] }> {
+  return jsonOrThrow(await authedFetch(`/admin/guests/${encodeURIComponent(visitorId)}/timeline`));
 }

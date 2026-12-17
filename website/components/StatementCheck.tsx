@@ -47,16 +47,42 @@ export default function StatementCheck() {
   async function run(f: File, pw?: string) {
     setBusy(true);
     setError("");
-    track("statement_check_submit", { withCard: Boolean(cardId), withPassword: Boolean(pw) });
+    track("statement_check_submit", {
+      withCard: Boolean(cardId),
+      cardId: cardId || undefined,
+      withPassword: Boolean(pw),
+      fileType: f.type || undefined,
+      sizeKb: Math.round(f.size / 1024),
+    });
     try {
       const r = await previewStatementPdf(f, { password: pw, cardId: cardId || undefined });
       setResult(r);
       setNeedPw(false);
       setPassword("");
       setPwWrong(false);
-      track("statement_check_result", { missedYearly: r.missedYearly ?? -1, count: r.count });
+      const top = r.topCards[0];
+      track("statement_check_result", {
+        missedYearly: r.missedYearly ?? -1,
+        count: r.count,
+        months: r.months,
+        totalSpend: Math.round(r.totalSpend),
+        monthlySpend: Math.round(r.monthlySpend),
+        cardId: r.cardId ?? undefined,
+        cardName: r.cardName ?? undefined,
+        actualMonthly: r.actualMonthly ?? undefined,
+        bestCardId: top?.cardId,
+        bestCardName: top?.cardName,
+        bestMonthly: top ? Math.round(top.monthlyReward) : undefined,
+        bestNetYearly: top ? Math.round(top.netYearly) : undefined,
+        secondCardId: r.topCards[1]?.cardId,
+        topCategories: r.categories
+          .slice(0, 4)
+          .map((c) => `${c.category}:${Math.round(c.monthlySpend)}`)
+          .join(","),
+      });
     } catch (e) {
       const m = e instanceof Error ? e.message : "failed";
+      track("statement_check_error", { reason: m.slice(0, 80) });
       if (m === "password_required" || m === "password_incorrect") {
         setNeedPw(true);
         setPwWrong(m === "password_incorrect");

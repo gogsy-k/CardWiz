@@ -27,6 +27,7 @@ const SUITES = [
   'statement-preview.test.js',
   'card-changes.test.js',
   'founder-offer.test.js',
+  'event-tracking.test.js',
 ];
 
 let totalPassed = 0;

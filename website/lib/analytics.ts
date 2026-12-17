@@ -127,6 +127,119 @@ export function syncAnalyticsIdentity(
   }
 }
 
+const GUEST_KEY = "cw_guest";
+const QUEUE_KEY = "cw_event_queue";
+const MAX_QUEUE = 300;
+
+/**
+ * Guest identity: every browser gets a guest id the first time it opens CardWiz,
+ * kept in localStorage, so a returning guest is recognised as the same person.
+ * When the guest signs in, the backend joins this guest and all its events to the account.
+ */
+export function getVisitorId(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    const raw = localStorage.getItem(GUEST_KEY);
+    if (raw) {
+      const g = JSON.parse(raw) as { id?: string };
+      if (g && typeof g.id === "string" && g.id) return g.id;
+    }
+    const rand =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+    const id = `g_${rand}`;
+    localStorage.setItem(GUEST_KEY, JSON.stringify({ id, createdAt: new Date().toISOString() }));
+    return id;
+  } catch {
+    return "";
+  }
+}
+
+function getAuthToken(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    const raw = localStorage.getItem("cwAuth");
+    if (!raw) return "";
+    const a = JSON.parse(raw) as { token?: string };
+    return typeof a?.token === "string" ? a.token : "";
+  } catch {
+    return "";
+  }
+}
+
+type QueuedEvent = Record<string, unknown>;
+
+function readQueue(): QueuedEvent[] {
+  try {
+    const q = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+    return Array.isArray(q) ? q : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeQueue(q: QueuedEvent[]): void {
+  try {
+    if (q.length === 0) localStorage.removeItem(QUEUE_KEY);
+    else localStorage.setItem(QUEUE_KEY, JSON.stringify(q.slice(-MAX_QUEUE)));
+  } catch { /* ignore */ }
+}
+
+function enqueue(ev: QueuedEvent): void {
+  const q = readQueue();
+  q.push(ev);
+  writeQueue(q);
+}
+
+const EVENT_URL = "/api/e";
+
+async function sendOne(ev: QueuedEvent): Promise<boolean> {
+  try {
+    const res = await fetch(EVENT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(ev),
+      keepalive: true,
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+let flushing = false;
+/** Re-send events that didn't reach the server earlier (offline, server asleep, tab closed). */
+export async function flushEventQueue(): Promise<void> {
+  if (typeof window === "undefined" || flushing) return;
+  const q = readQueue();
+  if (q.length === 0) return;
+  flushing = true;
+  writeQueue([]);
+  const failed: QueuedEvent[] = [];
+  for (const ev of q) {
+    // eslint-disable-next-line no-await-in-loop
+    if (!(await sendOne(ev))) failed.push(ev);
+  }
+  if (failed.length) writeQueue([...failed, ...readQueue()]);
+  flushing = false;
+}
+
+function deliver(ev: QueuedEvent, useBeacon: boolean): void {
+  if (useBeacon && navigator.sendBeacon) {
+    try {
+      const blob = new Blob([JSON.stringify({ ...ev, beacon: true })], { type: "application/json" });
+      if (navigator.sendBeacon(EVENT_URL, blob)) return;
+    } catch { /* fall through */ }
+    enqueue(ev);
+    return;
+  }
+  sendOne(ev).then((ok) => {
+    if (!ok) enqueue(ev);
+    else flushEventQueue();
+  });
+}
+
 function getSessionId(): string {
   if (typeof window === "undefined") return "ssr";
   try {
@@ -197,6 +310,7 @@ export function warmBackendOnce(): void {
 export function track(
   eventName: string,
   props?: Record<string, string | number | boolean | undefined>,
+  opts?: { beacon?: boolean },
 ): void {
   if (typeof window === "undefined") return;
   if (isAnalyticsExcluded()) {
@@ -249,28 +363,24 @@ export function track(
     localStorage.setItem(FUNNEL_KEY, JSON.stringify(prev));
   } catch { /* ignore */ }
 
-  // 4. Cloudflare Pages Function edge log (/api/analytics/track)
+  // 4. First-party event log (/api/e -> backend Postgres). Every event from every
+  //    visitor, with the guest id and, when signed in, the session token so the backend
+  //    can tie it to the account. Undelivered events are kept and re-sent.
   try {
-    const payload = JSON.stringify({
+    const ev: QueuedEvent = {
       eventName,
       path,
       sessionId,
+      visitorId: getVisitorId(),
+      clientTs: new Date().toISOString(),
       referrer: document.referrer || "",
       utm,
       device: window.innerWidth < 768 ? "mobile" : "desktop",
       params: cleanProps,
-    });
-    if (navigator.sendBeacon) {
-      const blob = new Blob([payload], { type: "application/json" });
-      navigator.sendBeacon("/api/analytics/track", blob);
-    } else {
-      fetch("/api/analytics/track", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: payload,
-        keepalive: true,
-      }).catch(() => {});
-    }
+    };
+    const token = getAuthToken();
+    if (token) ev.authToken = token;
+    deliver(ev, Boolean(opts?.beacon));
   } catch { /* ignore */ }
 }
 

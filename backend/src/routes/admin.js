@@ -143,6 +143,65 @@ router.get('/stats', requireAdmin, async (req, res) => {
   }
 });
 
+// ---------- Event log & per-user journeys (admin only; full emails) ----------
+router.get('/events', requireAdmin, async (req, res) => {
+  try {
+    const q = req.query || {};
+    const events = await db.analytics.list({
+      limit: q.limit,
+      before: typeof q.before === 'string' && q.before ? q.before : null,
+      userId: typeof q.userId === 'string' && q.userId ? q.userId : null,
+      visitorId: typeof q.visitorId === 'string' && q.visitorId ? q.visitorId : null,
+      eventName: typeof q.event === 'string' && q.event ? q.event : null,
+    });
+    res.json({ events });
+  } catch (err) {
+    console.error('[admin/events]', err.message);
+    res.status(502).json({ error: 'Events fetch failed' });
+  }
+});
+
+router.get('/users', requireAdmin, async (req, res) => {
+  try {
+    res.json({ users: await db.analytics.users() });
+  } catch (err) {
+    console.error('[admin/users]', err.message);
+    res.status(502).json({ error: 'Users fetch failed' });
+  }
+});
+
+router.get('/users/:id/timeline', requireAdmin, async (req, res) => {
+  try {
+    const t = await db.analytics.timeline(req.params.id);
+    if (!t) return res.status(404).json({ error: 'Not found' });
+    res.json(t);
+  } catch (err) {
+    console.error('[admin/timeline]', err.message);
+    res.status(502).json({ error: 'Timeline fetch failed' });
+  }
+});
+
+router.get('/guests', requireAdmin, async (req, res) => {
+  try {
+    const q = req.query || {};
+    res.json({ guests: await db.analytics.guests({ limit: q.limit, includeMerged: q.all === '1' }) });
+  } catch (err) {
+    console.error('[admin/guests]', err.message);
+    res.status(502).json({ error: 'Guests fetch failed' });
+  }
+});
+
+router.get('/guests/:vid/timeline', requireAdmin, async (req, res) => {
+  try {
+    const t = await db.analytics.guestTimeline(req.params.vid);
+    if (!t) return res.status(404).json({ error: 'Not found' });
+    res.json(t);
+  } catch (err) {
+    console.error('[admin/guest-timeline]', err.message);
+    res.status(502).json({ error: 'Guest timeline fetch failed' });
+  }
+});
+
 router.get('/admins', requireSuperAdmin, async (req, res) => {
   const admins = await db.admins.list();
   res.json({ superAdmins: config.superAdminEmails, admins });
