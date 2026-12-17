@@ -1,23 +1,31 @@
 const BOT_UA_RE = /HeadlessChrome|Playwright|Puppeteer|Selenium|PhantomJS|Lighthouse|curl|wget|python-requests|Googlebot|Google-InspectionTool|GoogleOther|bingbot|Applebot|Bytespider|AhrefsBot|SemrushBot|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-User|PerplexityBot|Meta-ExternalAgent|facebookexternalhit|Twitterbot|WhatsApp|Slackbot|LinkedInBot|Discordbot/i;
 const BACKEND_TRACK_URL = "https://cardwiz-backend.onrender.com/analytics/track";
 
-async function forwardWithRetry(payload, ua) {
+// Returns true once the backend has stored the event. Two tries cover a Render
+// free-tier cold start; if both fail the client keeps the event and re-sends it later.
+async function forwardWithRetry(payload, ua, authToken) {
+  const headers = {
+    "Content-Type": "application/json",
+    "User-Agent": ua || "CardWiz-Edge-Telemetry/1.0",
+  };
+  if (authToken) headers.Authorization = `Bearer ${authToken}`;
   const send = () =>
     fetch(BACKEND_TRACK_URL, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "User-Agent": ua || "CardWiz-Edge-Telemetry/1.0",
-      },
+      headers,
       body: payload,
       signal: AbortSignal.timeout(25000),
     });
-  try {
-    const res = await send();
-    if (!res.ok && res.status >= 500) await send().catch(() => {});
-  } catch {
-    await send().catch(() => {});
+  for (let i = 0; i < 2; i++) {
+    try {
+      const res = await send();
+      if (res.ok) return true;
+      if (res.status < 500) return true; // rejected on purpose (bot/owner/invalid): don't re-send
+    } catch {
+      /* timeout or network: try again */
+    }
   }
+  return false;
 }
 
 export async function onRequestPost(context) {
@@ -42,7 +50,7 @@ export async function onRequestPost(context) {
       return Response.json({ ok: true, skipped: "excluded" });
     }
 
-    const { eventName, path, sessionId, referrer, utm, device, params } = parsed;
+    const { eventName, path, sessionId, visitorId, clientTs, authToken, referrer, utm, device, params } = parsed;
     if (!eventName || typeof eventName !== "string") {
       return Response.json({ ok: true });
     }
@@ -55,6 +63,8 @@ export async function onRequestPost(context) {
       country: cfCountry,
       device: device || "unknown",
       sessionId: sessionId || "",
+      visitorId: typeof visitorId === "string" ? visitorId : "",
+      clientTs: typeof clientTs === "string" ? clientTs : null,
       referrer: referrer || "",
       utm: utm || {},
       params: params || {},
@@ -63,15 +73,17 @@ export async function onRequestPost(context) {
     // Visible in Cloudflare Pages Real-time Logs / Analytics
     console.log("[CardWiz Telemetry]", JSON.stringify(entry));
 
-    // Persist asynchronously in Render Postgres without slowing client beacon
-    // (25s timeout + 1 retry survives Render free-tier cold starts).
-    const forward = forwardWithRetry(JSON.stringify(entry), ua);
+    const token = typeof authToken === "string" && authToken.length < 2000 ? authToken : "";
+    const forward = forwardWithRetry(JSON.stringify(entry), ua, token);
 
-    if (typeof context.waitUntil === "function") {
-      context.waitUntil(forward);
+    // Beacons (page close) can't read a reply: hand off and answer at once.
+    // Normal sends wait, so the browser can keep and re-send an event that wasn't stored.
+    if (parsed.beacon === true) {
+      if (typeof context.waitUntil === "function") context.waitUntil(forward);
+      return Response.json({ ok: true });
     }
-
-    return Response.json({ ok: true });
+    const stored = await forward;
+    return Response.json({ ok: stored }, { status: stored ? 200 : 502 });
   } catch {
     return Response.json({ ok: false }, { status: 200 });
   }

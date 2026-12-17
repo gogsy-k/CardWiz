@@ -136,7 +136,12 @@ const stats = {
 };
 
 const analytics = {
-  record: (...a) => driver.recordAnalyticsEvent(...a),
+  record:   (...a) => driver.recordAnalyticsEvent(...a),
+  list:     (...a) => driver.listAnalyticsEvents(...a),
+  users:    (...a) => driver.listUsersForAdmin(...a),
+  timeline: (...a) => driver.getUserTimeline(...a),
+  guests:   (...a) => driver.listGuestsForAdmin(...a),
+  guestTimeline: (...a) => driver.getGuestTimeline(...a),
 };
 
 module.exports = { init, users, cards, cardChanges, payments, subscriptions, catalog, posts, admins, reviews, points, transactions, offers, watchlist, notifications, launch, stats, analytics, get kind() { return driver && driver.kind; } };

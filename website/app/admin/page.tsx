@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import AdminGate from "@/components/AdminGate";
 import AdminsManager from "@/components/admin/AdminsManager";
+import PeopleTab, { EventRows } from "@/components/admin/PeopleTab";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   adminGetStats,
@@ -24,7 +25,7 @@ import {
 } from "@/lib/analytics";
 import { formatDate, type Post } from "@/lib/posts";
 
-type Tab = "overview" | "users" | "live" | "news" | "offers";
+type Tab = "overview" | "people" | "users" | "live" | "news" | "offers";
 
 const RANGES: { id: AdminRange; label: string }[] = [
   { id: "today", label: "Today (IST)" },
@@ -127,6 +128,7 @@ function Dashboard() {
         {(
           [
             { id: "overview", label: "Overview & Traffic" },
+            { id: "people", label: "People & Journeys" },
             { id: "users", label: "Users & Revenue" },
             { id: "live", label: "Live Feed & QA" },
             { id: "news", label: "News CMS" },
@@ -154,6 +156,7 @@ function Dashboard() {
       )}
 
       {tab === "overview" && <OverviewTab stats={stats} loading={statsLoading} />}
+      {tab === "people" && <PeopleTab />}
       {tab === "users" && <UsersRevenueTab stats={stats} loading={statsLoading} />}
       {tab === "live" && <LiveQaTab stats={stats} />}
       {tab === "news" && <NewsTab />}
@@ -458,7 +461,7 @@ function UsersRevenueTab({
       <div className="rounded-2xl border border-border bg-surface2 p-5">
         <h2 className="text-base font-extrabold">Registered Users (Latest 20)</h2>
         <p className="text-xs text-muted">
-          Emails masked for non-owners; cards count shows synced wallet size (never full card numbers).
+          Full emails (admin only). Cards count shows synced wallet size (never full card numbers). Open People &amp; Journeys for every user.
         </p>
         {!stats && loading && <p className="mt-3 text-xs text-muted animate-pulse">Loading users…</p>}
         {stats && stats.recentUsers.length === 0 && (
@@ -594,7 +597,7 @@ function LiveQaTab({ stats }: { stats: AdminStatsResponse | null }) {
     <div className="space-y-6">
       {/* Server-side Live Activity Feed (All Real Users) */}
       <div className="rounded-2xl border border-border bg-surface2 p-5">
-        <h2 className="text-base font-extrabold">Global Live Activity Feed (Last 30 Events)</h2>
+        <h2 className="text-base font-extrabold">Global Live Activity Feed (Latest 100 Events)</h2>
         <p className="text-xs text-muted">
           Real non-owner visitor events persisted from Cloudflare Edge → PostgreSQL.
         </p>
@@ -604,27 +607,7 @@ function LiveQaTab({ stats }: { stats: AdminStatsResponse | null }) {
               No server-side telemetry events stored yet. Once live traffic hits cardwiz.in, events stream here.
             </p>
           ) : (
-            stats.recentEvents.map((ev) => (
-              <div key={ev.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs">
-                <div className="flex min-w-0 flex-wrap items-center gap-2">
-                  <span className="rounded bg-accent/15 px-1.5 py-0.5 font-mono font-bold text-accent">
-                    {ev.eventName}
-                  </span>
-                  <span className="font-mono font-semibold text-fg">{ev.path}</span>
-                  <span className="rounded bg-surface2 px-1.5 py-0.5 text-[10px] font-semibold text-subtle">
-                    {ev.country} · {ev.device}
-                  </span>
-                  {(ev.utmSource || ev.referrer) && (
-                    <span className="truncate text-[11px] text-muted">
-                      via {ev.utmSource || ev.referrer}
-                    </span>
-                  )}
-                </div>
-                <span className="shrink-0 text-[10px] text-muted">
-                  {new Date(ev.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
-                </span>
-              </div>
-            ))
+            <EventRows events={stats.recentEvents} showWho />
           )}
         </div>
       </div>
