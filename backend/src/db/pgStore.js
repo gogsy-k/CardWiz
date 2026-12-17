@@ -295,6 +295,7 @@ async function init(databaseUrl) {
     CREATE INDEX IF NOT EXISTS analytics_events_session_idx ON analytics_events (session_id, created_at DESC);
     ALTER TABLE analytics_events ADD COLUMN IF NOT EXISTS user_id TEXT;
     ALTER TABLE analytics_events ADD COLUMN IF NOT EXISTS visitor_id TEXT NOT NULL DEFAULT '';
+    ALTER TABLE analytics_events ADD COLUMN IF NOT EXISTS mode TEXT NOT NULL DEFAULT '';
     CREATE INDEX IF NOT EXISTS analytics_events_user_idx ON analytics_events (user_id, created_at DESC);
     CREATE INDEX IF NOT EXISTS analytics_events_visitor_idx ON analytics_events (visitor_id, created_at DESC);
   `);
@@ -1078,9 +1079,9 @@ async function recordAnalyticsEvent(entry = {}) {
   const createdAt = validClientTs(entry.clientTs);
   await pool.query(
     `INSERT INTO analytics_events
-       (event_name, path, session_id, referrer, utm_source, utm_medium, utm_campaign, device, country, params, user_id, visitor_id, created_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, $12, COALESCE($13::timestamptz, now()))`,
-    [eventName, pathVal, sessionId, referrer, utmSource, utmMedium, utmCampaign, device, country, JSON.stringify(params), userId, visitorId, createdAt]
+       (event_name, path, session_id, referrer, utm_source, utm_medium, utm_campaign, device, country, params, user_id, visitor_id, created_at, mode)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, $12, COALESCE($13::timestamptz, now()), $14)`,
+    [eventName, pathVal, sessionId, referrer, utmSource, utmMedium, utmCampaign, device, country, JSON.stringify(params), userId, visitorId, createdAt, userId ? 'signed_in' : 'guest']
   );
   if (visitorId) {
     await pool.query(
@@ -1134,6 +1135,7 @@ function rowToEvent(r) {
     visitorId: r.visitor_id || '',
     userId: r.user_id || null,
     userEmail: r.user_email || null,
+    mode: r.mode || (r.user_id ? 'signed_in' : 'guest'),
     params: r.params || {},
     createdAt: r.created_at,
   };
@@ -1218,11 +1220,16 @@ async function listUsersForAdmin() {
     `SELECT u.id, u.email, u.name, u.plan, u.email_reports, u.created_at, u.updated_at,
             COALESCE(c.cnt, 0)::int AS cards_count,
             COALESCE(ev.cnt, 0)::int AS events_count,
-            ev.last_at AS last_event_at
+            ev.last_at AS last_event_at,
+            COALESCE(gc.cnt, 0)::int AS devices_count
        FROM users u
+       LEFT JOIN (SELECT user_id, COUNT(*)::int AS cnt FROM guests WHERE user_id IS NOT NULL GROUP BY user_id) gc ON gc.user_id = u.id::text
        LEFT JOIN (SELECT user_id, COUNT(*)::int AS cnt FROM cards GROUP BY user_id) c ON c.user_id = u.id
-       LEFT JOIN (SELECT user_id, COUNT(*)::int AS cnt, MAX(created_at) AS last_at
-                    FROM analytics_events WHERE user_id IS NOT NULL GROUP BY user_id) ev ON ev.user_id = u.id::text
+       LEFT JOIN (SELECT COALESCE(e.user_id, g.user_id) AS uid, COUNT(*)::int AS cnt, MAX(e.created_at) AS last_at
+                    FROM analytics_events e
+                    LEFT JOIN guests g ON g.visitor_id = e.visitor_id AND e.visitor_id <> ''
+                   WHERE e.user_id IS NOT NULL OR g.user_id IS NOT NULL
+                   GROUP BY COALESCE(e.user_id, g.user_id)) ev ON ev.uid = u.id::text
       ORDER BY u.created_at DESC`
   );
   return res.rows.map((r) => ({
@@ -1232,6 +1239,7 @@ async function listUsersForAdmin() {
     plan: r.plan,
     cardsCount: r.cards_count || 0,
     eventsCount: r.events_count || 0,
+    devicesCount: r.devices_count || 0,
     lastEventAt: r.last_event_at || null,
     emailReports: Boolean(r.email_reports),
     createdAt: r.created_at,
@@ -1251,10 +1259,15 @@ async function getUserTimeline(userId, { limit = 2000 } = {}) {
   if (!user) return null;
   const lim = Math.max(1, Math.min(5000, Number(limit) || 2000));
   const linked = await pool.query(
-    `SELECT e.* FROM analytics_events e WHERE e.user_id = $1 ORDER BY e.created_at ASC LIMIT $2`,
+    `SELECT e.* FROM analytics_events e
+      WHERE e.user_id = $1
+         OR (e.visitor_id <> '' AND e.visitor_id IN (SELECT visitor_id FROM guests WHERE user_id = $1))
+      ORDER BY e.created_at ASC LIMIT $2`,
     [String(user.id), lim]
   );
   let events = linked.rows.map((r) => ({ ...rowToEvent(r), matchedBy: 'user' }));
+  const devRes = await pool.query(`SELECT visitor_id FROM guests WHERE user_id = $1`, [String(user.id)]);
+  const deviceIds = devRes.rows.map((r) => r.visitor_id);
 
   const signupSessions = await pool.query(
     `SELECT DISTINCT session_id FROM analytics_events
@@ -1281,6 +1294,7 @@ async function getUserTimeline(userId, { limit = 2000 } = {}) {
       createdAt: user.created_at, updatedAt: user.updated_at,
     },
     signupSessionCount: sids.length,
+    deviceIds,
     events,
   };
 }

@@ -58,6 +58,15 @@ export function EventRows({ events, showWho = false }: { events: AdminEvent[]; s
                   {ev.userEmail || (ev.visitorId ? `guest ${ev.visitorId.slice(0, 10)}` : "unknown")}
                 </span>
               )}
+              {ev.mode && (
+                <span
+                  className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                    ev.mode === "signed_in" ? "bg-blue/15 text-blue" : "bg-surface2 text-muted"
+                  }`}
+                >
+                  {ev.mode === "signed_in" ? "signed in" : "as guest"}
+                </span>
+              )}
               {ev.matchedBy === "signup_time" && (
                 <span className="rounded bg-yellow/15 px-1.5 py-0.5 text-[10px] font-semibold text-yellow">
                   matched by sign-up time
@@ -127,7 +136,9 @@ export default function PeopleTab() {
     const p =
       sel.kind === "user"
         ? adminUserTimeline(sel.id).then((t) => {
-            setTlTitle(`${t.user.email} · ${t.user.plan} · joined ${ist(t.user.createdAt)}`);
+            setTlTitle(
+              `${t.user.email} · ${t.user.plan} · joined ${ist(t.user.createdAt)} · ${t.deviceIds.length} device(s) · guest and signed-in time together`,
+            );
             return t.events;
           })
         : adminGuestTimeline(sel.id).then((t) => {
@@ -190,6 +201,7 @@ export default function PeopleTab() {
                 <th className="px-3 py-2.5">Plan</th>
                 <th className="px-3 py-2.5">Cards</th>
                 <th className="px-3 py-2.5">Events</th>
+                <th className="px-3 py-2.5">Devices</th>
                 <th className="px-3 py-2.5">Joined (IST)</th>
                 <th className="px-3 py-2.5">Last event (IST)</th>
                 <th className="px-3 py-2.5" />
@@ -202,6 +214,7 @@ export default function PeopleTab() {
                   <td className="px-3 py-2 uppercase">{u.plan}</td>
                   <td className="px-3 py-2">{u.cardsCount}</td>
                   <td className="px-3 py-2">{u.eventsCount}</td>
+                  <td className="px-3 py-2">{u.devicesCount}</td>
                   <td className="px-3 py-2 text-muted">{ist(u.createdAt)}</td>
                   <td className="px-3 py-2 text-muted">{ist(u.lastEventAt)}</td>
                   <td className="px-3 py-2">

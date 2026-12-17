@@ -717,6 +717,7 @@ async function recordAnalyticsEvent(entry = {}) {
     params: entry.params && typeof entry.params === 'object' ? entry.params : {},
     visitorId: String(entry.visitorId || '').slice(0, 96),
     userId: entry.userId ? String(entry.userId) : null,
+    mode: entry.userId ? 'signed_in' : 'guest',
     createdAt: jsonClientTs(entry.clientTs) || new Date().toISOString(),
   });
   const ev = cache.analyticsEvents[cache.analyticsEvents.length - 1];
@@ -764,7 +765,7 @@ function jsonClientTs(v) {
 function jsonEventOut(e) {
   load();
   const u = e.userId ? cache.users.find((x) => x.id === e.userId) : null;
-  return { visitorId: '', userId: null, ...e, userEmail: u ? u.email : null };
+  return { visitorId: '', userId: null, mode: e.userId ? 'signed_in' : 'guest', ...e, userEmail: u ? u.email : null };
 }
 
 async function listAnalyticsEvents({ limit = 200, before = null, userId = null, visitorId = null, eventName = null } = {}) {
@@ -811,11 +812,13 @@ async function listUsersForAdmin() {
   return [...cache.users]
     .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
     .map((u) => {
-      const evs = (cache.analyticsEvents || []).filter((e) => e.userId === u.id);
+      const devs = new Set(Object.values(cache.guests || {}).filter((g) => g.userId === u.id).map((g) => g.visitorId));
+      const evs = (cache.analyticsEvents || []).filter((e) => e.userId === u.id || (e.visitorId && devs.has(e.visitorId)));
       return {
         id: u.id, email: u.email, name: u.name || '', plan: u.plan,
         cardsCount: (cache.cardsByUser[u.id] || []).length,
         eventsCount: evs.length,
+        devicesCount: devs.size,
         lastEventAt: evs.length ? evs[evs.length - 1].createdAt : null,
         emailReports: Boolean(u.emailReports),
         createdAt: u.createdAt, updatedAt: u.updatedAt,
@@ -834,13 +837,16 @@ async function getUserTimeline(userId) {
         && Math.abs(new Date(e.createdAt).getTime() - created) <= 3 * 60_000)
       .map((e) => e.sessionId)
   );
+  const devices = new Set(Object.values(cache.guests || {}).filter((g) => g.userId === u.id).map((g) => g.visitorId));
+  const mine = (e) => e.userId === u.id || (e.visitorId && devices.has(e.visitorId));
   const events = (cache.analyticsEvents || [])
-    .filter((e) => e.userId === u.id || (!e.userId && sids.has(e.sessionId)))
-    .map((e) => ({ ...jsonEventOut(e), matchedBy: e.userId === u.id ? 'user' : 'signup_time' }))
+    .filter((e) => mine(e) || (!e.userId && sids.has(e.sessionId)))
+    .map((e) => ({ ...jsonEventOut(e), matchedBy: mine(e) ? 'user' : 'signup_time' }))
     .sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1));
   return {
     user: { id: u.id, email: u.email, name: u.name || '', plan: u.plan, createdAt: u.createdAt, updatedAt: u.updatedAt },
     signupSessionCount: sids.size,
+    deviceIds: [...devices],
     events,
   };
 }

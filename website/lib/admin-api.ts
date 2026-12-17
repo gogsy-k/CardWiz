@@ -192,6 +192,7 @@ export type AdminEvent = {
   visitorId?: string;
   userId?: string | null;
   userEmail?: string | null;
+  mode?: "guest" | "signed_in";
   params: Record<string, unknown>;
   createdAt: string;
   matchedBy?: "user" | "signup_time";
@@ -204,6 +205,7 @@ export type AdminPerson = {
   plan: string;
   cardsCount: number;
   eventsCount: number;
+  devicesCount: number;
   lastEventAt: string | null;
   emailReports: boolean;
   createdAt: string;
@@ -243,7 +245,7 @@ export async function adminListGuests(includeMerged = false): Promise<AdminGuest
   return data.guests ?? [];
 }
 
-export async function adminUserTimeline(id: string): Promise<{ user: AdminPerson; signupSessionCount: number; events: AdminEvent[] }> {
+export async function adminUserTimeline(id: string): Promise<{ user: AdminPerson; signupSessionCount: number; deviceIds: string[]; events: AdminEvent[] }> {
   return jsonOrThrow(await authedFetch(`/admin/users/${encodeURIComponent(id)}/timeline`));
 }
 

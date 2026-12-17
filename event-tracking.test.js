@@ -102,6 +102,26 @@ function call(port, method, p, { token, body } = {}) {
     assert.strictEqual(r.body.events[0].userEmail, 'someone.real@gmail.com');
   });
 
+  await test('after sign-out the same device stays the same person, events marked as guest', async () => {
+    await call(port, 'POST', '/analytics/track', { body: ev('page_view', { sessionId: 's3', path: '/pricing' }) });
+    const t = await call(port, 'GET', `/admin/users/${user.id}/timeline`, { token: ownerTok });
+    const last = t.body.events[t.body.events.length - 1];
+    assert.strictEqual(last.path, '/pricing');
+    assert.strictEqual(last.mode, 'guest');
+    assert.ok(t.body.events.some((e) => e.mode === 'signed_in'));
+    assert.deepStrictEqual(t.body.deviceIds, ['v_guest1']);
+  });
+
+  await test('second device (phone + laptop) joins the same person on sign-in', async () => {
+    await call(port, 'POST', '/analytics/track', { body: ev('page_view', { visitorId: 'v_phone', sessionId: 'p1', path: '/cards' }) });
+    await call(port, 'POST', '/analytics/track', { body: ev('signin', { visitorId: 'v_phone', sessionId: 'p1' }), token: signSession(user.id) });
+    const t = await call(port, 'GET', `/admin/users/${user.id}/timeline`, { token: ownerTok });
+    assert.deepStrictEqual([...t.body.deviceIds].sort(), ['v_guest1', 'v_phone']);
+    assert.ok(t.body.events.some((e) => e.visitorId === 'v_phone' && e.path === '/cards'));
+    const u = await call(port, 'GET', '/admin/users', { token: ownerTok });
+    assert.strictEqual(u.body.users.find((x) => x.id === user.id).devicesCount, 2);
+  });
+
   await test('owner events are not recorded', async () => {
     const r = await call(port, 'POST', '/analytics/track', { body: ev('page_view', { visitorId: 'v_owner' }), token: ownerTok });
     assert.strictEqual(r.body.skipped, 'owner');
@@ -110,7 +130,7 @@ function call(port, method, p, { token, body } = {}) {
   await test('admin sees full emails in user list and stats', async () => {
     const u = await call(port, 'GET', '/admin/users', { token: ownerTok });
     assert.ok(u.body.users.some((x) => x.email === 'someone.real@gmail.com'));
-    assert.strictEqual(u.body.users.find((x) => x.email === 'someone.real@gmail.com').eventsCount, 5);
+    assert.strictEqual(u.body.users.find((x) => x.email === 'someone.real@gmail.com').eventsCount, 8);
     const s = await call(port, 'GET', '/admin/stats?range=all', { token: ownerTok });
     assert.ok(s.body.stats.recentUsers.some((x) => x.label === 'someone.real@gmail.com'));
   });
