@@ -642,7 +642,7 @@ function updateCardsPrivacy() {
   }
 }
 
-// Founders' offer (₹99 once, Premium for life, first 500): a line under the Premium status
+// Founders' offer (Premium for ₹99 a year, first 500): a line under the Premium status
 // for free users, with the live seats-left count. Payment happens on cardwiz.in/pricing.
 let founderCache = null;
 async function renderFounderOffer() {
@@ -667,7 +667,7 @@ async function renderFounderOffer() {
     a.href = 'https://cardwiz.in/pricing#founders';
     a.target = '_blank';
     a.rel = 'noopener';
-    a.textContent = `Founders' offer: Premium for life, ₹${f.price} once. ${f.seatsLeft} of ${f.seatsTotal} spots left →`;
+    a.textContent = `Founders' offer: Premium for ₹${f.price} a year. ${f.seatsLeft} of ${f.seatsTotal} spots left →`;
     box.appendChild(a);
     host.insertAdjacentElement('afterend', box);
   } catch (e) {

@@ -59,7 +59,8 @@ app.use(
   })
 );
 
-app.use(express.json());
+// Keep the raw body too: the Razorpay webhook signature is computed over it.
+app.use(express.json({ verify: (req, res, buf) => { req.rawBody = buf; } }));
 
 // --- Health check ---
 app.get('/health', (req, res) => {
@@ -112,6 +113,10 @@ async function start() {
   autoSeedIfEmpty()
     .then(() => syncCuratedOffers())
     .catch((err) => console.warn('[boot-sync]', err.message));
+  // Save subscription charges/renewals from Razorpay: shortly after boot, then every 6 hours.
+  const paymentSync = require('./services/payment-sync');
+  setTimeout(() => paymentSync.syncSoon(0), 30_000);
+  require('node-cron').schedule('15 */6 * * *', () => paymentSync.syncSoon(0));
 }
 
 start().catch((err) => {

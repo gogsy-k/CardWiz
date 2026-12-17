@@ -33,8 +33,8 @@ export async function verifySubscription(): Promise<VerifyResult> {
   return res.json();
 }
 
-/* ---- Founders' offer: ₹99 once, Premium with no expiry, first 500 people ---- */
-export type FounderStatus = { price: number; seatsTotal: number; seatsLeft: number; endsAt: string; open: boolean };
+/* ---- Founders' offer: Premium for ₹99 a year (renews yearly), first 500 people ---- */
+export type FounderStatus = { price: number; period?: "yearly"; seatsTotal: number; seatsLeft: number; endsAt: string; open: boolean };
 
 /** Public: price, seats left, end date. Returns null if the backend can't be reached. */
 export async function getFounderStatus(): Promise<FounderStatus | null> {
@@ -48,8 +48,8 @@ export async function getFounderStatus(): Promise<FounderStatus | null> {
   }
 }
 
-/** Create the ₹99 Razorpay payment link (signed-in users only). */
-export async function startFounderPayment(): Promise<{ shortUrl: string; amount: number; seatsLeft: number }> {
+/** Create the ₹99-a-year Razorpay subscription (signed-in users only). */
+export async function startFounderPayment(): Promise<{ shortUrl: string; amount: number; seatsLeft: number; period?: string }> {
   const res = await authedFetch("/payment/founder", { method: "POST" });
   if (!res.ok) {
     const e = await res.json().catch(() => ({}));
