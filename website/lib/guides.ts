@@ -2,7 +2,7 @@
  * Evergreen credit card how-to guides (/guides/<slug>).
  * Picked from Semrush India searches (Dec 2026): "how to increase credit card limit" 4,400/mo,
  * "how to close credit card" 3,600/mo, "how to redeem credit card points" 1,600/mo,
- * "minimum due credit card" 1,300/mo. RBI rules are from the Master Direction on Credit and
+ * "minimum due credit card" 1,300/mo, "credit card against fd" 9,900/mo, "credit card emi" 1,900/mo. RBI rules are from the Master Direction on Credit and
  * Debit Cards (2022, as amended), checked on rbi.org.in on 21 Dec 2026.
  */
 
@@ -268,6 +268,142 @@ export const GUIDES: Guide[] = [
     related: [
       { href: "/points-calculator", label: "Reward points to ₹ calculator" },
       { href: "/best-card-for/travel", label: "Best travel credit cards" },
+    ],
+    updated: "2026-12-21",
+  },
+  {
+    slug: "credit-card-against-fd",
+    title: "Credit Card Against FD: How It Works in India (2026)",
+    short: "Credit card against FD",
+    description:
+      "A credit card against a fixed deposit (FD) needs no income proof or credit history. Here's how the limit, interest and risks work, and when it makes sense.",
+    answer: [
+      "A credit card against FD is a secured card: you open a fixed deposit with the bank, and it gives you a card with a limit based on that deposit.",
+      "It's one of the easiest cards to get with no income proof or credit history, and your FD keeps earning interest. If you don't pay the bill, the bank can use the FD to recover what you owe.",
+    ],
+    sections: [
+      {
+        heading: "How it works",
+        points: [
+          "You open an FD, or link an existing one, and the bank holds it as security for the card.",
+          "Your limit is a share of the FD, often between 80% and 100% depending on the bank. ICICI Bank says up to 90%; IDFC FIRST says 100% on its FD-backed cards.",
+          "The FD keeps earning interest at its normal rate while it backs the card.",
+          "You can't break the FD while the card is open without paying off the card first.",
+        ],
+      },
+      {
+        heading: "Who it suits",
+        points: [
+          "Students, homemakers, freelancers and first-time earners who can't show salary slips.",
+          "Anyone building or rebuilding a credit score. The card is reported to credit bureaus like any other card, so on-time payments help your score.",
+          "People who want a card but want to keep spending tied to money they already have.",
+        ],
+      },
+      {
+        heading: "What to watch out for",
+        points: [
+          "It's still a credit card. Interest on an unpaid bill is the same as on other cards, often over 3% a month, far more than the FD earns.",
+          "If you miss payments, the bank can use your FD to recover the dues, and the late payments still go on your credit report.",
+          "Minimum FD amounts vary a lot by bank, from a few thousand rupees to ₹50,000, so check before you apply.",
+        ],
+      },
+      {
+        heading: "Closing the card or the FD",
+        paragraphs: [
+          "Pay the full outstanding first, then ask the bank to close the card and release the lien on your FD. Under RBI rules, a bank must close a card within 7 working days of your request once dues are cleared, or pay you ₹500 for each day of delay.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Can I get a credit card against FD with no income proof?",
+        a: "Yes. That's the main point of these cards: the FD is the security, so most banks don't ask for salary slips or a credit history.",
+      },
+      {
+        q: "Does a credit card against FD improve my credit score?",
+        a: "It can. It's reported to the credit bureaus like any credit card, so paying the full bill on time each month builds your credit history.",
+      },
+      {
+        q: "Will my FD still earn interest?",
+        a: "Yes. The FD keeps earning interest at its normal rate while it backs the card. Interest is taxed as usual.",
+      },
+      {
+        q: "Can I upgrade to a normal credit card later?",
+        a: "Often, yes. After several months of on-time payments, many banks offer an unsecured card. Check your bank's own terms.",
+      },
+    ],
+    related: [
+      { href: "/cards/idfc-first-wow", label: "IDFC FIRST WoW! card (against FD)" },
+      { href: "/cards/icici-instant-platinum", label: "ICICI Instant Platinum card (against FD)" },
+      { href: "/best-card-for/lifetime-free", label: "Lifetime-free credit cards" },
+    ],
+    updated: "2026-12-21",
+  },
+  {
+    slug: "credit-card-emi",
+    title: "Credit Card EMI: How It Works and What It Really Costs (2026)",
+    short: "How credit card EMI works",
+    description:
+      "Converting a credit card purchase to EMI spreads the cost over months, but interest, processing fees and GST add up. Here's how it works in India and what RBI rules say about no-cost EMI.",
+    answer: [
+      "Credit card EMI splits a big purchase into fixed monthly payments. You can choose it at checkout or convert a purchase later in your bank's app or net banking.",
+      "It's usually cheaper than carrying the balance at card interest, but not free: expect interest, a processing fee and GST unless it's a real no-cost offer. RBI rules require the bank to show the principal, interest and any discount clearly.",
+    ],
+    sections: [
+      {
+        heading: "Two ways to get EMI",
+        points: [
+          "At checkout: pick EMI as the payment option and choose a tenure, usually 3 to 24 months.",
+          "After the purchase: convert an eligible transaction in your bank's app, net banking or by calling customer care, usually before the bill is generated.",
+        ],
+      },
+      {
+        heading: "What it costs",
+        points: [
+          "Interest on the EMI, set by the bank and lower than normal card interest in most cases.",
+          "A one-time processing fee, which many banks charge.",
+          "GST on the interest and the fee.",
+          "A fee if you close the EMI early (foreclosure), on many cards.",
+          "The full purchase amount is blocked on your limit at the start and is freed up as you pay each EMI.",
+        ],
+      },
+      {
+        heading: "What no-cost EMI really means",
+        paragraphs: [
+          "With no-cost EMI, the seller or brand usually gives an upfront discount equal to the interest, so you pay about the product's price in total. RBI rules say a bank must clearly show the principal, interest and any upfront discount before conversion and on your bill, and EMI with an interest component must not be passed off as zero-interest or no-cost EMI.",
+          "The processing fee and GST on the interest can still apply, so check the total you'll pay, not just the monthly amount.",
+        ],
+      },
+      {
+        heading: "When EMI makes sense",
+        points: [
+          "For a planned big purchase you can't pay in one month, EMI is usually cheaper than paying only the minimum amount due.",
+          "If you can pay the full bill by the due date, paying in full costs nothing extra and is cheaper than any EMI with fees.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Is no-cost EMI really free?",
+        a: "Often not completely. The interest is usually offset by a discount, but a processing fee and GST can still apply. RBI rules say interest-bearing EMI can't be called no-cost.",
+      },
+      {
+        q: "Does credit card EMI affect my credit score?",
+        a: "Paying each EMI on time is fine for your score. Missing one is reported like any missed card payment.",
+      },
+      {
+        q: "Can I close a credit card EMI early?",
+        a: "Usually yes, through the bank's app or customer care, but many banks charge a foreclosure fee plus GST. Check your card's terms.",
+      },
+      {
+        q: "Do I earn reward points on EMI purchases?",
+        a: "It depends on the bank. Some give points on the original purchase, some exclude EMI transactions. Check your card's reward terms.",
+      },
+    ],
+    related: [
+      { href: "/guides/credit-card-minimum-amount-due", label: "What the minimum amount due means" },
+      { href: "/best-card-for/online-shopping", label: "Best online shopping cards" },
+      { href: "/statement-check", label: "Check your statement for missed rewards" },
     ],
     updated: "2026-12-21",
   },
