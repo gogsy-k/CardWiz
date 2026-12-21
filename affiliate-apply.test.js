@@ -57,7 +57,7 @@ test('networkApplyUrl: Kotak League Platinum + Cashback+ -> EarnKaro; other Kota
 });
 
 test('new INRDeals card links: Kiwi and Kotak 811 account', () => {
-  const k = A.networkApplyUrl('SBM Bank India', 'kiwi-sbm');
+  const k = A.networkApplyUrl('Yes Bank', 'kiwi-sbm');
   assert.ok(isEarnKaro(k), `Kiwi link wrong: ${k}`);
   const k811 = A.networkApplyUrl('Kotak', 'kotak-811-debit');
   assert.ok(isInrDeals(k811) && k811.includes('kotak811.com'), `Kotak 811 link wrong: ${k811}`);

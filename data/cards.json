@@ -4092,8 +4092,8 @@
     },
     {
       "id": "kiwi-sbm",
-      "name": "Kiwi SBM Bank Credit Card",
-      "bank": "SBM Bank India",
+      "name": "Kiwi YES Bank RuPay Credit Card",
+      "bank": "Yes Bank",
       "network": "RuPay",
       "cardType": "credit",
       "type": "cashback",
