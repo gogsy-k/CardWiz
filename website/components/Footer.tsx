@@ -64,6 +64,7 @@ export default function Footer() {
             <li><Link href="/pricing" className="text-subtle hover:text-fg">Plans &amp; Pricing</Link></li>
             <li><Link href="/account/rewards" className="text-subtle hover:text-fg">Refer Friends, Earn Free Premium</Link></li>
             <li><Link href="/news" className="text-subtle hover:text-fg">News &amp; RBI Guides</Link></li>
+            <li><Link href="/guides" className="text-subtle hover:text-fg">Credit Card Guides</Link></li>
             <li><Link href="/how-we-make-money" className="text-subtle hover:text-fg">How We Make Money</Link></li>
             <li><Link href="/privacy" className="text-subtle hover:text-fg">Privacy Policy</Link></li>
             <li><Link href="/terms" className="text-subtle hover:text-fg">Terms of Service</Link></li>

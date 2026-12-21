@@ -6,6 +6,7 @@ import { getPosts } from "@/lib/posts";
 import { BEST_CARD_CATEGORIES } from "@/lib/best-cards";
 import { COMPARE_PAIRS, pairToSlug } from "@/lib/compare";
 import { STATEMENT_BANKS } from "@/lib/statement-banks";
+import { GUIDES } from "@/lib/guides";
 
 const BASE = "https://cardwiz.in";
 
@@ -37,6 +38,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
+  const guideRoutes = [
+    { url: `${BASE}/guides`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.7 },
+    ...GUIDES.map((g) => ({
+      url: `${BASE}/guides/${g.slug}`,
+      lastModified: new Date(g.updated),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
+  ];
+
   const compareRoutes = COMPARE_PAIRS.map(([a, b]) => ({
     url: `${BASE}/compare/${pairToSlug(a, b)}`,
     lastModified: now,
@@ -66,5 +77,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
   } catch { /* skip */ }
 
-  return [...staticRoutes, ...bestCardRoutes, ...bankStatementRoutes, ...compareRoutes, ...cardRoutes, ...postRoutes];
+  return [...staticRoutes, ...bestCardRoutes, ...bankStatementRoutes, ...guideRoutes, ...compareRoutes, ...cardRoutes, ...postRoutes];
 }
