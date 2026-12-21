@@ -49,6 +49,7 @@ export default function Footer() {
             <li><Link href="/best-card-for/flipkart" className="text-subtle hover:text-fg">Best Cards for Flipkart</Link></li>
             <li><Link href="/best-card-for/swiggy" className="text-subtle hover:text-fg">Best Cards for Swiggy &amp; Zomato</Link></li>
             <li><Link href="/best-card-for/upi" className="text-subtle hover:text-fg">Best RuPay UPI Credit Cards</Link></li>
+            <li><Link href="/best-card-for/rupay" className="text-subtle hover:text-fg">Best RuPay Credit Cards</Link></li>
             <li><Link href="/best-card-for/lifetime-free" className="text-subtle hover:text-fg">Best Lifetime-Free Cards</Link></li>
             <li><Link href="/best-card-for/travel" className="text-subtle hover:text-fg">Best Travel &amp; Flight Cards</Link></li>
             <li><Link href="/best-card-for/fuel" className="text-subtle hover:text-fg">Best Fuel Credit Cards</Link></li>
