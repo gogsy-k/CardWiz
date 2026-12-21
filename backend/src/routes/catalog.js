@@ -90,6 +90,7 @@ function canonical(v) {
 const norm = (c) => ({
   name: c.name,
   bank: c.bank,
+  network: c.network || null,
   annualFee: Number(c.annualFee) || 0,
   feeWaiverSpend: Number(c.feeWaiverSpend) || 0,
   baseRate: Number(c.baseRate) || 1,
