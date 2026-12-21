@@ -31,6 +31,7 @@ export const BEST_CARD_CATEGORIES: BestCategory[] = [
   { slug: "uber",           category: "uber",            label: "Uber & Cab Rides", blurb: "Uber rides and daily cab commutes" },
   { slug: "upi",            category: "upi",             label: "RuPay UPI Payments", blurb: "UPI QR scan and merchant payments" },
   { slug: "lifetime-free",  category: "lifetime_free",   label: "Lifetime Free",   blurb: "₹0 annual fee credit cards" },
+  { slug: "rupay",          category: "rupay",           label: "RuPay",           blurb: "RuPay credit cards you can also use on UPI" },
   { slug: "swiggy",         category: "food_delivery",   label: "Swiggy",          blurb: "Swiggy food delivery & Instamart orders" },
   { slug: "zomato",         category: "food_delivery",   label: "Zomato",          blurb: "Zomato food delivery & dining orders" },
   { slug: "blinkit",        category: "grocery",         label: "Blinkit",         blurb: "Blinkit 10-minute grocery deliveries" },
@@ -46,6 +47,8 @@ export const BEST_CARD_CATEGORIES: BestCategory[] = [
 /** Page title and H1, worded the way people search ("best fuel credit cards in india") where that differs from the default. */
 const HEADLINE: Record<string, string> = {
   "lifetime-free": "Best Lifetime-Free Credit Cards in India",
+  // "best rupay credit card": about 8,100 searches a month in India (Semrush, Dec 2026).
+  rupay: "Best RuPay Credit Cards in India",
   fuel: "Best Fuel Credit Cards in India",
   travel: "Best Travel Credit Cards in India",
   "online-shopping": "Best Credit Cards for Online Shopping in India",
@@ -76,7 +79,7 @@ export type RankedCard = {
   rawRate?: string;
   /** Monthly cap on the reward in ₹ for this rule; null = no cap listed. */
   capValue: number | null;
-  /** ₹ earned in a month at TYPICAL_MONTHLY_SPEND, after the cap (0 on the lifetime-free list, which has no single category). */
+  /** ₹ earned in a month at TYPICAL_MONTHLY_SPEND, after the cap (0 on the lifetime-free and RuPay lists, which have no single category). */
   monthlyEarn: number;
 };
 
@@ -109,9 +112,11 @@ export function rankCardsForCategory(
       (opts.maxFee == null || (c.annualFee ?? 0) <= opts.maxFee) &&
       (opts.minFee == null || (c.annualFee ?? 0) > opts.minFee),
   );
-  if (category === "lifetime_free") {
+  if (category === "lifetime_free" || category === "rupay") {
     return credit
-      .filter((c) => (c.annualFee ?? 0) === 0)
+      .filter((c) =>
+        category === "rupay" ? /rupay/i.test(c.network ?? "") : (c.annualFee ?? 0) === 0,
+      )
       .map((c) => {
         const rate = topRate(c);
         const rule = (c.rules ?? []).find((r) => r.effectiveRate === rate);
@@ -150,6 +155,9 @@ export function rankCardsForCategory(
  * being out of reach for most readers; pages list them separately instead.
  */
 export const MAIN_LIST_MAX_FEE = 10000;
+
+/** Lists ranked by a card's top rate rather than by one spend category. */
+export const FLAT_LIST_CATEGORIES = ["lifetime_free", "rupay"];
 
 /** Category pages shown on the /best-credit-cards hub, in this order. */
 export const HUB_CATEGORY_SLUGS = [

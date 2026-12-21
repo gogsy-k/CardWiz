@@ -13,6 +13,7 @@ import {
   latestVerified,
   TYPICAL_MONTHLY_SPEND,
   MAIN_LIST_MAX_FEE,
+  FLAT_LIST_CATEGORIES,
 } from "@/lib/best-cards";
 import { cardApplyUrl } from "@/lib/affiliate";
 import TrackedLink from "@/components/TrackedLink";
@@ -33,6 +34,8 @@ export async function generateMetadata(props: {
   const description =
     cat.category === "lifetime_free"
       ? `The best lifetime-free (₹0 annual fee) credit cards in India for ${YEAR}, ranked by reward rate, with each card's rule and fee.`
+      : cat.category === "rupay"
+      ? `The best RuPay credit cards in India for ${YEAR}, ranked by reward rate. RuPay credit cards also work on UPI, so you can pay by scanning any merchant QR code.`
       : `Which credit card pays most on ${cat.blurb} in ${YEAR}: Indian cards ranked by ₹ earned at ₹${TYPICAL_MONTHLY_SPEND.toLocaleString("en-IN")} a month after monthly caps, with rates and annual fees.`;
   return {
     title,
@@ -51,13 +54,15 @@ export default async function BestCardForCategory(props: {
 
   const cards = await getCards();
   const ranked = rankCardsForCategory(cards, cat.category, 8, { maxFee: MAIN_LIST_MAX_FEE });
+  const flat = FLAT_LIST_CATEGORIES.includes(cat.category);
   const premium =
-    cat.category === "lifetime_free" ? [] : rankCardsForCategory(cards, cat.category, 3, { minFee: MAIN_LIST_MAX_FEE });
+    flat ? [] : rankCardsForCategory(cards, cat.category, 3, { minFee: MAIN_LIST_MAX_FEE });
 
   if (ranked.length === 0) notFound();
 
   const top = ranked[0];
   const isLtf = cat.category === "lifetime_free";
+  const isRupay = cat.category === "rupay";
   const freeCard = ranked.find((r) => !r.card.annualFee || r.card.annualFee === 0);
   const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
   const spendLabel = inr(TYPICAL_MONTHLY_SPEND);
@@ -65,10 +70,14 @@ export default async function BestCardForCategory(props: {
   const capText = (cap: number | null) => (cap != null && cap > 0 ? `capped at ${inr(cap)} a month` : "no monthly cap listed");
   // The card with the highest headline rate, when it isn't the one that earns most after caps.
   const highestRate = [...ranked].sort((a, b) => b.rate - a.rate)[0];
-  const capTrap = !isLtf && highestRate.card.id !== top.card.id && highestRate.monthlyEarn < top.monthlyEarn ? highestRate : null;
+  const capTrap = !flat && highestRate.card.id !== top.card.id && highestRate.monthlyEarn < top.monthlyEarn ? highestRate : null;
 
   // Answer-first intro (AEO): the pick, its number and its catch, in the first 60 words.
-  const answer = isLtf
+  const answer = isRupay
+    ? `${top.card.name} (${top.card.bank}) has the highest top rate of the RuPay credit cards in our list: ${top.rate}%${top.rawRate ? ` (${top.rawRate})` : ""}, annual fee ${formatFee(top.card)}. Every card below runs on RuPay, so you can link it to a UPI app and pay at any merchant QR code.${
+        freeCard && freeCard.card.id !== top.card.id ? ` Best lifetime-free RuPay pick: ${freeCard.card.name}, up to ${freeCard.rate}%.` : ""
+      }`
+    : isLtf
     ? `${top.card.name} (${top.card.bank}) has the highest top rate of any lifetime-free credit card in our list: ${top.rate}%${top.rawRate ? ` (${top.rawRate})` : ""}, with no annual fee. All ${ranked.length} cards below charge ₹0 a year; check each card's rule, because the top rate usually applies to one or two categories only.`
     : `${top.card.name} (${top.card.bank}) earns the most on ${cat.label}: ${top.rate}% back${top.rawRate ? ` (${top.rawRate})` : ""}, ${capText(top.capValue)}, so about ${inr(top.monthlyEarn)} on ${spendLabel} of monthly spend. Annual fee: ${formatFee(top.card)}.${
         freeCard && freeCard.card.id !== top.card.id
@@ -78,17 +87,23 @@ export default async function BestCardForCategory(props: {
 
   const faqs: { q: string; a: string }[] = [
     {
-      q: isLtf ? `Which is the best lifetime-free credit card in India?` : `Which is the best credit card for ${cat.label}?`,
-      a: isLtf
+      q: isRupay
+        ? `Which is the best RuPay credit card in India?`
+        : isLtf ? `Which is the best lifetime-free credit card in India?` : `Which is the best credit card for ${cat.label}?`,
+      a: isRupay
+        ? `${top.card.name} (${top.card.bank}) has the highest top rate among RuPay credit cards in our list, ${top.rate}%${top.rawRate ? ` (${top.rawRate})` : ""}. Annual fee: ${formatFee(top.card)}. The top rate usually applies to one or two categories, so check the card's page for the rest.`
+        : isLtf
         ? `${top.card.name} (${top.card.bank}) has the highest top rate among lifetime-free cards, ${top.rate}%${top.rawRate ? ` (${top.rawRate})` : ""}, with no annual fee. For everyday spends, compare the base rate on each card's page.`
         : `${top.card.name} (${top.card.bank}) pays the most on ${cat.label} after monthly caps: ${top.rate}% with ${capText(top.capValue)}, about ${inr(top.monthlyEarn)} on ${spendLabel} a month. Annual fee: ${formatFee(top.card)}.`,
     },
     {
-      q: isLtf
+      q: isRupay
+        ? `Is there a lifetime-free RuPay credit card?`
+        : isLtf
         ? `Which lifetime-free credit card gives the highest rewards?`
         : `Is there any lifetime-free credit card for ${cat.label}?`,
       a: freeCard
-        ? `Yes — ${freeCard.card.name} (${freeCard.card.bank}) is lifetime-free (₹0 annual fee) and earns ${isLtf ? `up to ${freeCard.rate}% reward` : `${freeCard.rate}% on ${cat.label}`}.`
+        ? `Yes — ${freeCard.card.name} (${freeCard.card.bank}) is lifetime-free (₹0 annual fee) and earns ${flat ? `up to ${freeCard.rate}% reward` : `${freeCard.rate}% on ${cat.label}`}.`
         : `Most top cards in this list carry an annual fee, though several offer spend-based fee waivers. Check each card's detail page for exact waiver milestones.`,
     },
     ...(capTrap
@@ -103,9 +118,19 @@ export default async function BestCardForCategory(props: {
           },
         ]
       : []),
+    ...(isRupay
+      ? [
+          {
+            q: `Can I use a RuPay credit card on UPI?`,
+            a: `Yes. RuPay credit cards can be linked to UPI apps such as Google Pay, PhonePe and Paytm, and used to pay merchants by scanning their QR code. Paying another person (person-to-person transfers) with a credit card on UPI isn't allowed, and some cards give lower or no rewards on UPI spends, so check the card's own rules.`,
+          },
+        ]
+      : []),
     {
       q: `How does CardWiz rank ${cat.label} credit cards?`,
-      a: isLtf
+      a: isRupay
+        ? `We list credit cards that run on the RuPay network (including dual-network cards with a RuPay variant) and rank them by their highest effective reward rate, from each card's terms as last verified${verified ? ` (latest check ${verified})` : ""}.`
+        : isLtf
         ? `We list credit cards with a ₹0 annual fee and rank them by their highest effective reward rate, from each card's terms as last verified${verified ? ` (latest check ${verified})` : ""}.`
         : `We take credit cards that have a specific reward rule for ${cat.label}, work out what each pays on ${spendLabel} a month after its monthly cap, and rank by that ₹ figure (then by rate and lower fee). Rules are from issuer terms${verified ? `, latest check ${verified}` : ""}.`,
     },
@@ -114,7 +139,7 @@ export default async function BestCardForCategory(props: {
   const itemListLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: isLtf ? `Best Lifetime-Free Credit Cards in India (${YEAR})` : `Best Credit Cards for ${cat.label} (${YEAR})`,
+    name: flat ? bestHeadline(cat, YEAR) : `Best Credit Cards for ${cat.label} (${YEAR})`,
     itemListOrder: "https://schema.org/ItemListOrderDescending",
     numberOfItems: ranked.length,
     itemListElement: ranked.map((r, i) => ({
@@ -168,7 +193,9 @@ export default async function BestCardForCategory(props: {
       </h1>
       <p className="mt-3 max-w-2xl text-base leading-relaxed">{answer}</p>
       <p className="mt-2 max-w-2xl text-xs text-muted">
-        {isLtf
+        {isRupay
+          ? `Top ${ranked.length} RuPay credit cards, ranked by highest reward rate.`
+          : isLtf
           ? `Top ${ranked.length} lifetime-free credit cards, ranked by highest reward rate.`
           : `Top ${ranked.length} credit cards for ${cat.blurb} with an annual fee up to ${inr(MAIN_LIST_MAX_FEE)}, ranked by ₹ earned on ${spendLabel} a month after monthly caps.`}
         {verified ? ` Rules last verified ${verified}.` : ""}{" "}
@@ -199,7 +226,7 @@ export default async function BestCardForCategory(props: {
                 <div className="shrink-0 text-right">
                   <div className="text-lg font-black text-green">{r.rate}%</div>
                   <div className="text-[10px] text-muted">
-                    {isLtf ? "top reward" : `≈ ${inr(r.monthlyEarn)}/mo on ${spendLabel}`}
+                    {flat ? "top reward" : `≈ ${inr(r.monthlyEarn)}/mo on ${spendLabel}`}
                   </div>
                 </div>
               </Link>
@@ -236,7 +263,7 @@ export default async function BestCardForCategory(props: {
       )}
 
       {/* Cap math (AEO/GEO: the numbers behind the ranking, in a plain table) */}
-      {!isLtf && (
+      {!flat && (
         <section className="mt-10">
           <h2 className="text-xl font-extrabold">Cap math: what each card really pays on {cat.label}</h2>
           <p className="mt-2 text-sm text-subtle">
