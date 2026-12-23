@@ -64,11 +64,11 @@ export default function Navbar() {
             <img src="/brand/cardwiz-icon.svg" alt="" width={42} height={42} className="h-[30px] w-[30px] sm:h-[42px] sm:w-[42px]" />
             <span className="font-anton text-[19px] tracking-[-0.01em] sm:text-[26px]">CardWiz</span>
           </Link>
-          <div className="flex items-center gap-3.5 whitespace-nowrap text-[13px] font-semibold sm:gap-9 sm:text-[15px]">
-            <Link href="/best-credit-cards" className="transition-opacity hover:opacity-80">
+          <div className="flex items-center gap-3.5 text-[13px] font-semibold sm:gap-9 sm:text-[15px]">
+            <Link href="/best-credit-cards" className="whitespace-nowrap transition-opacity hover:opacity-80">
               Best cards
             </Link>
-            <Link href="/pricing" className="transition-opacity hover:opacity-80">
+            <Link href="/pricing" className="whitespace-nowrap transition-opacity hover:opacity-80">
               {t("nav_pricing")}
             </Link>
             {user && <NotificationBell />}
