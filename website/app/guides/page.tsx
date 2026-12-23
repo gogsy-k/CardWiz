@@ -12,8 +12,7 @@ export const metadata: Metadata = {
 export default function GuidesIndex() {
   return (
     <div className="mx-auto max-w-3xl px-5 py-14">
-      <span className="text-[11px] font-bold uppercase tracking-wider text-muted">Guides</span>
-      <h1 className="mt-1.5 text-3xl font-extrabold text-fg sm:text-4xl">Credit card guides</h1>
+      <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">Credit card guides</h1>
       <p className="mt-3 text-base leading-relaxed text-subtle">
         Short, plain answers to the credit card questions people in India ask most, with the RBI rules that apply.
       </p>

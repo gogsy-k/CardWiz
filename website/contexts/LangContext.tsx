@@ -39,6 +39,11 @@ export function LangProvider({ children }: { children: ReactNode }) {
     setReady(true);
   }, []);
 
+  // Lets CSS give Hindi headings a bold fallback font (the display font has no Devanagari).
+  useEffect(() => {
+    document.documentElement.dataset.lang = lang;
+  }, [lang]);
+
   function setLang(l: LangCode) {
     setLangState(l);
     localStorage.setItem(LS_KEY, l);
