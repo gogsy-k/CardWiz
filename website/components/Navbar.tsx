@@ -54,6 +54,31 @@ export default function Navbar() {
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 
+  // Homepage ("Ink and lime"): the real logo and three menu links only.
+  if (pathname === "/") {
+    return (
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0A0A0A] text-white">
+        <nav className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-4 sm:px-10 sm:py-6">
+          <Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/cardwiz-icon.svg" alt="" width={42} height={42} className="h-[30px] w-[30px] sm:h-[42px] sm:w-[42px]" />
+            <span className="font-anton text-[19px] tracking-[-0.01em] sm:text-[26px]">CardWiz</span>
+          </Link>
+          <div className="flex items-center gap-3.5 whitespace-nowrap text-[13px] font-semibold sm:gap-9 sm:text-[15px]">
+            <Link href="/best-credit-cards" className="transition-opacity hover:opacity-80">
+              Best cards
+            </Link>
+            <Link href="/pricing" className="transition-opacity hover:opacity-80">
+              {t("nav_pricing")}
+            </Link>
+            {user && <NotificationBell />}
+            <AuthButton tone="ink" />
+          </div>
+        </nav>
+      </header>
+    );
+  }
+
   return (
     <header
       className={`sticky top-0 z-50 border-b backdrop-blur-xl transition-all duration-200 ${
