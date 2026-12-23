@@ -113,6 +113,7 @@ h1, h2 {
   line-height: 1.02;
 }
 html[data-lang="hi"] h1, html[data-lang="hi"] h2 {
+  font-family: var(--font-sans);
   font-weight: 800;
   text-transform: none;
   line-height: 1.25;

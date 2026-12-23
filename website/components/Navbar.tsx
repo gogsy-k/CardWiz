@@ -36,7 +36,7 @@ export default function Navbar() {
             aria-current={isActive("/best-credit-cards") ? "page" : undefined}
             className={linkClass("/best-credit-cards")}
           >
-            Best cards
+            {t("nav_best_cards")}
           </Link>
           <Link href="/pricing" aria-current={isActive("/pricing") ? "page" : undefined} className={linkClass("/pricing")}>
             {t("nav_pricing")}
