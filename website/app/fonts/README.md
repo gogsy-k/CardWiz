@@ -6,3 +6,4 @@ Self-hosted fonts (latin subset, variable weight), copied from Fontsource packag
 
 All are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).
 They are loaded with `next/font/local` in `app/layout.tsx`, so builds don't download fonts.
+- Anton (homepage display font) — @fontsource/anton 5.3.1 (static 400)

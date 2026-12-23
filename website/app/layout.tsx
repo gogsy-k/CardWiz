@@ -78,6 +78,13 @@ const fraunces = localFont({
   display: "swap",
 });
 
+const anton = localFont({
+  src: "./fonts/anton-latin-400-normal.woff2",
+  variable: "--font-anton-face",
+  weight: "400",
+  display: "swap",
+});
+
 const jetbrains = localFont({
   src: "./fonts/jetbrains-mono-latin-wght-normal.woff2",
   variable: "--font-jetbrains",
@@ -137,7 +144,7 @@ export default function RootLayout({
   const clarityId = process.env.NEXT_PUBLIC_CLARITY_ID;
 
   return (
-    <html lang="en-IN" suppressHydrationWarning className={`${jakarta.variable} ${fraunces.variable} ${jetbrains.variable} h-full antialiased`}>
+    <html lang="en-IN" suppressHydrationWarning className={`${jakarta.variable} ${fraunces.variable} ${jetbrains.variable} ${anton.variable} h-full antialiased`}>
       <head>
         <script
           dangerouslySetInnerHTML={{

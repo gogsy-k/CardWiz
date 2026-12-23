@@ -8,13 +8,13 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLang } from "@/contexts/LangContext";
 import GoogleSignIn from "@/components/GoogleSignIn";
 
-export default function AuthButton() {
+export default function AuthButton({ tone = "default" }: { tone?: "default" | "ink" } = {}) {
   const { user, loading, signOut } = useAuth();
   const { t } = useLang();
   const [open, setOpen] = useState(false);
 
   if (loading) {
-    return <div className="h-8 w-8 animate-pulse rounded-full bg-surface2" aria-hidden />;
+    return <div className={`h-8 w-8 animate-pulse rounded-full ${tone === "ink" ? "bg-white/15" : "bg-surface2"}`} aria-hidden />;
   }
 
   const planLabel = (plan: "free" | "premium" | "pro") =>
@@ -101,7 +101,11 @@ export default function AuthButton() {
     <div className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="rounded-lg border border-border px-3.5 py-1.5 text-sm font-semibold text-accent transition-colors hover:border-accent"
+        className={
+          tone === "ink"
+            ? "text-[15px] font-semibold text-white transition-opacity hover:opacity-80"
+            : "rounded-lg border border-border px-3.5 py-1.5 text-sm font-semibold text-accent transition-colors hover:border-accent"
+        }
       >
         {t("auth_signin")}
       </button>
