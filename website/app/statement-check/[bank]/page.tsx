@@ -111,11 +111,7 @@ export default async function BankStatementAnalyzerPage(props: {
 
       <div className="mt-5 grid items-start gap-10 lg:grid-cols-[1.08fr_0.92fr]">
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold text-subtle">
-            <span className="h-1.5 w-1.5 rounded-full bg-green" />
-            {b.parserTuned ? `Tuned for ${b.displayName} PDF statements` : `Supports ${b.displayName} PDF statements`}
-          </span>
-          <h1 className="mt-4 text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
+          <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
             {b.displayName} Credit Card Statement Analyzer
           </h1>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-subtle sm:text-lg">

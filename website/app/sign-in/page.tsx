@@ -3,7 +3,7 @@
 import { Suspense, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ShieldCheck, Sparkles, Cloud, Lock } from "lucide-react";
+import { ShieldCheck, Cloud, Lock } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import GoogleSignIn from "@/components/GoogleSignIn";
 import { track } from "@/lib/analytics";
@@ -28,10 +28,6 @@ function SignInInner() {
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center px-5 py-14">
       <div className="cw-card w-full rounded-3xl p-8 text-center">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-green/10 border border-green/25 px-3 py-1 text-xs font-bold text-green">
-          <Sparkles className="h-3.5 w-3.5" />
-          Privacy-First Sign In
-        </span>
 
         <h1 className="mt-4 text-2xl font-black">Sign in to CardWiz</h1>
         <p className="mt-2 text-sm text-subtle leading-relaxed">

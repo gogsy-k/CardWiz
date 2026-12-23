@@ -16,7 +16,6 @@ import { track } from "@/lib/analytics";
 import { PLANS } from "@/lib/plans";
 import { getFounderStatus, type FounderStatus } from "@/lib/payment-api";
 import { getRecentReviews, type Review } from "@/lib/reviews-api";
-import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 const INK = "#0A0A0A";
 const LIME = "#C6F135";
@@ -181,9 +180,6 @@ export default function HomeContent({ total }: { total: number }) {
             </div>
           </div>
         )}
-        <div className="mt-14 flex justify-center">
-          <LanguageSwitcher />
-        </div>
       </section>
       </div>
     </>

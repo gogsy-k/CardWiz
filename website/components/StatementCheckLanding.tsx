@@ -74,10 +74,7 @@ export default function StatementCheckLanding({ faqs }: { faqs: { q: string; a: 
     <div className="mx-auto max-w-6xl px-5 py-10 sm:px-6 sm:py-14">
       <div className="grid items-start gap-10 lg:grid-cols-[1.05fr_1fr]">
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold text-subtle">
-            <span className="h-1.5 w-1.5 rounded-full bg-green" /> Free statement check
-          </span>
-          <h1 className="mt-4 text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
+          <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
             Which card would have paid you more last month?
           </h1>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-subtle sm:text-lg">

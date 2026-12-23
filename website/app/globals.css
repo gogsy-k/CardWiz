@@ -1,17 +1,19 @@
 @import "tailwindcss";
 
-/* CardWiz Editorial Fintech Theme — Ivory Porcelain + Obsidian Carbon + Cobalt & Emerald */
+/* CardWiz "Ink and lime" theme (Dec 2026): white and ink surfaces, lime buttons, Anton headings. */
 @theme {
-  --color-bg: #F8F7F4;
+  --color-bg: #FFFFFF;
   --color-surface: #FFFFFF;
-  --color-surface2: #F0EDE6;
-  --color-obsidian: #0B0F17;
-  --color-border: #E2DDD3;
-  --color-fg: #0F172A;
-  --color-muted: #64748B;
-  --color-subtle: #475569;
-  --color-accent: #1E40AF;
+  --color-surface2: #F2F2F2;
+  --color-obsidian: #0A0A0A;
+  --color-border: #E4E4E4;
+  --color-fg: #0A0A0A;
+  --color-muted: #6B6B6B;
+  --color-subtle: #4A4A4A;
+  --color-accent: #0A0A0A;
   --color-onaccent: #FFFFFF;
+  --color-lime: #C6F135;
+  --color-ink: #0A0A0A;
   --color-green: #047857;
   --color-blue: #1D4ED8;
   --color-yellow: #B45309;
@@ -28,36 +30,36 @@
 html {
   scroll-behavior: smooth;
   color-scheme: light;
-  --cw-btn-bg: #0B0F17;
-  --cw-btn-fg: #FFFFFF;
-  --cw-btn-hover: #1E293B;
-  --cw-line-strong: #D5CFC4;
-  --cw-grid: rgba(15, 23, 42, 0.035);
+  --cw-btn-bg: #C6F135;
+  --cw-btn-fg: #0A0A0A;
+  --cw-btn-hover: #B4E01C;
+  --cw-line-strong: #D4D4D4;
+  --cw-grid: transparent;
 }
 
 /* Dark theme: same tokens, night values. Set by the inline script in layout.tsx
    (saved choice, else the system setting) and by ThemeToggle. */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #0B0F17;
-  --color-surface: #121826;
-  --color-surface2: #1A2232;
-  --color-obsidian: #151C2B;
-  --color-border: #263043;
-  --color-fg: #E8ECF4;
-  --color-muted: #94A3B8;
-  --color-subtle: #B7C0D4;
-  --color-accent: #3B82F6;
-  --color-onaccent: #FFFFFF;
+  --color-bg: #0A0A0A;
+  --color-surface: #141414;
+  --color-surface2: #1E1E1E;
+  --color-obsidian: #141414;
+  --color-border: #2A2A2A;
+  --color-fg: #F5F5F5;
+  --color-muted: #9A9A9A;
+  --color-subtle: #C4C4C4;
+  --color-accent: #C6F135;
+  --color-onaccent: #0A0A0A;
   --color-green: #34D399;
   --color-blue: #2563EB;
   --color-yellow: #FBBF24;
   --color-pink: #FB7185;
-  --cw-btn-bg: #E8ECF4;
-  --cw-btn-fg: #0B0F17;
-  --cw-btn-hover: #FFFFFF;
-  --cw-line-strong: #334056;
-  --cw-grid: rgba(232, 236, 244, 0.04);
+  --cw-btn-bg: #C6F135;
+  --cw-btn-fg: #0A0A0A;
+  --cw-btn-hover: #B4E01C;
+  --cw-line-strong: #3A3A3A;
+  --cw-grid: transparent;
 }
 html[data-theme="dark"] .cw-card {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px -16px rgba(0, 0, 0, 0.6);
@@ -99,20 +101,31 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Ink and lime: every h1/h2 on the site uses Anton in capitals, upright.
+   Anton has one weight, so no faux bold; Hindi falls back to the sans font, made bold below. */
 h1, h2 {
-  font-family: var(--font-display), var(--font-sans);
-  letter-spacing: -0.025em;
-}
-
-/* Homepage headings use the Anton display font (beats the h1/h2 rule above). */
-h1.font-anton, h2.font-anton {
   font-family: var(--font-anton);
   font-weight: 400;
+  font-style: normal;
+  font-synthesis: none;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  line-height: 1.02;
+}
+html[data-lang="hi"] h1, html[data-lang="hi"] h2 {
+  font-weight: 800;
+  text-transform: none;
+  line-height: 1.25;
+}
+h1.font-anton, h2.font-anton {
   letter-spacing: -0.01em;
 }
 
+/* No italics in the UI: the old serif accent word is now plain and upright. */
 .font-editorial {
-  font-family: var(--font-serif);
+  font-family: inherit;
+  font-style: normal;
+  color: inherit;
 }
 
 /* Elevated architectural card surface */
@@ -136,11 +149,11 @@ h1.font-anton, h2.font-anton {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 9999px;
+  border-radius: 14px;
   background: var(--cw-btn-bg);
   color: var(--cw-btn-fg);
-  font-weight: 700;
-  box-shadow: 0 1px 2px rgba(11, 15, 23, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  font-weight: 800;
+  box-shadow: none;
   transition: transform 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
 .cw-btn-primary:hover {
@@ -157,7 +170,7 @@ h1.font-anton, h2.font-anton {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 9999px;
+  border-radius: 14px;
   background: var(--color-surface);
   border: 1px solid var(--cw-line-strong);
   color: var(--color-fg);
@@ -188,20 +201,25 @@ h1.font-anton, h2.font-anton {
 .prose-cw { color: var(--color-fg); font-size: 1.02rem; line-height: 1.8; }
 .prose-cw h1 { color: var(--color-fg); font-size: 1.85rem; font-weight: 800; margin: 1.75rem 0 0.75rem; }
 .prose-cw h2 { color: var(--color-fg); font-size: 1.4rem; font-weight: 800; margin: 1.85rem 0 0.6rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.35rem; }
-.prose-cw h3 { color: var(--color-green); font-size: 1.15rem; font-weight: 700; margin: 1.4rem 0 0.5rem; }
+.prose-cw h3 { color: var(--color-fg); font-size: 1.15rem; font-weight: 700; margin: 1.4rem 0 0.5rem; }
 .prose-cw p { margin: 0.85rem 0; }
 .prose-cw a { color: var(--color-accent); font-weight: 600; text-decoration: underline; }
-.prose-cw a:hover { color: var(--color-blue); }
+.prose-cw a:hover { opacity: 0.75; }
 .prose-cw ul { padding-left: 1.4rem; list-style: disc; margin: 0.75rem 0; }
 .prose-cw ol { padding-left: 1.4rem; list-style: decimal; margin: 0.75rem 0; }
 .prose-cw li { margin-bottom: 0.35rem; }
 .prose-cw img { border-radius: 0.85rem; margin: 1.25rem 0; max-width: 100%; height: auto; border: 1px solid var(--color-border); }
-.prose-cw blockquote { border-left: 3px solid var(--color-accent); background: var(--color-surface2); padding: 0.75rem 1rem; border-radius: 0 0.5rem 0.5rem 0; margin: 1rem 0; color: var(--color-subtle); font-style: italic; }
+.prose-cw blockquote { border-left: 3px solid var(--color-accent); background: var(--color-surface2); padding: 0.75rem 1rem; border-radius: 0 0.5rem 0.5rem 0; margin: 1rem 0; color: var(--color-subtle); font-style: normal; }
 .prose-cw code { background: var(--color-surface2); color: var(--color-fg); padding: 0.15rem 0.4rem; border-radius: 0.35rem; font-size: 0.875em; }
-.prose-cw pre { background: #0B0F17; color: #E2E8F0; padding: 1rem; border-radius: 0.75rem; overflow-x: auto; margin: 1rem 0; }
+.prose-cw pre { background: #0A0A0A; color: #E2E8F0; padding: 1rem; border-radius: 0.75rem; overflow-x: auto; margin: 1rem 0; }
 .prose-cw pre code { background: none; padding: 0; color: inherit; }
 .prose-cw strong { color: var(--color-fg); font-weight: 700; }
 .prose-cw hr { border: 0; border-top: 1px solid var(--color-border); margin: 2rem 0; }
 .prose-cw table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: 0.92rem; }
 .prose-cw th, .prose-cw td { border: 1px solid var(--color-border); padding: 0.6rem 0.85rem; text-align: left; }
 .prose-cw th { background: var(--color-surface2); font-weight: 700; color: var(--color-fg); }
+
+/* Ink and lime buttons: every accent-filled button is lime with ink text, in both themes. */
+.bg-accent { background-color: var(--color-lime); }
+.text-onaccent { color: #0A0A0A; }
+.hover\:bg-blue:hover, .hover\:bg-accent:hover { background-color: #B4E01C; }
