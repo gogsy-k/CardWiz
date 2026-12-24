@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLang } from "@/contexts/LangContext";
 import GoogleSignIn from "@/components/GoogleSignIn";
+import { track } from "@/lib/analytics";
 
 export default function AuthButton({ tone = "default" }: { tone?: "default" | "ink" } = {}) {
   const { user, loading, signOut } = useAuth();
@@ -100,7 +101,10 @@ export default function AuthButton({ tone = "default" }: { tone?: "default" | "i
   return (
     <div className="relative">
       <button
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          if (!open) track("signin_popover_open", { page: window.location.pathname });
+          setOpen((o) => !o);
+        }}
         className={
           tone === "ink"
             ? "whitespace-nowrap rounded-full border border-white/25 px-3.5 py-1.5 text-[14px] font-semibold leading-5 text-white transition-colors hover:border-white/60"

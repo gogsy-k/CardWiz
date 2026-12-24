@@ -1458,8 +1458,12 @@ async function getAdminStats(ownerEmails = [], range = '7d') {
          COUNT(*) FILTER (WHERE event_name IN ('calc_platform','lounge_check','compare_add','ai_query','scorecard_share','shop_earn_click'))::int AS tool_interactions,
          COUNT(*) FILTER (WHERE event_name = 'ai_query')::int AS ai_queries,
          COUNT(*) FILTER (WHERE event_name = 'pricing_view')::int AS pricing_views,
-         COUNT(*) FILTER (WHERE event_name IN ('signin_page_view','payment_signin_gate'))::int AS signin_starts,
-         COUNT(*) FILTER (WHERE event_name = 'signin_success')::int AS signins,
+         -- A start is opening the sign-in page or the menu's sign-in box. payment_signin_gate is left out
+         -- because that click always lands on /sign-in, which counts it already.
+         COUNT(*) FILTER (WHERE event_name IN ('signin_page_view','signin_popover_open'))::int AS signin_starts,
+         -- 'signin' fires on every finished Google sign-in, wherever it happened (page, menu box, account,
+         -- admin). 'signin_success' only fires on /sign-in, so counting it missed sign-ins from the menu.
+         COUNT(*) FILTER (WHERE event_name = 'signin')::int AS signins,
          COUNT(*) FILTER (WHERE event_name IN ('upgrade_click','payment_checkout_opened'))::int AS checkout_opens,
          COUNT(*) FILTER (WHERE event_name = 'payment_success')::int AS purchases,
          COUNT(*) FILTER (WHERE event_name IN ('affiliate_outbound_click','shop_earn_click'))::int AS affiliate_clicks,
