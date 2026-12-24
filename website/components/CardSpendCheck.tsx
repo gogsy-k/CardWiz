@@ -58,6 +58,8 @@ export default function CardSpendCheck({ card }: { card: Card }) {
   const monthlySpend = perRow.reduce((a, r) => a + r.spend, 0);
   const yearly = monthly * 12;
   const fee = card.annualFee ?? 0;
+  // Debit cards with no fee in our data: the bank sets a yearly charge we don't track.
+  const feeUnlisted = card.cardType === "debit" && !card.annualFee;
   const waived = fee > 0 && card.feeWaiverSpend > 0 && monthlySpend * 12 >= card.feeWaiverSpend;
   const feePaid = waived ? 0 : fee;
   const net = yearly - feePaid;
@@ -115,12 +117,14 @@ export default function CardSpendCheck({ card }: { card: Card }) {
           <dd className="mt-0.5 text-lg font-black tabular-nums text-fg">{inr(yearly)}</dd>
         </div>
         <div className="rounded-xl bg-surface2 p-3">
-          <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">After fee</dt>
+          <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">{feeUnlisted ? "Before bank fee" : "After fee"}</dt>
           <dd className={`mt-0.5 text-lg font-black tabular-nums ${net >= 0 ? "text-green" : "text-pink"}`}>{inr(net)}</dd>
         </div>
       </dl>
       <p className="mt-3 text-sm text-subtle">
-        {fee === 0
+        {feeUnlisted
+          ? `This is before ${card.bank}'s yearly maintenance charge, which the bank sets.`
+          : fee === 0
           ? "No annual fee, so you keep all of it."
           : waived
             ? `The ${inr(fee)} fee is waived at this spend (${inr(card.feeWaiverSpend)} a year).`
