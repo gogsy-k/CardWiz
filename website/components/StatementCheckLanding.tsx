@@ -103,7 +103,7 @@ export default function StatementCheckLanding({ faqs }: { faqs: { q: string; a: 
             <div key={s.h} className="cw-card rounded-2xl p-5">
               <div className="flex items-center gap-3">
                 <IconTile icon={s.icon} size="md" />
-                <span className="font-mono text-xs font-bold text-muted">0{i + 1}</span>
+                <span className="tabular-nums text-xs font-bold text-muted">0{i + 1}</span>
               </div>
               <h3 className="mt-4 font-bold">{s.h}</h3>
               <p className="mt-1 text-sm leading-relaxed text-subtle">{s.p}</p>

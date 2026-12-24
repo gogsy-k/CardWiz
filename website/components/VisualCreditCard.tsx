@@ -62,7 +62,7 @@ export default function VisualCreditCard({
           {compact && <div className="mt-0.5 text-sm font-extrabold leading-snug text-white truncate">{name}</div>}
         </div>
         {rateText && (
-          <span className="shrink-0 rounded-full border border-emerald-300/30 bg-emerald-400/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-200">
+          <span className="shrink-0 rounded-full border border-emerald-300/30 bg-emerald-400/15 px-2.5 py-0.5 tabular-nums text-[11px] font-bold text-emerald-200">
             {rateText}
           </span>
         )}
@@ -93,12 +93,12 @@ export default function VisualCreditCard({
       <div className={`relative flex items-end justify-between gap-2 ${compact ? "mt-3" : ""}`}>
         <div className="min-w-0">
           {!compact && <div className="text-sm sm:text-base font-extrabold leading-tight text-white truncate">{name}</div>}
-          <div className="mt-1 font-mono text-[10px] sm:text-[11px] tracking-wider text-white/65 truncate">
+          <div className="mt-1 tabular-nums text-[10px] sm:text-[11px] tracking-wider text-white/65 truncate">
             {compact ? "•••• 4820" : "•••• •••• •••• 4820"}
             {feeText ? ` · ${feeText}` : ""}
           </div>
         </div>
-        <span className="shrink-0 font-mono text-xs font-black tracking-wider text-white/90">{net}</span>
+        <span className="shrink-0 tabular-nums text-xs font-black tracking-wider text-white/90">{net}</span>
       </div>
     </div>
   );
