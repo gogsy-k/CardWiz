@@ -57,10 +57,10 @@ export default function NotificationBell() {
     <div className="relative">
       <button
         onClick={toggle}
-        className="relative flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface2 text-base transition-colors hover:border-accent"
+        className="relative flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/5 text-base text-white transition-colors hover:border-white/50"
         aria-label={t("notif_title")}
       >
-        <Bell className="h-4 w-4 text-accent" strokeWidth={2.5} />
+        <Bell className="h-4 w-4" strokeWidth={2.25} />
         {unread > 0 && (
           <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-pink px-1 text-[10px] font-bold text-white">
             {unread > 9 ? "9+" : unread}
@@ -71,7 +71,7 @@ export default function NotificationBell() {
       {open && (
         <>
           <button className="fixed inset-0 z-40 cursor-default" aria-label="Close" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 z-50 mt-2 w-72 overflow-hidden rounded-xl border border-border bg-surface2 shadow-2xl">
+          <div className="absolute right-0 z-50 mt-2 w-72 overflow-hidden rounded-xl border border-border bg-surface2 text-fg shadow-2xl">
             <div className="border-b border-border px-4 py-2.5 text-sm font-bold">{t("notif_title")}</div>
             {items.length === 0 ? (
               <p className="px-4 py-8 text-center text-sm text-muted">{t("notif_empty")}</p>

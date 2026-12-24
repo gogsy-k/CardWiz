@@ -27,10 +27,14 @@ export default function AuthButton({ tone = "default" }: { tone?: "default" | "i
       <div className="relative">
         <button
           onClick={() => setOpen((o) => !o)}
-          className="flex items-center gap-2 rounded-full border border-border bg-surface2 py-1 pl-1 pr-2.5 transition-colors hover:border-accent"
+          className={`flex items-center gap-2 rounded-full border py-1 pl-1 pr-2.5 transition-colors ${
+            tone === "ink"
+              ? "border-white/20 bg-white/5 text-white hover:border-white/50"
+              : "border-border bg-surface2 text-fg hover:border-accent"
+          }`}
         >
           <Avatar user={user} size={26} />
-          <span className="hidden text-sm font-semibold sm:block">{firstName}</span>
+          <span className="hidden max-w-[7rem] truncate text-[14px] font-semibold 2xl:block">{firstName}</span>
           <PlanPill plan={user.plan} label={planLabel(user.plan)} />
         </button>
 
@@ -41,7 +45,7 @@ export default function AuthButton({ tone = "default" }: { tone?: "default" | "i
               aria-label="Close"
               onClick={() => setOpen(false)}
             />
-            <div className="absolute right-0 z-50 mt-2 w-60 rounded-xl border border-border bg-surface2 p-3 shadow-2xl">
+            <div className="absolute right-0 z-50 mt-2 w-60 rounded-xl border border-border bg-surface2 p-3 text-fg shadow-2xl">
               <div className="flex items-center gap-2.5">
                 <Avatar user={user} size={38} />
                 <div className="min-w-0">
@@ -117,7 +121,7 @@ export default function AuthButton({ tone = "default" }: { tone?: "default" | "i
             aria-label="Close"
             onClick={() => setOpen(false)}
           />
-          <div className="absolute right-0 z-50 mt-2 w-64 rounded-xl border border-border bg-surface2 p-4 shadow-2xl">
+          <div className="absolute right-0 z-50 mt-2 w-64 rounded-xl border border-border bg-surface2 p-4 text-fg shadow-2xl">
             <p className="mb-3 text-xs leading-relaxed text-muted">{t("auth_blurb")}</p>
             <div className="flex justify-center">
               <GoogleSignIn onSignedIn={() => setOpen(false)} />
