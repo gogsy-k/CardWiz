@@ -58,7 +58,7 @@ export default function Navbar() {
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
   const label = (l: { key?: string; label?: string }) => (l.key ? t(l.key) : l.label);
   const deskLink = (active: boolean) =>
-    `whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold transition-colors ${
+    `whitespace-nowrap rounded-full px-3 py-1.5 text-[14px] font-semibold leading-5 transition-colors ${
       active ? "text-[#C6F135]" : "text-white/85 hover:bg-white/10 hover:text-white"
     }`;
   const drawerLink = (active: boolean) =>
@@ -72,7 +72,7 @@ export default function Navbar() {
         <Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/cardwiz-icon.svg" alt="" width={38} height={38} className="h-[30px] w-[30px] sm:h-[36px] sm:w-[36px]" />
-          <span className="font-anton text-[19px] tracking-[-0.01em] sm:text-[23px]">CardWiz</span>
+          <span className="font-anton text-[20px] leading-none tracking-[0.005em] sm:text-[24px]">CardWiz</span>
         </Link>
 
         {/* Desktop menu */}
@@ -106,8 +106,8 @@ export default function Navbar() {
                       onClick={() => setToolsOpen(false)}
                       className={`rounded-xl px-3 py-2.5 transition-colors hover:bg-white/10 ${isActive(x.href) ? "bg-white/10" : ""}`}
                     >
-                      <div className={`text-[13px] font-bold ${isActive(x.href) ? "text-[#C6F135]" : "text-white"}`}>{x.label}</div>
-                      <div className="text-[11px] text-white/55">{x.sub}</div>
+                      <div className={`text-[14px] font-semibold ${isActive(x.href) ? "text-[#C6F135]" : "text-white"}`}>{x.label}</div>
+                      <div className="mt-0.5 text-[12px] text-white/55">{x.sub}</div>
                     </Link>
                   ))}
                 </div>
@@ -125,15 +125,15 @@ export default function Navbar() {
 
         {/* Desktop right side */}
         <div className="hidden shrink-0 items-center gap-2.5 xl:flex">
-          <LanguageSwitcher compact />
-          <ThemeToggle />
+          <LanguageSwitcher compact tone="ink" />
+          <ThemeToggle tone="ink" />
           {user && <NotificationBell />}
           <AuthButton tone="ink" />
           <Link
             href={NAV_CTA_HREF}
             target={EXTENSION_PUBLISHED ? "_blank" : undefined}
             onClick={() => track("install_click", { location: "navbar_desktop", path: pathname })}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[12px] bg-[#C6F135] px-4 py-2.5 text-[13px] font-extrabold text-[#0A0A0A] transition-colors hover:bg-[#B4E01C]"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#C6F135] px-4 py-2 text-[14px] font-bold leading-5 text-[#0A0A0A] transition-colors hover:bg-[#B4E01C]"
           >
             <span>Add to Chrome</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -172,7 +172,7 @@ export default function Navbar() {
               </Link>
             ))}
           </div>
-          <div className="mt-4 font-anton text-[15px] tracking-[0.01em] text-[#C6F135]">TOOLS</div>
+          <div className="mt-4 text-xs font-semibold uppercase tracking-[0.08em] text-white/50">Tools</div>
           <div className="mt-1.5 grid grid-cols-2 gap-1.5">
             {tools.map((x) => (
               <Link
@@ -180,7 +180,7 @@ export default function Navbar() {
                 href={x.href}
                 onClick={() => setOpen(false)}
                 aria-current={isActive(x.href) ? "page" : undefined}
-                className={`${drawerLink(isActive(x.href))} py-2 text-[13px]`}
+                className={drawerLink(isActive(x.href))}
               >
                 {x.label}
               </Link>
@@ -206,8 +206,8 @@ export default function Navbar() {
           )}
           <div className="mt-4 flex flex-col gap-3 border-t border-white/10 pt-4">
             <div className="flex items-center justify-between">
-              <LanguageSwitcher compact />
-              <ThemeToggle />
+              <LanguageSwitcher compact tone="ink" />
+              <ThemeToggle tone="ink" />
             </div>
             <Link
               href={NAV_CTA_HREF}
@@ -216,7 +216,7 @@ export default function Navbar() {
                 track("install_click", { location: "navbar_mobile", path: pathname });
                 setOpen(false);
               }}
-              className="flex w-full items-center justify-center rounded-[14px] bg-[#C6F135] px-4 py-3 text-sm font-extrabold text-[#0A0A0A] transition-colors hover:bg-[#B4E01C]"
+              className="flex w-full items-center justify-center rounded-full bg-[#C6F135] px-4 py-3 text-[15px] font-bold text-[#0A0A0A] transition-colors hover:bg-[#B4E01C]"
             >
               {t(INSTALL_CTA_KEY)}
             </Link>

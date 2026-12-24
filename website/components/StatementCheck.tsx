@@ -173,7 +173,7 @@ export default function StatementCheck({ preferredBank }: { preferredBank?: stri
                 <div key={c.cardId} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div className="min-w-0">
                     <Link href={`/cards/${c.cardId}`} className="font-bold hover:text-accent hover:underline">
-                      <span className="mr-1.5 font-mono text-xs text-muted">{i + 1}</span>
+                      <span className="mr-1.5 tabular-nums text-xs text-muted">{i + 1}</span>
                       {c.cardName}
                     </Link>
                     <div className="text-xs text-subtle">

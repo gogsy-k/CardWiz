@@ -103,7 +103,7 @@ export default function AuthButton({ tone = "default" }: { tone?: "default" | "i
         onClick={() => setOpen((o) => !o)}
         className={
           tone === "ink"
-            ? "whitespace-nowrap text-[13px] font-semibold text-white transition-opacity hover:opacity-80 sm:text-[15px]"
+            ? "whitespace-nowrap rounded-full border border-white/25 px-3.5 py-1.5 text-[14px] font-semibold leading-5 text-white transition-colors hover:border-white/60"
             : "rounded-lg border border-border px-3.5 py-1.5 text-sm font-semibold text-accent transition-colors hover:border-accent"
         }
       >

@@ -101,7 +101,7 @@ export default function SavingsCalculator({ cards }: { cards: Card[] }) {
           <label htmlFor="calc-amount" className="font-semibold text-subtle">
             {t("sc_how_much")}
           </label>
-          <span className="font-mono text-base font-extrabold text-fg tabular-nums">{fmt(amount)}</span>
+          <span className="text-base font-extrabold text-fg tabular-nums">{fmt(amount)}</span>
         </div>
         <input
           id="calc-amount"
@@ -155,7 +155,7 @@ export default function SavingsCalculator({ cards }: { cards: Card[] }) {
                 <AnimatedNumber
                   value={r.reward}
                   format={fmt}
-                  className={`font-mono text-sm font-extrabold tabular-nums ${i === 0 ? "text-green" : "text-fg"}`}
+                  className={`text-sm font-extrabold tabular-nums ${i === 0 ? "text-green" : "text-fg"}`}
                 />
                 <ApplyLink
                   bank={r.card.bank}

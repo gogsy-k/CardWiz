@@ -59,23 +59,40 @@ const SITE_LD = {
   ],
 };
 
-// Fonts are self-hosted (variable woff2, latin subset, SIL OFL 1.1, from Fontsource)
-// so the build never has to download them from Google Fonts. Cloudflare's builder
-// failed intermittently on that download.
-const jakarta = localFont({
-  src: "./fonts/plus-jakarta-sans-latin-wght-normal.woff2",
-  variable: "--font-jakarta",
-  weight: "200 800",
+// Fonts are self-hosted (woff2, SIL OFL 1.1, from Fontsource) so the build never has to
+// download them from Google Fonts. Cloudflare's builder failed intermittently on that download.
+// Ink and lime type system (Dec 2026): Anton for h1/h2, Inter for all other text.
+// The ₹ sign and some symbols are not in the latin files, so they get their own tiny faces; Hindi uses Noto Sans Devanagari.
+const inter = localFont({
+  src: "./fonts/inter-latin-wght-normal.woff2",
+  variable: "--font-inter",
+  weight: "100 900",
   display: "swap",
 });
 
-const fraunces = localFont({
-  src: [
-    { path: "./fonts/fraunces-latin-wght-normal.woff2", style: "normal", weight: "100 900" },
-    { path: "./fonts/fraunces-latin-wght-italic.woff2", style: "italic", weight: "100 900" },
-  ],
-  variable: "--font-fraunces",
+// ₹, arrows, ≈ ≤ ≥, ✓ ✗ and ★ from the full Inter (rsms/inter 4.1), which the latin file lacks.
+const interSymbols = localFont({
+  src: "./fonts/inter-symbols-wght.woff2",
+  variable: "--font-inter-symbols",
+  weight: "100 900",
   display: "swap",
+  preload: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+20B9, U+2190-2199, U+21A9-21AA, U+21B0-21B1, U+21B3-21B5, U+21BA-21BB, U+21D0, U+21D2, U+21D4, U+21DE-21DF, U+21E4-21E5, U+21E7, U+21EA, U+2212, U+2248, U+2260, U+2264-2265, U+25CB, U+25CF, U+2605-2606, U+2713, U+2717",
+    },
+  ],
+});
+
+const devanagari = localFont({
+  src: "./fonts/noto-sans-devanagari-devanagari-wght-normal.woff2",
+  variable: "--font-devanagari",
+  weight: "100 900",
+  display: "swap",
+  preload: false,
+  declarations: [{ prop: "unicode-range", value: "U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF" }],
 });
 
 const anton = localFont({
@@ -85,11 +102,23 @@ const anton = localFont({
   display: "swap",
 });
 
+// A ₹ drawn to sit with Anton (heavy, condensed); built from Inter Black.
+const antonRupee = localFont({
+  src: "./fonts/anton-rupee.woff2",
+  variable: "--font-anton-rupee",
+  weight: "400",
+  display: "swap",
+  preload: false,
+  declarations: [{ prop: "unicode-range", value: "U+20B9" }],
+});
+
+// Admin and editor screens only (IDs, emails, markdown).
 const jetbrains = localFont({
   src: "./fonts/jetbrains-mono-latin-wght-normal.woff2",
   variable: "--font-jetbrains",
   weight: "100 800",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -144,7 +173,7 @@ export default function RootLayout({
   const clarityId = process.env.NEXT_PUBLIC_CLARITY_ID;
 
   return (
-    <html lang="en-IN" suppressHydrationWarning className={`${jakarta.variable} ${fraunces.variable} ${jetbrains.variable} ${anton.variable} h-full antialiased`}>
+    <html lang="en-IN" suppressHydrationWarning className={`${inter.variable} ${interSymbols.variable} ${devanagari.variable} ${jetbrains.variable} ${anton.variable} ${antonRupee.variable} h-full antialiased`}>
       <head>
         <script
           dangerouslySetInnerHTML={{

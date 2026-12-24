@@ -54,7 +54,7 @@ export default function CardItem({ card }: { card: Card }) {
         {/* Hero Metrics Row */}
         <div className="mt-5 flex items-end justify-between border-t border-border/70 pt-4">
           <div>
-            <div className="font-mono text-2xl font-extrabold text-green tabular-nums">
+            <div className="text-2xl font-extrabold text-green tabular-nums">
               {topRate(card)}%
             </div>
             <div className="text-[11px] font-medium text-muted">
@@ -62,7 +62,7 @@ export default function CardItem({ card }: { card: Card }) {
             </div>
           </div>
           <div className="text-right">
-            <div className="font-mono text-sm font-bold text-fg tabular-nums">{formatFee(card)}</div>
+            <div className="text-sm font-bold text-fg tabular-nums">{formatFee(card)}</div>
             <div className="text-[11px] text-muted">{t("ci_annual_fee")}</div>
           </div>
         </div>

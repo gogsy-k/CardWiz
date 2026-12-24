@@ -81,10 +81,10 @@ export default function CardDetailHeader({
                   <CountUp
                     to={s.countTo}
                     suffix={s.suffix ?? ""}
-                    className="font-mono text-lg font-extrabold text-green sm:text-xl"
+                    className="tabular-nums text-lg font-extrabold text-green sm:text-xl"
                   />
                 ) : (
-                  <div className="break-words font-mono text-base font-extrabold leading-snug text-fg sm:text-lg">
+                  <div className="break-words tabular-nums text-base font-extrabold leading-snug text-fg sm:text-lg">
                     {s.value.replace(/\//g, "/\u200B")}
                   </div>
                 )}

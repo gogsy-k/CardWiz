@@ -20,7 +20,7 @@ export default function NotFound() {
   return (
     <main className="mx-auto max-w-2xl px-6 py-24 text-center">
       <div className="cw-card rounded-3xl p-8 sm:p-12">
-        <span className="inline-block rounded-full bg-surface2 px-3 py-1 font-mono text-xs font-bold text-muted">
+        <span className="inline-block rounded-full bg-surface2 px-3 py-1 tabular-nums text-xs font-bold text-muted">
           404 · PAGE NOT FOUND
         </span>
         <h1 className="mt-4 text-3xl font-extrabold text-fg sm:text-4xl">

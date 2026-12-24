@@ -22,8 +22,8 @@ export default function Footer() {
             The card that pays you most, at every checkout.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <LanguageSwitcher compact />
-            <ThemeToggle />
+            <LanguageSwitcher compact tone="ink" />
+            <ThemeToggle tone="ink" />
           </div>
         </div>
 
