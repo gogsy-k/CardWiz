@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { BACKEND_URL } from "@/lib/api";
+import { track } from "@/lib/analytics";
 
 // Same Web OAuth client id as the extension (audience must match the backend).
 const GOOGLE_CLIENT_ID =
@@ -26,6 +27,17 @@ declare global {
 }
 
 let gsiPromise: Promise<void> | null = null;
+
+// Google blocks its sign-in inside apps' built-in browsers (Instagram, Facebook, LinkedIn,
+// Snapchat, Android WebViews). People who open cardwiz.in from a post there can't sign in
+// until they open the page in Chrome or Safari, so tell them.
+const IN_APP_RE = /FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|Snapchat|Line\/|MicroMessenger|; wv\)/i;
+
+function inAppBrowser(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return IN_APP_RE.test(navigator.userAgent || "");
+}
+const noSubscribe = () => () => {};
 
 function loadGsi(): Promise<void> {
   if (typeof window === "undefined") return Promise.reject(new Error("no window"));
@@ -87,6 +99,8 @@ export default function GoogleSignIn({ onSignedIn }: { onSignedIn?: () => void }
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
+  // false on the server, the real answer in the browser (no hydration mismatch).
+  const inApp = useSyncExternalStore(noSubscribe, inAppBrowser, () => false);
 
   // Keep latest handlers for the (non-React) GIS callback to avoid stale closures.
   const handlersRef = useRef({ signIn, onSignedIn });
@@ -99,6 +113,8 @@ export default function GoogleSignIn({ onSignedIn }: { onSignedIn?: () => void }
     // overlaps with the user choosing their Google account.
     fetch(`${BACKEND_URL}/health`, { mode: "cors" }).catch(() => {});
 
+    if (inAppBrowser()) track("signin_inapp_browser");
+
     let cancelled = false;
     loadGsi()
       .then(() => {
@@ -109,6 +125,7 @@ export default function GoogleSignIn({ onSignedIn }: { onSignedIn?: () => void }
           callback: async (resp) => {
             if (!resp.credential) {
               setError("No credential from Google — please try again.");
+              track("signin_error", { stage: "google", reason: "no_credential" });
               return;
             }
             setBusy(true);
@@ -120,7 +137,9 @@ export default function GoogleSignIn({ onSignedIn }: { onSignedIn?: () => void }
               handlersRef.current.onSignedIn?.();
             } catch (e) {
               setStatus(null);
-              setError(e instanceof Error ? e.message : "Sign-in failed — please try again.");
+              const msg = e instanceof Error ? e.message : "Sign-in failed — please try again.";
+              setError(msg);
+              track("signin_error", { stage: "backend", reason: msg.slice(0, 120) });
             } finally {
               setBusy(false);
             }
@@ -136,7 +155,10 @@ export default function GoogleSignIn({ onSignedIn }: { onSignedIn?: () => void }
         });
       })
       .catch((e: unknown) => {
-        if (!cancelled) setError(e instanceof Error ? e.message : "Google load failed");
+        if (cancelled) return;
+        const msg = e instanceof Error ? e.message : "Google load failed";
+        setError(msg);
+        track("signin_error", { stage: "load", reason: msg.slice(0, 120) });
       });
     return () => {
       cancelled = true;
@@ -149,6 +171,12 @@ export default function GoogleSignIn({ onSignedIn }: { onSignedIn?: () => void }
       {busy && (
         <span className="text-center text-xs font-medium text-accent animate-pulse">
           {status || "Signing you in…"}
+        </span>
+      )}
+      {inApp && (
+        <span className="max-w-xs text-center text-xs font-medium text-muted">
+          Google sign-in doesn&apos;t work inside this app&apos;s browser. Open this page in Chrome or Safari
+          (menu &rarr; Open in browser), then sign in.
         </span>
       )}
       {error && (
