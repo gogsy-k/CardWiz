@@ -1,28 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 128" font-family="'Poppins','Segoe UI',system-ui,sans-serif">
-  <defs>
-    <linearGradient id="gTile" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#8A83FF"/><stop offset="0.52" stop-color="#6060F0"/><stop offset="1" stop-color="#2E2A78"/>
-    </linearGradient>
-    <linearGradient id="gCard" x1="0.1" y1="0" x2="0.9" y2="1">
-      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E7EAFF"/>
-    </linearGradient>
-    <linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#5FE7B4"/><stop offset="1" stop-color="#30CC96"/>
-    </linearGradient>
-  </defs>
-  <!-- mark -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 128" font-family="'Anton','Impact','Segoe UI',system-ui,sans-serif">
+  <!-- CardWiz wordmark, Ink and lime (Dec 2026) -->
   <g transform="translate(8,16) scale(0.75)">
-    <rect x="0" y="0" width="128" height="128" rx="29" fill="url(#gTile)"/>
-    <g transform="rotate(-12 64 66)">
-      <rect x="26" y="47" width="77" height="52" rx="9" fill="url(#gCard)"/>
-      <rect x="35" y="59" width="16" height="12.5" rx="3" fill="url(#gGreen)"/>
-      <rect x="35" y="82" width="59" height="4.5" rx="2.25" fill="#6060F0" opacity="0.32"/>
+    <rect x="0" y="0" width="128" height="128" rx="29" fill="#0A0A0A"/>
+    <rect x="1.5" y="1.5" width="125" height="125" rx="27.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="3"/>
+    <g transform="rotate(-12 62 70)">
+      <rect x="22" y="48" width="80" height="54" rx="10" fill="#C6F135"/>
+      <rect x="32" y="61" width="17" height="13" rx="3" fill="#0A0A0A"/>
+      <rect x="32" y="85" width="60" height="5" rx="2.5" fill="#0A0A0A" opacity="0.85"/>
     </g>
-    <path d="M100 15 C100 30,100 33,121 37 C100 41,100 44,100 59 C100 44,100 41,79 37 C100 33,100 30,100 15 Z" fill="url(#gGreen)"/>
-    <circle cx="100" cy="37" r="3.4" fill="#EAFBF3"/>
+    <path d="M100 14 C100 29, 101 32, 120 36 C101 40, 100 43, 100 58 C100 43, 99 40, 80 36 C99 32, 100 29, 100 14 Z" fill="#C6F135"/>
   </g>
-  <!-- wordmark -->
-  <text x="122" y="82" font-size="54" font-weight="700" letter-spacing="-1">
-    <tspan fill="#F8FAFC">Card</tspan><tspan fill="#6060F0">Wiz</tspan>
-  </text>
+  <text x="122" y="84" font-size="58" letter-spacing="-0.5" fill="#F5F5F5">CardWiz</text>
 </svg>
