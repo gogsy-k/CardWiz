@@ -28,6 +28,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* Keep #anchors (e.g. /pricing#founders) clear of the sticky black header. */
+  scroll-padding-top: 88px;
   color-scheme: light;
   --cw-btn-bg: #C6F135;
   --cw-btn-fg: #0A0A0A;

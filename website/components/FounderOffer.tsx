@@ -130,7 +130,9 @@ export default function FounderOffer({ placement, className = "" }: { placement:
               Done. You have Premium for a year at the founders&apos; price. Thank you for backing CardWiz early.
             </p>
           ) : hasPremium ? (
-            <p className="rounded-xl border border-green/40 bg-green/10 px-5 py-3 text-sm font-bold text-green">✓ You already have Premium</p>
+            <p className="rounded-xl border border-green/40 bg-green/10 px-5 py-3 text-sm font-bold text-green">
+              ✓ You already have {user?.plan === "pro" ? "Pro, which includes every Premium feature" : "Premium"}
+            </p>
           ) : !loading && !user ? (
             <Link
               href={`/sign-in?next=${encodeURIComponent("/pricing#founders")}`}
