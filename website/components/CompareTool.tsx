@@ -59,7 +59,7 @@ export default function CompareTool({ cards }: { cards: CompareCard[] }) {
 
   const rows: { label: string; render: (c: CompareCard) => React.ReactNode; win?: (c: CompareCard) => boolean }[] = [
     { label: "Top reward rate", render: (c) => `${c.topRate}%`, win: (c) => selected.length > 1 && c.topRate === maxRate && maxRate > 0 },
-    { label: "Annual fee", render: (c) => fmtFee(c.annualFee), win: (c) => selected.length > 1 && c.annualFee === minFee },
+    { label: "Annual fee", render: (c) => (c.cardType === "debit" && !c.annualFee ? "Set by bank" : fmtFee(c.annualFee)), win: (c) => selected.length > 1 && c.annualFee === minFee && !(c.cardType === "debit" && !c.annualFee) },
     { label: "Fee waiver spend", render: (c) => (c.feeWaiverSpend ? `₹${c.feeWaiverSpend.toLocaleString("en-IN")}/yr` : "—") },
     { label: "Reward type", render: (c) => TYPE_LABEL[c.type] },
     { label: "Network", render: (c) => c.network },

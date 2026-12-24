@@ -97,7 +97,17 @@ export function prettyCategory(c: string): string {
   return CATEGORY_LABEL[c] ?? c.replace(/_/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
 }
 
+/**
+ * Debit cards: banks charge a yearly maintenance fee that depends on the card and
+ * account, and our data holds 0 for most of them because the charge isn't tracked.
+ * Never show that 0 as "Lifetime Free"; say the bank sets it.
+ */
+export function debitFeeNotListed(card: Pick<Card, "cardType" | "annualFee">): boolean {
+  return card.cardType === "debit" && !card.annualFee;
+}
+
 export function formatFee(card: Card): string {
+  if (debitFeeNotListed(card)) return "Set by bank";
   if (!card.annualFee || card.annualFee === 0) return "Lifetime Free";
   return `₹${card.annualFee.toLocaleString("en-IN")}/yr`;
 }
