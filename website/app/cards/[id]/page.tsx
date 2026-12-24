@@ -6,6 +6,7 @@ import {
   getCards,
   topRate,
   formatFee,
+  debitFeeNotListed,
   TYPE_LABEL,
   prettyCategory,
 } from "@/lib/cards";
@@ -35,7 +36,7 @@ export async function generateMetadata(props: PageProps<"/cards/[id]">): Promise
   const title = cardTitle(card);
   return {
     title,
-    description: `Full details for ${card.name} (${card.bank}) — up to ${topRate(card)}% reward rate, annual fee ${formatFee(card)}, ${TYPE_LABEL[card.type]}. Compare reward categories and rates on CardWiz.`,
+    description: `Full details for ${card.name} (${card.bank}) — up to ${topRate(card)}% reward rate, annual fee ${formatFee(card).toLowerCase()}, ${TYPE_LABEL[card.type]}. Compare reward categories and rates on CardWiz.`,
     alternates: { canonical: `/cards/${id}` },
   };
 }
@@ -78,7 +79,9 @@ export default async function CardDetail(props: PageProps<"/cards/[id]">) {
     {
       q: `What is the annual fee and waiver spend for ${card.name}?`,
       a:
-        !card.annualFee || card.annualFee === 0
+        debitFeeNotListed(card)
+          ? `${card.bank} sets the yearly maintenance charge for ${card.name}, and it can change with your account type, so check ${card.bank}'s current charges before you apply. CardWiz doesn't list it yet.`
+          : !card.annualFee || card.annualFee === 0
           ? `${card.name} (${card.bank}) has ₹0 annual fee (lifetime-free).`
           : card.feeWaiverSpend
             ? `${card.name} carries an annual fee of ${formatFee(card)}, waived on ₹${card.feeWaiverSpend.toLocaleString("en-IN")} annual spend.`
@@ -139,7 +142,7 @@ export default async function CardDetail(props: PageProps<"/cards/[id]">) {
           name: card.name,
           url: `https://cardwiz.in/cards/${card.id}`,
           provider: { "@type": "BankOrCreditUnion", name: card.bank },
-          description: `${card.name} by ${card.bank} — top ${topRate(card)}% reward rate, annual fee ${formatFee(card)}. ${TYPE_LABEL[card.type]} card on ${card.network}.`,
+          description: `${card.name} by ${card.bank} — top ${topRate(card)}% reward rate, annual fee ${formatFee(card).toLowerCase()}. ${TYPE_LABEL[card.type]} card on ${card.network}.`,
           feesAndCommissionsSpecification: `Annual fee: ${formatFee(card)}`,
           category: TYPE_LABEL[card.type],
           areaServed: "IN",

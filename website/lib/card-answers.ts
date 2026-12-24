@@ -1,7 +1,7 @@
 // Answer-first copy for /cards/[id]: a short factual summary, "worth it" and cap answers,
 // and where the card ranks on the /best-card-for pages. Everything is computed from the
 // card's own catalog data, so it stays true when the catalog changes.
-import { type Card, prettyCategory } from "@/lib/cards";
+import { type Card, prettyCategory, debitFeeNotListed } from "@/lib/cards";
 import {
   BEST_CARD_CATEGORIES,
   MAIN_LIST_MAX_FEE,
@@ -44,9 +44,12 @@ export function cardSummary(card: Card) {
   const best = scored[0];
   const bestCats = best ? best.r.categories.map((c) => prettyCategory(c)) : [];
   const kind = card.cardType === "debit" ? "debit card" : "credit card";
-  const free = !card.annualFee;
+  const feeUnlisted = debitFeeNotListed(card);
+  const free = !card.annualFee && !feeUnlisted;
   const parts = [
-    free
+    feeUnlisted
+      ? `${card.name} is ${article(card.bank)} ${card.bank} ${kind} on ${card.network}. ${card.bank} sets its yearly maintenance charge, so check the bank's current charges.`
+      : free
       ? `${card.name} is a lifetime-free ${card.bank} ${kind} on ${card.network}, with no annual fee.`
       : `${card.name} is ${article(card.bank)} ${card.bank} ${kind} on ${card.network} with an annual fee of ${inr(card.annualFee)}${card.feeWaiverSpend ? `, waived when you spend ${inr(card.feeWaiverSpend)} in a year` : ""}.`,
   ];
@@ -67,7 +70,9 @@ export function cardSummary(card: Card) {
     const cats = listWords(bestCats);
     const rate = best.r.effectiveRate;
     const cap = best.r.monthlyCapValue ?? null;
-    if (free) {
+    if (feeUnlisted) {
+      worth = `${card.name} is strongest for ${cats}: about ${inr(best.earn)} a month on ${spendLabel} of that spend, before ${card.bank}'s yearly maintenance charge. Compare it with the best card for your biggest spend category.`;
+    } else if (free) {
       worth = `With no annual fee, whatever ${card.name} earns is yours to keep. It is strongest for ${cats}: about ${inr(best.earn)} a month on ${spendLabel} of that spend. Compare it with the best card for your biggest spend category before you apply.`;
     } else {
       const yearly = best.earn * 12;
@@ -160,7 +165,7 @@ export function cardFit(card: Card): { getIf: string[]; skipIf: string[] } {
   const skipIf: string[] = [];
   const fee = card.annualFee ?? 0;
   if (best) getIf.push(`A big share of your card spend is on ${cats}.`);
-  if (fee === 0) getIf.push("You want a card with no annual fee to worry about.");
+  if (fee === 0 && !debitFeeNotListed(card)) getIf.push("You want a card with no annual fee to worry about.");
   else if (card.feeWaiverSpend) getIf.push(`You spend ${inr(card.feeWaiverSpend)} or more a year on it, so the ${inr(fee)} fee is waived.`);
   if (best?.r.monthlyCapValue) {
     const capSpend = Math.ceil(best.r.monthlyCapValue / (best.r.effectiveRate / 100) / 100) * 100;
